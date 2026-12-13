@@ -1,1 +1,2 @@
-pymupdf>=1.24,<2
+# Ingest uses the Python standard library plus git on PATH.
+# No third-party packages are required to run python -m corpus.ingest.

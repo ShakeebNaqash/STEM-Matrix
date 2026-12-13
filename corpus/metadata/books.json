@@ -5,6 +5,12 @@
     "short_title": "Calculus Vol 1",
     "subject": "mathematics",
     "file": "books/calculus_vol1.pdf",
+    "source": {
+      "type": "openstax-cnxml",
+      "repo": "https://github.com/openstax/osbooks-calculus-bundle.git",
+      "collection": "collections/calculus-volume-1.collection.xml",
+      "slug": "calculus-volume-1"
+    },
     "source_url": "https://openstax.org/books/calculus-volume-1",
     "license": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
@@ -19,6 +25,12 @@
     "short_title": "University Physics Vol 2",
     "subject": "physics",
     "file": "books/university_physics_vol2.pdf",
+    "source": {
+      "type": "openstax-cnxml",
+      "repo": "https://github.com/openstax/osbooks-university-physics-bundle.git",
+      "collection": "collections/university-physics-volume-2.collection.xml",
+      "slug": "university-physics-volume-2"
+    },
     "source_url": "https://openstax.org/books/university-physics-volume-2",
     "license": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)",
     "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
