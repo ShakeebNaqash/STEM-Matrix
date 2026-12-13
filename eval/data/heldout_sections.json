@@ -1,0 +1,295 @@
+{
+  "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval questions do not leak into training.",
+  "sections": [
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.2",
+      "section_title": "The Limit of a Function"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.3",
+      "section_title": "The Limit Laws"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.4",
+      "section_title": "Continuity"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.5",
+      "section_title": "The Precise Definition of a Limit"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.1",
+      "section_title": "Defining the Derivative"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.3",
+      "section_title": "Differentiation Rules"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.5",
+      "section_title": "Derivatives of Trigonometric Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.6",
+      "section_title": "The Chain Rule"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.8",
+      "section_title": "Implicit Differentiation"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.9",
+      "section_title": "Derivatives of Exponential and Logarithmic Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.1",
+      "section_title": "Related Rates"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.2",
+      "section_title": "Linear Approximations and Differentials"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.3",
+      "section_title": "Maxima and Minima"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.4",
+      "section_title": "The Mean Value Theorem"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.5",
+      "section_title": "Derivatives and the Shape of a Graph"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.6",
+      "section_title": "Limits at Infinity and Asymptotes"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.7",
+      "section_title": "Applied Optimization Problems"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.8",
+      "section_title": "L'H\u00f4pital's Rule"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.9",
+      "section_title": "Newton's Method"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.10",
+      "section_title": "Antiderivatives"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.1",
+      "section_title": "Approximating Areas"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.2",
+      "section_title": "The Definite Integral"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.3",
+      "section_title": "The Fundamental Theorem of Calculus"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.5",
+      "section_title": "Substitution"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.1",
+      "section_title": "Areas between Curves"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.2",
+      "section_title": "Determining Volumes by Slicing"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.4",
+      "section_title": "Arc Length of a Curve and Surface Area"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.8",
+      "section_title": "Exponential Growth and Decay"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.3",
+      "section_title": "Thermal Expansion"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.4",
+      "section_title": "Heat Transfer, Specific Heat, and Calorimetry"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.6",
+      "section_title": "Mechanisms of Heat Transfer"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "2.1",
+      "section_title": "Molecular Model of an Ideal Gas"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "2.2",
+      "section_title": "Pressure, Temperature, and RMS Speed"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.3",
+      "section_title": "First Law of Thermodynamics"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.4",
+      "section_title": "Statements of the Second Law of Thermodynamics"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.5",
+      "section_title": "The Carnot Cycle"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.7",
+      "section_title": "Entropy on a Microscopic Scale"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.3",
+      "section_title": "Coulomb's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "6.1",
+      "section_title": "Electric Flux"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "6.2",
+      "section_title": "Explaining Gauss's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "6.4",
+      "section_title": "Conductors in Electrostatic Equilibrium"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "7.2",
+      "section_title": "Electric Potential and Potential Difference"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "8.1",
+      "section_title": "Capacitors and Capacitance"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "8.2",
+      "section_title": "Capacitors in Series and in Parallel"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "9.3",
+      "section_title": "Resistivity and Resistance"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "9.4",
+      "section_title": "Ohm's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "9.5",
+      "section_title": "Electrical Energy and Power"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "10.3",
+      "section_title": "Kirchhoff's Rules"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "10.5",
+      "section_title": "RC Circuits"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "11.3",
+      "section_title": "Motion of a Charged Particle in a Magnetic Field"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "12.1",
+      "section_title": "The Biot-Savart Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "12.2",
+      "section_title": "Magnetic Field Due to a Thin Straight Wire"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "12.5",
+      "section_title": "Amp\u00e8re's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "13.1",
+      "section_title": "Faraday's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "13.2",
+      "section_title": "Lenz's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "14.2",
+      "section_title": "Self-Inductance and Inductors"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "15.6",
+      "section_title": "Transformers"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "16.1",
+      "section_title": "Maxwell's Equations and Electromagnetic Waves"
+    }
+  ]
+}
