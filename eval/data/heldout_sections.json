@@ -1,10 +1,15 @@
 {
-  "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval questions do not leak into training.",
+  "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval questions do not leak into training. Includes primary sections and acceptable sections. Negative questions have no section. Held-out sections stay in the retrieval index.",
   "sections": [
     {
       "book_id": "openstax-calculus-volume-1",
       "section_number": "2.2",
       "section_title": "The Limit of a Function"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.6",
+      "section_title": "Limits at Infinity and Asymptotes"
     },
     {
       "book_id": "openstax-calculus-volume-1",
@@ -25,6 +30,11 @@
       "book_id": "openstax-calculus-volume-1",
       "section_number": "3.1",
       "section_title": "Defining the Derivative"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.1",
+      "section_title": "A Preview of Calculus"
     },
     {
       "book_id": "openstax-calculus-volume-1",
@@ -53,6 +63,11 @@
     },
     {
       "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.7",
+      "section_title": "Integrals, Exponential Functions, and Logarithms"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
       "section_number": "4.1",
       "section_title": "Related Rates"
     },
@@ -68,18 +83,18 @@
     },
     {
       "book_id": "openstax-calculus-volume-1",
-      "section_number": "4.4",
-      "section_title": "The Mean Value Theorem"
-    },
-    {
-      "book_id": "openstax-calculus-volume-1",
       "section_number": "4.5",
       "section_title": "Derivatives and the Shape of a Graph"
     },
     {
       "book_id": "openstax-calculus-volume-1",
-      "section_number": "4.6",
-      "section_title": "Limits at Infinity and Asymptotes"
+      "section_number": "4.4",
+      "section_title": "The Mean Value Theorem"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "1.2",
+      "section_title": "Basic Classes of Functions"
     },
     {
       "book_id": "openstax-calculus-volume-1",
@@ -173,6 +188,16 @@
     },
     {
       "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.4",
+      "section_title": "Thermodynamic Processes"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.2",
+      "section_title": "Heat Engines"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
       "section_number": "4.4",
       "section_title": "Statements of the Second Law of Thermodynamics"
     },
@@ -203,6 +228,16 @@
     },
     {
       "book_id": "openstax-university-physics-volume-2",
+      "section_number": "6.3",
+      "section_title": "Applying Gauss's Law"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "16.1",
+      "section_title": "Maxwell's Equations and Electromagnetic Waves"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
       "section_number": "6.4",
       "section_title": "Conductors in Electrostatic Equilibrium"
     },
@@ -210,6 +245,11 @@
       "book_id": "openstax-university-physics-volume-2",
       "section_number": "7.2",
       "section_title": "Electric Potential and Potential Difference"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "7.3",
+      "section_title": "Calculations of Electric Potential"
     },
     {
       "book_id": "openstax-university-physics-volume-2",
@@ -235,6 +275,11 @@
       "book_id": "openstax-university-physics-volume-2",
       "section_number": "9.5",
       "section_title": "Electrical Energy and Power"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "9.2",
+      "section_title": "Model of Conduction in Metals"
     },
     {
       "book_id": "openstax-university-physics-volume-2",
@@ -268,6 +313,11 @@
     },
     {
       "book_id": "openstax-university-physics-volume-2",
+      "section_number": "12.6",
+      "section_title": "Solenoids and Toroids"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
       "section_number": "13.1",
       "section_title": "Faraday's Law"
     },
@@ -288,8 +338,8 @@
     },
     {
       "book_id": "openstax-university-physics-volume-2",
-      "section_number": "16.1",
-      "section_title": "Maxwell's Equations and Electromagnetic Waves"
+      "section_number": "16.2",
+      "section_title": "Plane Electromagnetic Waves"
     }
   ]
 }
