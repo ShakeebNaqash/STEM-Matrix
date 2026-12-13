@@ -15,6 +15,7 @@ from corpus.quality import (
     duplicated_block,
     invisible_comma,
     math_delimiters_balanced,
+    repeated_on_phrase,
     short_line_run,
 )
 
@@ -47,6 +48,28 @@ def test_no_invisible_operator_commas() -> None:
 def test_no_dangling_references() -> None:
     for row in _rows():
         assert not dangling_reference(str(row["text"])), row["chunk_id"]
+
+
+def test_module_links_do_not_repeat_the_title() -> None:
+    for row in _rows():
+        assert not repeated_on_phrase(str(row["text"])), row["chunk_id"]
+
+
+def test_numbered_display_equations_are_tagged() -> None:
+    rows = [
+        row
+        for row in _rows()
+        if row["book_id"] == "openstax-calculus-volume-1" and row["section_number"] == "4.2"
+    ]
+    blob = "\n".join(str(row["text"]) for row in rows)
+    assert "Equation 4.1" in blob
+    assert r"\tag{4.1}" in blob
+    physics = "\n".join(
+        str(row["text"])
+        for row in _rows()
+        if row["book_id"] == "openstax-university-physics-volume-2" and row["section_number"] == "16.2"
+    )
+    assert r"\tag{16.13}" in physics
 
 
 def test_math_braces_and_environments_balance() -> None:

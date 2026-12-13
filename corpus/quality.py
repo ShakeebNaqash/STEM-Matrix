@@ -50,6 +50,52 @@ def dangling_reference(text: str) -> bool:
     return DANGLING_REF.search(text) is not None
 
 
+def _phrase_words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower().replace("-", " "))
+
+
+def repeated_on_phrase(text: str) -> bool:
+    """A title repeated as 'Title on title', the slug OpenStax appends to a module link."""
+    for match in re.finditer(r"\s+on\s+", text, re.IGNORECASE):
+        if text[: match.start()].count("$") % 2:
+            continue
+        before = text[max(0, match.start() - 240) : match.start()]
+        after = text[match.end() :]
+        left_match = re.search(
+            r"([A-Za-z][A-Za-z']*(?:[-\s]+[A-Za-z][A-Za-z']*){0,7})\s*$",
+            before,
+        )
+        if left_match is None:
+            continue
+        raw_tokens = re.findall(r"[A-Za-z]+(?:-[A-Za-z]+)*", left_match.group(1))
+        left_words = _phrase_words(left_match.group(1))
+        right_words: list[str] = []
+        position = 0
+        while len(right_words) < 8:
+            found = re.match(r"[a-z]+(?:-[a-z]+)*", after[position:])
+            if found is None:
+                break
+            right_words.extend(_phrase_words(found.group()))
+            position += found.end()
+            gap = re.match(r"[-\s]+", after[position:])
+            if gap is None:
+                break
+            position += gap.end()
+        for size in range(min(len(left_words), len(right_words)), 0, -1):
+            if left_words[-size:] != right_words[:size] or len(" ".join(left_words[-size:])) < 4:
+                continue
+            covered: list[str] = []
+            chosen: list[str] = []
+            for token in reversed(raw_tokens):
+                chosen.append(token)
+                covered = _phrase_words(token) + covered
+                if len(covered) >= size:
+                    break
+            if covered == left_words[-size:] and any(char.isupper() for token in chosen for char in token):
+                return True
+    return False
+
+
 def math_bodies(text: str) -> list[str]:
     """Return the insides of $...$ and $$...$$, skipping ``\\$``."""
     bodies: list[str] = []
@@ -163,6 +209,7 @@ def pattern_hits(rows: Iterable[dict[str, object]]) -> dict[str, list[str]]:
         "short_lines": lambda row: short_line_run(str(row["text"])),
         "invisible_comma": lambda row: invisible_comma(str(row["text"])),
         "dangling_reference": lambda row: dangling_reference(str(row["text"])),
+        "repeated_on_phrase": lambda row: repeated_on_phrase(str(row["text"])),
         "unbalanced_math": lambda row: not math_delimiters_balanced(str(row["text"])),
         "bad_unicode_in_math": lambda row: bad_unicode_in_math(str(row["text"])),
         "duplicated_block": lambda row: duplicated_block(str(row["text"])),

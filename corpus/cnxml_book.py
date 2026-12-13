@@ -360,9 +360,9 @@ def _blocks(element: ET.Element) -> list[Piece]:
     if name == "section" and element.attrib.get("class") == "key-equations":
         return _key_equations(element)
     if name == "equation":
-        latex = _equation_latex(element)
+        latex = _display_equation(element)
         if latex:
-            pieces.append(Piece("formula", "$$\n" + latex + "\n$$", False))
+            pieces.append(Piece("formula", latex, False))
         return pieces
     if name == "section":
         heading = _element_title(element)
@@ -558,6 +558,69 @@ def _equation_latex(element: ET.Element) -> str:
     return ""
 
 
+def _equation_number(element: ET.Element) -> str:
+    label = _REFS.get(element.attrib.get("id", ""), "")
+    prefix = "Equation "
+    if label.startswith(prefix):
+        return label[len(prefix) :]
+    return ""
+
+
+def _display_equation(element: ET.Element) -> str:
+    latex = _equation_latex(element).strip()
+    if not latex:
+        return ""
+    number = _equation_number(element)
+    if number and "\\tag{" not in latex:
+        latex = f"{latex} \\tag{{{number}}}"
+    return "$$\n" + latex + "\n$$"
+
+
+def _phrase_words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9]+", text.lower().replace("-", " "))
+
+
+def _strip_repeated_on_phrase(label: str, tail: str) -> str:
+    """Drop a trailing 'on <slug>' that repeats the link text."""
+    marker = re.match(r"\s+on\s+", tail, re.IGNORECASE)
+    if not marker:
+        return tail
+    label_words = _phrase_words(label)
+    if not label_words:
+        return tail
+    rest = tail[marker.end() :]
+    position = 0
+    collected: list[str] = []
+    word = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")
+    while collected != label_words:
+        found = word.match(rest, position)
+        if not found:
+            return tail
+        bits = _phrase_words(found.group())
+        if collected + bits != label_words[: len(collected) + len(bits)]:
+            return tail
+        collected.extend(bits)
+        position = found.end()
+        if collected == label_words:
+            break
+        gap = re.match(r"[-\s]+", rest[position:])
+        if not gap:
+            return tail
+        position += gap.end()
+    return tail[: marker.start()] + rest[position:]
+
+
+def _module_link(element: ET.Element) -> tuple[str, str]:
+    label = _link_label(element)
+    tail = element.tail or ""
+    if not element.attrib.get("document"):
+        return label, tail
+    split = re.search(r"\s+on\s+", label, re.IGNORECASE)
+    if split and _phrase_words(label[: split.start()]) == _phrase_words(label[split.end() :]):
+        label = label[: split.start()]
+    return label, _strip_repeated_on_phrase(label, tail)
+
+
 def _plain_block(element: ET.Element) -> str:
     parts: list[str] = []
     if element.text:
@@ -571,9 +634,9 @@ def _plain_block(element: ET.Element) -> str:
             elif latex:
                 parts.append(latex)
         elif name == "equation":
-            latex = _equation_latex(child)
+            latex = _display_equation(child)
             if latex:
-                parts.append("\n\n$$\n" + latex + "\n$$\n\n")
+                parts.append("\n\n" + latex + "\n\n")
         elif is_math(child):
             if name not in {"annotation", "annotation-xml"}:
                 latex = math_to_latex(child).strip()
@@ -582,9 +645,12 @@ def _plain_block(element: ET.Element) -> str:
                 elif latex:
                     parts.append(latex)
         elif name in {"link", "cnxn"}:
-            label = _link_label(child)
+            label, tail = _module_link(child)
             if label:
                 parts.append(label)
+            if tail:
+                parts.append(_escape_prose(tail))
+            continue
         elif name == "table":
             table = _table_text(child).strip()
             if table:
