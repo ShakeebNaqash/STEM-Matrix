@@ -1,5 +1,7 @@
 import json
 import socket
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -7,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.retrieval.embedders import HashEmbedder
 from app.retrieval.index import build_index, clear_index_cache, load_index, search
+from app.retrieval.paths import index_dir, models_dir
 from app.retrieval.rrf import reciprocal_rank_fusion
 from app.retrieval.tokenize import tokenize
 
@@ -99,6 +102,35 @@ def test_query_does_not_open_a_socket(tmp_path: Path, monkeypatch: pytest.Monkey
     monkeypatch.setattr(socket, "create_connection", explode)
     hits = search("electric field conductor", mode="hybrid", k=1, subject="physics", directory=out)
     assert hits[0]["chunk_id"] == "phys-1"
+
+
+def test_saved_model_query_makes_no_network_calls() -> None:
+    model = models_dir() / "bge-small-en-v1.5"
+    if not model.is_dir() or not (index_dir() / "index.faiss").is_file():
+        pytest.skip("local embedding model has not been downloaded")
+    script = """
+import os
+import socket
+
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_DATASETS_OFFLINE"] = "1"
+
+def explode(*_args, **_kwargs):
+    raise AssertionError("query path opened a socket")
+
+socket.getaddrinfo = explode
+socket.create_connection = explode
+socket.socket.connect = explode
+socket.socket.connect_ex = explode
+
+from app.retrieval.index import clear_index_cache, search
+clear_index_cache()
+hits = search("What is a vertical asymptote?", mode="dense", k=1)
+assert hits[0]["section"] == "2.2"
+"""
+    completed = subprocess.run([sys.executable, "-c", script], check=False, capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
 
 
 def test_retrieve_routes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -6,19 +6,21 @@ import json
 from pathlib import Path
 from typing import Literal, Never
 
+import faiss
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from app.retrieval.embedders import HashEmbedder, load_local_embedder
-from app.retrieval.paths import index_dir
+from app.retrieval.embedders import HashEmbedder, LocalEmbedder, load_local_embedder
+from app.retrieval.paths import index_dir, models_dir
+from app.retrieval.rerank import rerank_scores
 from app.retrieval.rrf import reciprocal_rank_fusion
 from app.retrieval.tokenize import tokenize
 
 Mode = Literal["bm25", "dense", "hybrid"]
 RRF_K = 60
-# Calibrated on eval/data/retrieval_questions.jsonl. A fused score below this
-# flagged 1 of 3 section misses and none of the 57 hits.
-DEFAULT_HYBRID_MIN_SCORE = 0.028693528693528692
+# Filled after the confidence split in eval/run_confidence_calibration.py.
+# low_confidence when the top-1 dense cosine is below this value.
+DEFAULT_DENSE_COSINE_MIN = None
 
 _CACHE: dict[str, "StoredIndex"] = {}
 
@@ -37,14 +39,19 @@ def clear_index_cache() -> None:
     _CACHE.clear()
 
 
-def build_index(chunks_path: Path, out_dir: Path, embedder: HashEmbedder | object) -> StoredIndex:
-    import faiss
-
+def build_index(
+    chunks_path: Path,
+    out_dir: Path,
+    embedder: HashEmbedder | object,
+    *,
+    title_prefix: bool = False,
+) -> StoredIndex:
     rows = _indexed_rows(chunks_path)
     if not rows:
         raise SystemExit(f"No in_retrieval_index chunks in {chunks_path}")
-    texts = [str(row["text"]) for row in rows]
-    tokens = [tokenize(text) for text in texts]
+    indexed_texts = [_index_text(row, title_prefix) for row in rows]
+    texts = indexed_texts
+    tokens = [tokenize(text) for text in indexed_texts]
     vectors = np.ascontiguousarray(embedder.encode(texts, query=False), dtype=np.float32)
     if vectors.ndim != 2 or vectors.shape[0] != len(rows):
         raise SystemExit("Embedder returned an unexpected matrix")
@@ -59,7 +66,14 @@ def build_index(chunks_path: Path, out_dir: Path, embedder: HashEmbedder | objec
         "dimension": int(vectors.shape[1]),
         "rrf_k": RRF_K,
         "indexed_chunks": len(rows),
-        "low_confidence": {"hybrid": DEFAULT_HYBRID_MIN_SCORE, "bm25": None, "dense": None},
+        "title_prefix": title_prefix,
+        "low_confidence": {
+            "gate": "dense_cosine",
+            "dense_cosine": DEFAULT_DENSE_COSINE_MIN,
+            "hybrid": None,
+            "bm25": None,
+            "dense": None,
+        },
     }
     (out_dir / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     (out_dir / "tokens.json").write_text(json.dumps(tokens), encoding="utf-8")
@@ -72,8 +86,6 @@ def build_index(chunks_path: Path, out_dir: Path, embedder: HashEmbedder | objec
 
 
 def load_index(directory: Path | None = None) -> StoredIndex:
-    import faiss
-
     directory = (directory or index_dir()).resolve()
     key = str(directory)
     cached = _CACHE.get(key)
@@ -102,6 +114,8 @@ def search(
     min_score: float | None = None,
     directory: Path | None = None,
     index: StoredIndex | None = None,
+    dense_weight: float = 1.0,
+    rerank: bool = False,
 ) -> list[dict[str, object]]:
     stored = index or load_index(directory)
     subject_name = _canonical_subject(subject)
@@ -125,16 +139,35 @@ def search(
                 "dense": [_chunk_id(stored, position) for position, _score in dense_ranked],
             },
             k=int(stored.config.get("rrf_k", RRF_K)),
+            weights={"bm25": 1.0, "dense": dense_weight},
         )
         by_id = {str(stored.chunks[position]["chunk_id"]): position for position in allowed}
         chosen = [(by_id[doc_id], score, rank_map) for doc_id, score, rank_map in fused if doc_id in by_id]
     else:
         unexpected: Never = mode
         raise ValueError(unexpected)
-    threshold = _threshold(stored, mode, min_score)
+    if rerank and chosen:
+        chosen = _rerank(stored, query, chosen)
+    dense_by_position = {position: score for position, score in dense_ranked}
+    threshold = _threshold(stored, min_score)
+    gate = _gate_name(stored)
+    if chosen and (dense_ranked or threshold is not None):
+        top_dense = _top_dense_score(stored, chosen, dense_by_position, query)
+    else:
+        top_dense = None
+    gate_score = float(chosen[0][1]) if chosen and rerank and gate == "reranker" else top_dense
+    low_confidence = threshold is not None and gate_score is not None and gate_score < threshold
     hits: list[dict[str, object]] = []
     for position, score, rank_map in chosen[:k]:
-        hits.append(_hit(stored.chunks[position], score, rank_map, threshold))
+        hits.append(
+            _hit(
+                stored.chunks[position],
+                score,
+                rank_map,
+                low_confidence=low_confidence,
+                dense_score=dense_by_position.get(position, top_dense if position == chosen[0][0] else None),
+            )
+        )
     return hits
 
 
@@ -173,6 +206,51 @@ def index_nbytes(directory: Path | None = None) -> int:
     return total
 
 
+def _index_text(row: dict[str, object], title_prefix: bool) -> str:
+    text = str(row.get("text", ""))
+    if not title_prefix:
+        return text
+    book = str(row.get("title") or row.get("book_id") or "")
+    chapter = str(row.get("chapter_title") or "")
+    section = str(row.get("section_title") or "")
+    return f"{book} > {chapter} > {section}\n{text}"
+
+
+def _rerank(
+    stored: StoredIndex,
+    query: str,
+    chosen: list[tuple[int, float, dict[str, int]]],
+) -> list[tuple[int, float, dict[str, int]]]:
+    head_n = min(20, len(chosen))
+    head = chosen[:head_n]
+    passages = [str(stored.chunks[position]["text"]) for position, _score, _ranks in head]
+    scores = rerank_scores(query, passages)
+    order = sorted(range(len(head)), key=lambda slot: (-scores[slot], slot))
+    reranked = [(head[slot][0], float(scores[slot]), head[slot][2]) for slot in order]
+    return reranked + chosen[head_n:]
+
+
+def _top_dense_score(
+    stored: StoredIndex,
+    chosen: list[tuple[int, float, dict[str, int]]],
+    dense_by_position: dict[int, float],
+    query: str,
+) -> float:
+    top = chosen[0][0]
+    cached = dense_by_position.get(top)
+    if cached is not None:
+        return cached
+    return _cosine(stored, top, query)
+
+
+def _cosine(stored: StoredIndex, position: int, query: str) -> float:
+    embedder = _embedder(stored)
+    vector = np.ascontiguousarray(embedder.encode([query], query=True), dtype=np.float32)
+    faiss.normalize_L2(vector)
+    row = np.asarray(stored.faiss_index.reconstruct(position), dtype=np.float32)
+    return float(row @ vector[0])
+
+
 def _indexed_rows(path: Path) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -194,8 +272,6 @@ def _bm25(stored: StoredIndex, allowed: list[int], query_tokens: list[str], pool
 
 
 def _dense(stored: StoredIndex, allowed: list[int], query: str, pool: int) -> list[tuple[int, float]]:
-    import faiss
-
     if not allowed:
         return []
     embedder = _embedder(stored)
@@ -223,8 +299,19 @@ def _embedder(stored: StoredIndex) -> HashEmbedder | object:
     if name == "hash":
         stored.embedder = HashEmbedder(int(stored.config["dimension"]))
     else:
-        stored.embedder = load_local_embedder()
+        path = models_dir() / name
+        if not path.is_dir():
+            stored.embedder = load_local_embedder()
+        else:
+            stored.embedder = LocalEmbedder(path, name, str(stored.config.get("query_prefix", "")))
     return stored.embedder
+
+
+def _gate_name(stored: StoredIndex) -> str:
+    raw = stored.config.get("low_confidence", {})
+    if isinstance(raw, dict) and raw.get("gate"):
+        return str(raw["gate"])
+    return "dense_cosine"
 
 
 def _chunk_id(stored: StoredIndex, position: int) -> str:
@@ -250,23 +337,32 @@ def _canonical_subject(subject: str | None) -> str | None:
     raise ValueError("subject must be math or physics")
 
 
-def _threshold(stored: StoredIndex, mode: str, override: float | None) -> float | None:
+def _threshold(stored: StoredIndex, override: float | None) -> float | None:
     if override is not None:
         return override
     raw = stored.config.get("low_confidence", {})
     if not isinstance(raw, dict):
         return None
-    value = raw.get(mode)
+    gate = str(raw.get("gate") or "dense_cosine")
+    value = raw.get(gate)
     if value is None:
         return None
     return float(value)
 
 
-def _hit(row: dict[str, object], score: float, ranks: dict[str, int], threshold: float | None) -> dict[str, object]:
+def _hit(
+    row: dict[str, object],
+    score: float,
+    ranks: dict[str, int],
+    *,
+    low_confidence: bool,
+    dense_score: float | None,
+) -> dict[str, object]:
     passage = _passage(row)
     passage["score"] = score
+    passage["dense_score"] = dense_score
     passage["ranks"] = {"bm25": ranks.get("bm25"), "dense": ranks.get("dense")}
-    passage["low_confidence"] = threshold is not None and score < threshold
+    passage["low_confidence"] = low_confidence
     return passage
 
 

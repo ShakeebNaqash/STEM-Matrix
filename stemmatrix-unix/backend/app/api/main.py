@@ -151,7 +151,8 @@ def retrieve(request: RetrieveRequest):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     stored = load_index()
     configured = stored.config.get("low_confidence", {})
-    configured_threshold = configured.get(request.mode) if isinstance(configured, dict) else None
+    gate = str(configured.get("gate") or "dense_cosine") if isinstance(configured, dict) else "dense_cosine"
+    configured_threshold = configured.get(gate) if isinstance(configured, dict) else None
     threshold = request.min_score if request.min_score is not None else configured_threshold
     return RetrieveResponse(
         query=request.query,

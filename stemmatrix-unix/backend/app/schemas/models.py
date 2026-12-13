@@ -145,6 +145,7 @@ class RetrievalHit(BaseModel):
     model_config = ConfigDict(extra="forbid")
     chunk_id: str
     score: float
+    dense_score: float | None = None
     low_confidence: bool
     ranks: RetrievalRanks
     book: str
