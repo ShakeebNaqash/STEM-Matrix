@@ -4,7 +4,9 @@ def main():
  p=argparse.ArgumentParser(); p.add_argument('--chunks',default='corpus/processed/chunks.jsonl'); p.add_argument('--output',default='finetune/data/instructions.jsonl'); p.add_argument('--limit',type=int,default=3000); p.add_argument('--heldout',default='eval/data/heldout_sections.json'); a=p.parse_args(); rows=[]; heldout=set()
  heldout_path=Path(a.heldout)
  if heldout_path.is_file():
-  for item in json.loads(heldout_path.read_text(encoding='utf-8')).get('sections',[]):
+  payload=json.loads(heldout_path.read_text(encoding='utf-8')); items=payload.get('generation_eval')
+  if items is None: items=payload.get('sections',[])
+  for item in items:
    heldout.add((item.get('book_id'), item.get('section_number')))
  for line in Path(a.chunks).read_text(encoding='utf-8').splitlines():
   c=json.loads(line); t=c['text'].strip()

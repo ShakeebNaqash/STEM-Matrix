@@ -157,23 +157,25 @@ def main() -> None:
         )
     OUT.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in questions), encoding="utf-8")
     payload = json.loads(HELDOUT.read_text(encoding="utf-8"))
-    existing = {(str(item["book_id"]), str(item["section_number"])) for item in payload.get("sections", [])}
+    list_name = "retrieval_eval" if "retrieval_eval" in payload else "sections"
+    existing = {(str(item["book_id"]), str(item["section_number"])) for item in payload.get(list_name, [])}
     added = 0
     for item in new_sections:
         key = (item["book_id"], item["section_number"])
         if key in existing:
             continue
-        payload.setdefault("sections", []).append(item)
+        payload.setdefault(list_name, []).append(item)
         existing.add(key)
         added += 1
-    payload["purpose"] = (
-        "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval "
-        "and confidence-calibration questions do not leak into training. Includes primary sections, "
-        "acceptable sections, and the sections used by eval/data/confidence_questions.jsonl. "
-        "Negative questions have no section. Held-out sections stay in the retrieval index."
-    )
+    if "generation_eval" not in payload:
+        payload["purpose"] = (
+            "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval "
+            "and confidence-calibration questions do not leak into training. Includes primary sections, "
+            "acceptable sections, and the sections used by eval/data/confidence_questions.jsonl. "
+            "Negative questions have no section. Held-out sections stay in the retrieval index."
+        )
     HELDOUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {len(questions)} confidence questions and added {added} held-out sections.")
+    print(f"Wrote {len(questions)} confidence questions and added {added} sections to {list_name}.")
 
 
 if __name__ == "__main__":

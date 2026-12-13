@@ -1,6 +1,6 @@
 {
-  "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval and confidence-calibration questions do not leak into training. Includes primary sections, acceptable sections, and the sections used by eval/data/confidence_questions.jsonl. Negative questions have no section. Held-out sections stay in the retrieval index.",
-  "sections": [
+  "purpose": "retrieval_eval lists every section used by the 100 retrieval and confidence questions. Those sections stay available for finetune/generate_data.py. generation_eval lists the primary sections of a 30-question subset. generate_data.py skips only that list. Every listed section stays in the retrieval index.",
+  "retrieval_eval": [
     {
       "book_id": "openstax-calculus-volume-1",
       "section_number": "2.2",
@@ -540,6 +540,188 @@
       "book_id": "openstax-university-physics-volume-2",
       "section_number": "10.2",
       "section_title": "Resistors in Series and Parallel"
+    }
+  ],
+  "generation_eval": [
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.2",
+      "section_title": "The Limit of a Function",
+      "question": "What is a vertical asymptote?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "2.4",
+      "section_title": "Continuity",
+      "question": "What has to be true of the limit and the function value before I can say a function is continuous at a point?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.1",
+      "section_title": "Defining the Derivative",
+      "question": "How is the slope of the tangent line at a point written as a limit of secant slopes?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.3",
+      "section_title": "Differentiation Rules",
+      "question": "State the product rule for derivatives."
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.6",
+      "section_title": "The Chain Rule",
+      "question": "How do I differentiate a composition of two functions, an outside function of an inside function?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.9",
+      "section_title": "Derivatives of Exponential and Logarithmic Functions",
+      "question": "What is the derivative of the natural logarithm?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.2",
+      "section_title": "Linear Approximations and Differentials",
+      "question": "What is the formula for the linear approximation of f at x = a?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.4",
+      "section_title": "The Mean Value Theorem",
+      "question": "State the Mean Value Theorem."
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.6",
+      "section_title": "Limits at Infinity and Asymptotes",
+      "question": "What is a horizontal asymptote?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "4.9",
+      "section_title": "Newton's Method",
+      "question": "How can I approximate a root by repeatedly following the tangent line down to the x-axis?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.2",
+      "section_title": "The Definite Integral",
+      "question": "What is a definite integral?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.3",
+      "section_title": "The Fundamental Theorem of Calculus",
+      "question": "Why does differentiating an accumulated area under a curve give back the original function?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.5",
+      "section_title": "Substitution",
+      "question": "How do I integrate by replacing an inside function and its derivative with a new variable?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.2",
+      "section_title": "Determining Volumes by Slicing",
+      "question": "How do I compute the volume of a solid by stacking cross-sectional slices?"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.8",
+      "section_title": "Exponential Growth and Decay",
+      "question": "What differential equation describes exponential growth and decay?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.3",
+      "section_title": "Thermal Expansion",
+      "question": "What is the formula for linear thermal expansion?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.4",
+      "section_title": "Heat Transfer, Specific Heat, and Calorimetry",
+      "question": "What is specific heat?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.3",
+      "section_title": "First Law of Thermodynamics",
+      "question": "State the first law of thermodynamics."
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.5",
+      "section_title": "The Carnot Cycle",
+      "question": "What is the highest efficiency a heat engine can reach when it operates between two fixed temperatures?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.7",
+      "section_title": "Entropy on a Microscopic Scale",
+      "question": "What quantity measures how many ways the microscopic arrangement of a thermodynamic system can be realized?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "6.2",
+      "section_title": "Explaining Gauss's Law",
+      "question": "What does Gauss's law say about the electric flux through a closed surface?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "6.4",
+      "section_title": "Conductors in Electrostatic Equilibrium",
+      "question": "Why is the electric field zero throughout the interior of a conductor that has settled into electrostatic equilibrium?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "7.2",
+      "section_title": "Electric Potential and Potential Difference",
+      "question": "What does a voltage, or potential difference, between two points tell me about the work per charge?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "9.4",
+      "section_title": "Ohm's Law",
+      "question": "For an ordinary metal held at steady temperature, how are the current through it and the voltage across it related?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "10.3",
+      "section_title": "Kirchhoff's Rules",
+      "question": "State Kirchhoff's junction rule and loop rule."
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "12.5",
+      "section_title": "Amp\u00e8re's Law",
+      "question": "What is Ampere's law?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "13.1",
+      "section_title": "Faraday's Law",
+      "question": "How does a changing magnetic flux through a loop produce an induced emf?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "13.2",
+      "section_title": "Lenz's Law",
+      "question": "Why does the induced current fight the change in magnetic flux that created it?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "15.6",
+      "section_title": "Transformers",
+      "question": "How can a transformer raise or lower an alternating voltage?"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "16.1",
+      "section_title": "Maxwell's Equations and Electromagnetic Waves",
+      "question": "What did Maxwell add to Ampere's law so that a changing electric field could produce a magnetic field?"
     }
   ]
 }

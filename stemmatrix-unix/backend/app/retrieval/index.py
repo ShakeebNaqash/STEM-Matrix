@@ -18,10 +18,11 @@ from app.retrieval.tokenize import tokenize
 
 Mode = Literal["bm25", "dense", "hybrid"]
 RRF_K = 60
-# Fit half of eval/data/confidence_questions.jsonl, seed 23.
+# Combined 100 positives and 50 negatives, fresh split seed 91.
 # low_confidence when the top-1 dense cosine is below this value.
-# Report half: 0 of 20 positives rejected, 0 of 25 negatives accepted.
-DEFAULT_DENSE_COSINE_MIN = 0.743772029876709
+# The fit half overlaps: lowest positive 0.658, highest negative 0.721.
+# Report half: 2 of 50 positives rejected, 1 of 25 negatives accepted.
+DEFAULT_DENSE_COSINE_MIN = 0.7210830450057983
 
 _CACHE: dict[str, "StoredIndex"] = {}
 

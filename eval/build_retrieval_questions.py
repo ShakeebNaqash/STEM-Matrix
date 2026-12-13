@@ -104,66 +104,66 @@ NEGATIVES: list[dict[str, str]] = [
 
 # One entry per positive question, in SPECS order. confidence is confident or unsure.
 ANSWERS: list[dict[str, object]] = [
-    {"ids": ["c78aa3c602e0012c"], "confidence": "confident", "why": "Defines the line x=a as a vertical asymptote when the limit is infinite."},
-    {"ids": ["c78aa3c602e0012c"], "confidence": "confident", "why": "Same definition. The vertical line the graph runs toward is x=a."},
-    {"ids": ["968a43afadffd863"], "confidence": "confident", "why": "States the limit laws for sums and products."},
+    {"ids": ["c78aa3c602e0012c", "33aee808f54ab566"], "confidence": "confident", "why": "Defines the line x=a as a vertical asymptote when the limit is infinite."},
+    {"ids": ["c78aa3c602e0012c", "33aee808f54ab566"], "confidence": "confident", "why": "Same definition. The vertical line the graph runs toward is x=a."},
+    {"ids": ["968a43afadffd863"], "unsure": ["47a4ab72f9de75b6"], "confidence": "confident", "why": "States the limit laws for sums and products."},
     {"ids": ["36c37b8ed8d313a6"], "confidence": "confident", "why": "States the three conditions, including the limit equal to the function value."},
-    {"ids": ["9ba1da7ed24ede61"], "confidence": "confident", "why": "Writes the epsilon-delta definition."},
-    {"ids": ["232b452681376af8"], "confidence": "confident", "why": "Equation 3.3 writes the tangent slope as a limit of a difference quotient."},
-    {"ids": ["6b3248df652ba479"], "confidence": "unsure", "why": "Opens the product-rule theorem. Confirm the formula (fg)'=f'g+fg' is in this chunk and not the next one."},
-    {"ids": ["1030f452d98a77d5"], "confidence": "confident", "why": "States d/dx sin x = cos x."},
-    {"ids": ["39d70776fe389cff"], "confidence": "confident", "why": "States the chain rule h'(x)=f'(g(x))g'(x)."},
-    {"ids": ["d26a7936a1e7c358"], "confidence": "unsure", "why": "Gives the implicit-differentiation steps. Confirm the worked equation is not required."},
+    {"ids": ["9ba1da7ed24ede61", "ca82844f51f2c36b"], "confidence": "confident", "why": "Writes the epsilon-delta definition."},
+    {"ids": ["232b452681376af8", "c4493efea88e13db"], "unsure": ["bd9c45e8262cc602"], "confidence": "confident", "why": "Equation 3.3 writes the tangent slope as a limit of a difference quotient."},
+    {"ids": ["6b3248df652ba479", "c76be111b59a2543"], "confidence": "unsure", "why": "Opens the product-rule theorem. Confirm the formula (fg)'=f'g+fg' is in this chunk and not the next one."},
+    {"ids": ["1030f452d98a77d5", "4f4393949f6b4f55"], "confidence": "confident", "why": "States d/dx sin x = cos x."},
+    {"ids": ["39d70776fe389cff", "64c57f07d39d323c", "2116c65186eea2ad"], "confidence": "confident", "why": "States the chain rule h'(x)=f'(g(x))g'(x)."},
+    {"ids": ["d26a7936a1e7c358", "d3dd88ef16ac1996"], "confidence": "unsure", "why": "Gives the implicit-differentiation steps. Confirm the worked equation is not required."},
     {"ids": ["ce5386cff9ca7284"], "confidence": "confident", "why": "States d/dx ln x = 1/x. The section opener does not."},
-    {"ids": ["53c4ec4177d46637"], "confidence": "unsure", "why": "Key-concepts list of the related-rates steps. The examples are separate chunks."},
-    {"ids": ["ec2ae207e3db3980"], "confidence": "confident", "why": "Defines the tangent-line approximation L(x)=f(a)+f'(a)(x-a)."},
-    {"ids": ["ec2ae207e3db3980"], "confidence": "confident", "why": "Same chunk writes the linearization formula, Equation 4.1."},
-    {"ids": ["76f338071c8a2544"], "confidence": "confident", "why": "Defines a critical number as a place where f'(c) is zero or undefined."},
-    {"ids": ["554d69f705938780"], "confidence": "confident", "why": "States f'(c)=(f(b)-f(a))/(b-a)."},
-    {"ids": ["b44ca09da04e4f19"], "confidence": "confident", "why": "Says the graph is concave up when f''(x)>0."},
-    {"ids": ["96f27a6f0d7bc595"], "confidence": "confident", "why": "Defines the horizontal asymptote y=L from the limit at infinity."},
-    {"ids": ["65a079a3c48f7090"], "confidence": "unsure", "why": "Problem-solving strategy for optimization. Confirm this chunk, not only the examples, is the procedure."},
-    {"ids": ["6aef92626ebd05ae"], "confidence": "confident", "why": "States L'Hopital's rule for the 0/0 case."},
-    {"ids": ["c2f718a52be5e25d"], "confidence": "unsure", "why": "Derives the next Newton iterate from the tangent line. Confirm the solved formula for x1 is in this chunk."},
-    {"ids": ["2ffc64bd96f36fdb"], "confidence": "confident", "why": "States that antiderivatives of f differ by a constant."},
-    {"ids": ["fd2af5ae5cac24e8"], "confidence": "unsure", "why": "Explains forming Riemann sums from rectangles. The limit definition may continue in the next chunk."},
-    {"ids": ["503a845ccc4bf767"], "confidence": "confident", "why": "Defines the definite integral as the limit of Riemann sums, Equation 5.8."},
-    {"ids": ["2607401516a10729"], "confidence": "confident", "why": "Fundamental Theorem part 1: if F is the integral of f from a to x, then F'(x)=f(x)."},
-    {"ids": ["cc82b3ee184b99e0"], "confidence": "unsure", "why": "Substitution steps: set u equal to an inside function whose derivative is also in the integrand."},
-    {"ids": ["e6e588996e30037d"], "confidence": "confident", "why": "States the area between two curves as an integral of f-g."},
-    {"ids": ["cc22596c0908d2ce"], "confidence": "unsure", "why": "Sets up cross-sectional area A(x). Confirm the volume integral is in this chunk."},
-    {"ids": ["49def047fbcfafb7"], "confidence": "confident", "why": "Writes the arc-length integral of sqrt(1+(f')^2)."},
-    {"ids": ["b057326f3e1de144"], "confidence": "confident", "why": "Derives y'=ky for exponential growth."},
-    {"ids": ["037739d45f25edba"], "confidence": "confident", "why": "States Delta L = alpha L Delta T."},
-    {"ids": ["4f30afe9b20ece5f"], "confidence": "confident", "why": "Defines specific heat c. The opener only defines heat and the calorie."},
-    {"ids": ["00b28f50194b6386"], "confidence": "confident", "why": "Defines conduction, convection, and radiation as the three mechanisms."},
+    {"ids": ["53c4ec4177d46637"], "unsure": ["08711696185dd5e3"], "confidence": "unsure", "why": "Key-concepts list of the related-rates steps. The examples are separate chunks."},
+    {"ids": ["ec2ae207e3db3980", "767709564eb668a5", "823e40bd5f562aee"], "confidence": "confident", "why": "Defines the tangent-line approximation L(x)=f(a)+f'(a)(x-a)."},
+    {"ids": ["ec2ae207e3db3980", "767709564eb668a5", "823e40bd5f562aee"], "confidence": "confident", "why": "Same chunk writes the linearization formula, Equation 4.1."},
+    {"ids": ["76f338071c8a2544", "3f0878ada6f2e206", "19935c55a69ce0af"], "confidence": "confident", "why": "Defines a critical number as a place where f'(c) is zero or undefined."},
+    {"ids": ["554d69f705938780", "ee2b6a84cc31a0d4"], "confidence": "confident", "why": "States f'(c)=(f(b)-f(a))/(b-a)."},
+    {"ids": ["b44ca09da04e4f19", "f0148349783174d0"], "confidence": "confident", "why": "Says the graph is concave up when f''(x)>0."},
+    {"ids": ["96f27a6f0d7bc595", "75eaf8b17c600831"], "confidence": "confident", "why": "Defines the horizontal asymptote y=L from the limit at infinity."},
+    {"ids": ["65a079a3c48f7090", "310b52d38fab52ec"], "confidence": "unsure", "why": "Problem-solving strategy for optimization. Confirm this chunk, not only the examples, is the procedure."},
+    {"ids": ["6aef92626ebd05ae", "f8aecfc3a13cad96"], "confidence": "confident", "why": "States L'Hopital's rule for the 0/0 case."},
+    {"ids": ["c2f718a52be5e25d", "c9dde39420c26771"], "confidence": "unsure", "why": "Derives the next Newton iterate from the tangent line. Confirm the solved formula for x1 is in this chunk."},
+    {"ids": ["2ffc64bd96f36fdb", "2faffa972ef73453", "37292c2d730f082d"], "confidence": "confident", "why": "States that antiderivatives of f differ by a constant."},
+    {"ids": ["fd2af5ae5cac24e8", "a677a131f0ab65dd"], "confidence": "unsure", "why": "Explains forming Riemann sums from rectangles. The limit definition may continue in the next chunk."},
+    {"ids": ["503a845ccc4bf767", "abc416a531683bc7"], "confidence": "confident", "why": "Defines the definite integral as the limit of Riemann sums, Equation 5.8."},
+    {"ids": ["2607401516a10729"], "unsure": ["3ce7a12c771c014f"], "confidence": "confident", "why": "Fundamental Theorem part 1: if F is the integral of f from a to x, then F'(x)=f(x)."},
+    {"ids": ["cc82b3ee184b99e0", "76cc78f33497020e"], "confidence": "unsure", "why": "Substitution steps: set u equal to an inside function whose derivative is also in the integrand."},
+    {"ids": ["e6e588996e30037d", "65692f46c5af272a"], "confidence": "confident", "why": "States the area between two curves as an integral of f-g. The Key Equations table writes the same integral."},
+    {"ids": ["cc22596c0908d2ce", "23a6be79bc7849bf"], "confidence": "unsure", "why": "Sets up cross-sectional area A(x). Confirm the volume integral is in this chunk."},
+    {"ids": ["49def047fbcfafb7", "22604e137d0ae11c"], "confidence": "confident", "why": "Writes the arc-length integral of sqrt(1+(f')^2). The Key Equations table repeats it."},
+    {"ids": ["b057326f3e1de144", "0e98c57d627ecea7"], "confidence": "confident", "why": "Derives y'=ky for exponential growth. The Key Concepts chunk states the same equation."},
+    {"ids": ["037739d45f25edba"], "unsure": ["de322d2c67083c91"], "confidence": "confident", "why": "States Delta L = alpha L Delta T."},
+    {"ids": ["4f30afe9b20ece5f", "b387af0edef643a6"], "confidence": "confident", "why": "Defines specific heat c. The opener only defines heat and the calorie."},
+    {"ids": ["00b28f50194b6386", "97054fc5b4e4bda9"], "confidence": "confident", "why": "Defines conduction, convection, and radiation as the three mechanisms."},
     {"ids": ["59de394337286ad9"], "confidence": "confident", "why": "States the ideal-gas law pV=NkT used in the molecular model."},
     {"ids": ["c3fa14dd00e66739"], "confidence": "unsure", "why": "Puts molecular speed into the force on the wall. Confirm it says faster molecules raise the pressure."},
-    {"ids": ["29afbde41a61ac67"], "confidence": "confident", "why": "States the first law Delta E_int = Q - W."},
-    {"ids": ["5599f1aed1264a22"], "confidence": "confident", "why": "States the Kelvin and Clausius formulations."},
+    {"ids": ["29afbde41a61ac67", "86382a96e702029f"], "confidence": "confident", "why": "States the first law Delta E_int = Q - W."},
+    {"ids": ["5599f1aed1264a22", "e87f0d3d55cb5def", "3ebacd6701b860a1"], "confidence": "confident", "why": "The primary chunk states both formulations. Each glossary chunk states one of them."},
     {"ids": ["9e0bc8db6e6b5c22"], "confidence": "confident", "why": "States Carnot efficiency e=1-Tc/Th."},
     {"ids": ["657a917bad2c04e6"], "confidence": "unsure", "why": "Introduces entropy on a microscopic scale. Confirm it identifies entropy as the count of arrangements, rather than only the objectives."},
-    {"ids": ["3e331c2bc59ceebe"], "confidence": "unsure", "why": "States that the force between point charges is proportional to both charges. Confirm the inverse-square formula is in this chunk."},
-    {"ids": ["48a96badb7607748"], "confidence": "unsure", "why": "Opens the definition of flux. Confirm the electric-flux definition, not only the general idea of flux, is here."},
+    {"ids": ["3e331c2bc59ceebe"], "unsure": ["b960384dcebb3ad6"], "confidence": "unsure", "why": "States that the force between point charges is proportional to both charges. Confirm the inverse-square formula is in this chunk."},
+    {"ids": ["48a96badb7607748", "99e789a2e7444fa3"], "confidence": "unsure", "why": "Opens the definition of flux. Confirm the electric-flux definition, not only the general idea of flux, is here."},
     {"ids": ["4a6bb984adfc703e"], "confidence": "confident", "why": "States Gauss's law: closed-surface flux equals enclosed charge over epsilon_0."},
-    {"ids": ["f5ad45dba9c1a0e7"], "confidence": "confident", "why": "Heading and argument: the electric field inside a conductor vanishes."},
-    {"ids": ["8399193e6461f414"], "confidence": "confident", "why": "Defines potential difference as Delta U / q."},
+    {"ids": ["f5ad45dba9c1a0e7", "122c2c5a5e3e7e1b"], "confidence": "confident", "why": "Heading and argument: the electric field inside a conductor vanishes."},
+    {"ids": ["8399193e6461f414", "344f61e794ccaab3"], "confidence": "confident", "why": "Defines potential difference as Delta U / q."},
     {"ids": ["9cb80164a335c968"], "confidence": "confident", "why": "Derives C=epsilon_0 A/d for a parallel-plate capacitor."},
     {"ids": ["ea96c90f192aba46"], "confidence": "confident", "why": "States the series rule 1/Cs = 1/C1 + 1/C2, the same-charge wiring."},
-    {"ids": ["29df7a1164048248"], "confidence": "confident", "why": "Defines resistivity rho as the reciprocal of conductivity."},
-    {"ids": ["4a5714c9c6ef9a75"], "confidence": "confident", "why": "States Ohm's law V=IR."},
+    {"ids": ["29df7a1164048248", "cbe5e535b58790db"], "confidence": "confident", "why": "Defines resistivity rho as the reciprocal of conductivity. The glossary states the same term."},
+    {"ids": ["4a5714c9c6ef9a75", "98bec2a500764200"], "confidence": "confident", "why": "States Ohm's law V=IR."},
     {"ids": ["e086d1f698721a57"], "confidence": "confident", "why": "Explains warming as electron kinetic energy converted to thermal energy in collisions."},
-    {"ids": ["8bb0e27a4a58802c"], "confidence": "confident", "why": "States both the junction rule and the loop rule, Equations 10.4 and 10.5."},
+    {"ids": ["8bb0e27a4a58802c", "f17495fac8a2bcac", "2f528fb85895946e"], "confidence": "confident", "why": "States both rules. Each glossary chunk states one of them."},
     {"ids": ["3604d2bc546b6ba9"], "confidence": "unsure", "why": "Writes the exponential charge on an RC capacitor. Confirm it explains why the current dies away rather than only the charging formula."},
-    {"ids": ["1aa2cd4fcd7fd77b"], "confidence": "confident", "why": "Explains circular motion from the perpendicular velocity and a helix when there is also a parallel component."},
-    {"ids": ["6fbf082b92e1fb4d"], "confidence": "confident", "why": "States the Biot-Savart law for a current element."},
+    {"ids": ["1aa2cd4fcd7fd77b", "befb0aa1c01acc8f"], "confidence": "confident", "why": "Explains circular motion from the perpendicular velocity and a helix when there is also a parallel component."},
+    {"ids": ["6fbf082b92e1fb4d"], "unsure": ["a113d0cc4da9fc83"], "confidence": "confident", "why": "States the Biot-Savart law for a current element."},
     {"ids": ["8eae5a1a1128faee"], "confidence": "confident", "why": "States B=mu_0 I/(2 pi R) for a long straight wire."},
-    {"ids": ["42a33ad597492f2c"], "confidence": "unsure", "why": "Strategy step equates the loop integral of B to mu_0 times enclosed current. Confirm the law is stated here and not only applied in the example."},
-    {"ids": ["3abfbe03a8bd69bd"], "confidence": "confident", "why": "Writes Faraday's law, emf = -d(N Phi)/dt."},
-    {"ids": ["a7a48be56f2ed58d"], "confidence": "confident", "why": "Says the induced field opposes the change in flux."},
-    {"ids": ["26d71994b033ddca"], "confidence": "confident", "why": "Defines self-inductance by emf = -L dI/dt."},
-    {"ids": ["77052ec09b838682"], "confidence": "confident", "why": "States the transformer equation Vs/Vp = Ns/Np."},
-    {"ids": ["9dd2191f50ee2b4c"], "confidence": "confident", "why": "Explains the displacement current Maxwell added to Ampere's law."},
+    {"ids": ["42a33ad597492f2c", "2ab18d224407dbc0"], "confidence": "unsure", "why": "Strategy step equates the loop integral of B to mu_0 times enclosed current. Confirm the law is stated here and not only applied in the example."},
+    {"ids": ["3abfbe03a8bd69bd", "baae35e43a5bbb6d"], "confidence": "confident", "why": "Writes Faraday's law, emf = -d(N Phi)/dt."},
+    {"ids": ["a7a48be56f2ed58d", "d0a46a6db87c43a0"], "confidence": "confident", "why": "Says the induced field opposes the change in flux."},
+    {"ids": ["26d71994b033ddca", "0d30d4c2a3d1df30"], "confidence": "confident", "why": "Defines self-inductance by emf = -L dI/dt."},
+    {"ids": ["77052ec09b838682", "82c5ec29d38746e4"], "confidence": "confident", "why": "States the transformer equation Vs/Vp = Ns/Np."},
+    {"ids": ["9dd2191f50ee2b4c", "a6b21962c1c2831e"], "confidence": "confident", "why": "Explains the displacement current Maxwell added to Ampere's law."},
 ]
 
 
@@ -242,10 +242,17 @@ def main() -> None:
         if not isinstance(raw_answer_ids, list) or not raw_answer_ids:
             raise SystemExit(f"Answer chunks missing for {spec['question']}")
         answer_ids = [str(chunk_id) for chunk_id in raw_answer_ids]
-        allowed = set(ids) | set(acceptable_ids)
+        indexed_ids = {str(row["chunk_id"]) for row in rows if row.get("in_retrieval_index") is True}
         for chunk_id in answer_ids:
-            if chunk_id not in allowed:
-                raise SystemExit(f"Answer chunk {chunk_id} is not in the relevant or acceptable set for {spec['question']}")
+            if chunk_id not in indexed_ids:
+                raise SystemExit(f"Answer chunk {chunk_id} is not in the retrieval index for {spec['question']}")
+        raw_unsure = answer.get("unsure") or []
+        if not isinstance(raw_unsure, list):
+            raise SystemExit(f"Unsure chunks must be a list for {spec['question']}")
+        unsure_ids = [str(chunk_id) for chunk_id in raw_unsure]
+        for chunk_id in unsure_ids:
+            if chunk_id not in indexed_ids:
+                raise SystemExit(f"Unsure chunk {chunk_id} is not in the retrieval index for {spec['question']}")
         confidence = str(answer["confidence"])
         if confidence not in {"confident", "unsure"}:
             raise SystemExit(f"Bad answer confidence for {spec['question']}")
@@ -264,6 +271,8 @@ def main() -> None:
                 "relevant_chunk_ids": ids,
                 "acceptable_chunk_ids": acceptable_ids,
                 "answer_chunk_ids": answer_ids,
+                "primary_answer_chunk_id": answer_ids[0],
+                "proposed_unsure_answer_chunk_ids": unsure_ids,
                 "answer_confidence": confidence,
                 "answer_note": str(answer["why"]),
             }
@@ -285,6 +294,8 @@ def main() -> None:
                 "relevant_chunk_ids": [],
                 "acceptable_chunk_ids": [],
                 "answer_chunk_ids": [],
+                "primary_answer_chunk_id": None,
+                "proposed_unsure_answer_chunk_ids": [],
                 "answer_confidence": None,
                 "answer_note": "",
             }
@@ -313,19 +324,8 @@ def main() -> None:
                     "negative": item["negative"],
                 }
             )
-    HELDOUT.write_text(
-        json.dumps(
-            {
-                "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval questions do not leak into training. Includes primary sections and acceptable sections. Negative questions have no section.",
-                "sections": heldout,
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
     _write_review(questions, rows)
-    print(f"Wrote {len(questions)} questions ({len(SPECS)} positive, {len(NEGATIVES)} negative), {len(heldout)} held-out sections, {paraphrases} paraphrases.")
+    print(f"Wrote {len(questions)} questions ({len(SPECS)} positive, {len(NEGATIVES)} negative), {paraphrases} paraphrases.")
 
 
 def _write_review(questions: list[dict[str, object]], rows: list[dict[str, object]]) -> None:
@@ -348,7 +348,8 @@ def _write_review(questions: list[dict[str, object]], rows: list[dict[str, objec
         if item.get("acceptable_sections"):
             lines.append(f"Also acceptable: {'; '.join(item['acceptable_sections']) if isinstance(item['acceptable_sections'], list) else ''}")
         lines.append(f"Answer confidence: {item['answer_confidence']}")
-        lines.append(f"Why this chunk: {item['answer_note']}")
+        lines.append(f"Why the primary chunk: {item['answer_note']}")
+        lines.append(f"Primary answer chunk: {item.get('primary_answer_chunk_id')}")
         lines.append("")
         answer_ids = item["answer_chunk_ids"]
         if not isinstance(answer_ids, list):
@@ -358,10 +359,23 @@ def _write_review(questions: list[dict[str, object]], rows: list[dict[str, objec
             if row is None:
                 lines.append(f"Missing chunk {chunk_id}")
                 continue
-            lines.append(f"Chunk `{chunk_id}` · {row['section_number']} {row['section_title']} · {row['content_type']}")
+            role = "primary" if chunk_id == item.get("primary_answer_chunk_id") else "also answers"
+            lines.append(f"Chunk `{chunk_id}`, {role}, {row['section_number']} {row['section_title']}, {row['content_type']}")
             lines.append("")
             lines.append(str(row["text"]).strip())
             lines.append("")
+        unsure_ids = item.get("proposed_unsure_answer_chunk_ids") or []
+        if isinstance(unsure_ids, list) and unsure_ids:
+            lines.append("Confirm these. They mention the topic, and the statement may be incomplete.")
+            lines.append("")
+            for chunk_id in unsure_ids:
+                row = by_id.get(str(chunk_id))
+                if row is None:
+                    lines.append(f"Missing chunk {chunk_id}")
+                    continue
+                snippet = " ".join(str(row["text"]).split())
+                lines.append(f"Unsure `{chunk_id}`, {row['section_number']} {row['section_title']}: {snippet[:360]}")
+                lines.append("")
     REVIEW.write_text("\n".join(lines), encoding="utf-8")
 
 

@@ -131,7 +131,10 @@ def section_inventory() -> dict[str, object]:
         sections.setdefault(book_id, set()).add(number)
         if row.get("in_retrieval_index") is True:
             indexed.setdefault(book_id, set()).add(number)
-    held_raw = json.loads(held_path.read_text(encoding="utf-8")).get("sections", [])
+    held_payload = json.loads(held_path.read_text(encoding="utf-8"))
+    held_raw = held_payload.get("generation_eval")
+    if held_raw is None:
+        held_raw = held_payload.get("sections", [])
     held = {(str(item["book_id"]), str(item["section_number"])) for item in held_raw}
     books: list[dict[str, object]] = []
     total = 0

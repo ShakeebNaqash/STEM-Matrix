@@ -326,15 +326,33 @@ We evaluate the two modes separately on held-out question sets that were not use
 
 Metrics: final-answer accuracy, number of repair attempts needed, latency.
 
-**Textbook Q&A (a hand-built set of questions mapped to the correct book sections)**
+**Textbook Q&A.** 60 hand-written questions, 30 calculus and 30 physics, plus 15 negatives that stay out of recall. A section hit is any chunk from the question's section or from an acceptable section. An answer-chunk hit is any chunk that states the formula or definition. 42 questions have more than one such chunk. Intervals are 1,000 bootstrap resamples, seed 23. Median latency is on CPU and includes the confidence check.
 
-Metrics:
-- **Retrieval quality:** whether the correct section appears in the top results (recall@k), comparing BM25 only, dense only and hybrid with RRF.
-- **Citation accuracy:** whether the cited passage actually supports the claim it is attached to (checked by hand on a sample).
-- **Faithfulness and context precision/recall:** RAGAS scores.
-- **Source-label correctness:** whether segments without real support are correctly labelled as Model.
+The index uses `bge-small-en-v1.5`, unweighted reciprocal rank fusion, and no reranker. A title prefix, bge-base, a cross-encoder over the top 20, and dense weights of 1.5 and 2 did not raise both section hit and answer-chunk hit under about 150 ms. A two-stage search, top 3 sections then BM25 or document order inside those sections, did not raise answer-chunk R@5 above the one-stage hybrid, and the document-order variant lowered section R@5. The default remains one-stage hybrid.
 
-Results will be added here once the evaluation is complete.
+Section hit:
+
+| mode | R@1 | R@5 | R@10 | MRR | ms |
+| --- | --- | --- | --- | --- | --- |
+| bm25 | 0.800 (0.700 to 0.883) | 0.933 (0.867 to 0.983) | 0.933 (0.867 to 0.983) | 0.861 (0.786 to 0.925) | 49 |
+| dense | 0.817 (0.717 to 0.900) | 0.950 (0.900 to 1.000) | 0.967 (0.917 to 1.000) | 0.879 (0.807 to 0.942) | 6 |
+| hybrid | 0.817 (0.717 to 0.900) | 0.950 (0.883 to 1.000) | 0.967 (0.917 to 1.000) | 0.877 (0.808 to 0.938) | 48 |
+
+Dense and hybrid have the same section R@1 and the same section R@5. Dense section MRR is 0.879 and hybrid section MRR is 0.877. The intervals overlap.
+
+Answer-chunk hit, counting every labeled chunk:
+
+| mode | R@1 | R@5 | R@10 | MRR | ms |
+| --- | --- | --- | --- | --- | --- |
+| bm25 | 0.333 (0.217 to 0.450) | 0.733 (0.617 to 0.850) | 0.850 (0.750 to 0.933) | 0.493 (0.396 to 0.593) | 49 |
+| dense | 0.433 (0.317 to 0.567) | 0.717 (0.600 to 0.833) | 0.850 (0.766 to 0.933) | 0.563 (0.463 to 0.671) | 6 |
+| hybrid | 0.383 (0.267 to 0.517) | 0.750 (0.650 to 0.850) | 0.917 (0.850 to 0.983) | 0.547 (0.452 to 0.644) | 48 |
+
+With only the primary chunk counted, hybrid answer-chunk R@5 is 0.683 (0.567 to 0.800) and MRR is 0.480 (0.389 to 0.579). Dense primary-only MRR is 0.339 (0.262 to 0.429). On the multi-label set, dense answer R@1 and answer MRR are higher than hybrid, and hybrid answer R@5 is higher than dense. Those intervals overlap.
+
+`low_confidence` is the top-1 dense cosine below 0.721. On a fresh split of 100 positives and 50 negatives the report half rejected 2 of 50 positives and accepted 1 of 25 negatives. The positive and negative scores overlap on that half.
+
+Citation accuracy, RAGAS, and source-label checks are still open.
 
 ## Roadmap
 

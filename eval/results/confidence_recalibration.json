@@ -1,0 +1,64 @@
+{
+  "previous_threshold": 0.743772029876709,
+  "previous_on_all_positives": {
+    "false_rejects": 7,
+    "positives": 100,
+    "false_reject_rate": 0.07,
+    "original_60_false_rejects": 7,
+    "original_60_rate": 0.11666666666666667,
+    "new_40_false_rejects": 0,
+    "negatives_accepted": 0
+  },
+  "groups": {
+    "original_60": {"min": 0.6584471464157104, "max": 0.8920390605926514, "below_previous": 7},
+    "new_40": {"min": 0.743772029876709, "max": 0.9176700115203857, "below_previous": 0},
+    "negatives_50": {"min": 0.39234212040901184, "max": 0.7333852052688599, "accepted_at_previous": 0}
+  },
+  "below_previous_threshold": [
+    {"set": "original", "index": 2, "score": 0.7210830450057983, "question": "What do you call the vertical line a graph runs toward when the function values grow without bound?"},
+    {"set": "original", "index": 25, "score": 0.7250339984893799, "question": "Why does differentiating an accumulated area under a curve give back the original function?"},
+    {"set": "original", "index": 26, "score": 0.7003149390220642, "question": "How do I integrate by replacing an inside function and its derivative with a new variable?"},
+    {"set": "original", "index": 39, "score": 0.6990116238594055, "question": "What quantity measures how many ways the microscopic arrangement of a thermodynamic system can be realized?"},
+    {"set": "original", "index": 41, "score": 0.7284290790557861, "question": "What is electric flux?"},
+    {"set": "original", "index": 49, "score": 0.7383775115013123, "question": "Why does a resistor warm up when current flows through it?"},
+    {"set": "original", "index": 55, "score": 0.6584471464157104, "question": "What is Ampere's law?"}
+  ],
+  "recalibration": {
+    "positives": 100,
+    "negatives": 50,
+    "seed": 91,
+    "fit": "first 50 positives and first 25 negatives after the shuffle",
+    "rule": "minimize false-reject rate plus false-accept rate, then false-reject rate, then the higher threshold",
+    "threshold": 0.7210830450057983,
+    "fit_half": {
+      "false_rejects": 1,
+      "positives": 50,
+      "false_accepts": 0,
+      "negatives": 25,
+      "lowest_positive": 0.6584471464157104,
+      "highest_negative": 0.7205096483230591,
+      "margin": -0.06206250190734863
+    },
+    "report_half": {
+      "false_rejects": 2,
+      "positives": 50,
+      "false_accepts": 1,
+      "negatives": 25,
+      "lowest_positive": 0.6990116238594055,
+      "highest_negative": 0.7333852052688599,
+      "margin": -0.034373581409454346,
+      "rejected": [
+        "How do I integrate by replacing an inside function and its derivative with a new variable?",
+        "What quantity measures how many ways the microscopic arrangement of a thermodynamic system can be realized?"
+      ],
+      "false_accept": "What is the moment of inertia of a solid sphere about an axis through its center?"
+    },
+    "full_set": {"false_rejects": 3, "false_accepts": 1, "original_60_false_rejects": 3, "new_40_false_rejects": 0}
+  },
+  "new_40_paraphrases": {
+    "paraphrases": 18,
+    "copied_5gram": 14,
+    "title_overlap_at_least_half": 8,
+    "rule": "A question is a paraphrase when no 5-word sequence from it appears in the section text and fewer than half of its content words appear in the section title."
+  }
+}

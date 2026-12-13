@@ -8,9 +8,10 @@ answer_confidence is confident when that passage was checked for the statement, 
 Section: 2.2 The Limit of a Function
 Also acceptable: 4.6 Limits at Infinity and Asymptotes
 Answer confidence: confident
-Why this chunk: Defines the line x=a as a vertical asymptote when the limit is infinite.
+Why the primary chunk: Defines the line x=a as a vertical asymptote when the limit is infinite.
+Primary answer chunk: c78aa3c602e0012c
 
-Chunk `c78aa3c602e0012c` · 2.2 The Limit of a Function · example
+Chunk `c78aa3c602e0012c`, primary, 2.2 The Limit of a Function, example
 
 It is useful to point out that functions of the form $f(x)=1\text{/}(x-a)^{n},$ where n is a positive integer, have infinite limits as x approaches a from either the left or right (Figure 2.20). These limits are summarized in Section 2.2.
 
@@ -63,15 +64,20 @@ We can use Section 2.2 directly.
 3. $\lim_{x\to -3}\frac{1}{(x+3)^{4}}=+\infty$
 
 The function $f(x)=1\text{/}(x+3)^{4}$ has a vertical asymptote of $x=-3.$
+
+Chunk `33aee808f54ab566`, also answers, 2.2 The Limit of a Function, definition
+
+The Limit of a Function. vertical asymptote: A function has a vertical asymptote at $x=a$ if the limit as x approaches a from the right or left is infinite
 
 ## Q2. What do you call the vertical line a graph runs toward when the function values grow without bound?
 
 Section: 2.2 The Limit of a Function
 Also acceptable: 4.6 Limits at Infinity and Asymptotes
 Answer confidence: confident
-Why this chunk: Same definition. The vertical line the graph runs toward is x=a.
+Why the primary chunk: Same definition. The vertical line the graph runs toward is x=a.
+Primary answer chunk: c78aa3c602e0012c
 
-Chunk `c78aa3c602e0012c` · 2.2 The Limit of a Function · example
+Chunk `c78aa3c602e0012c`, primary, 2.2 The Limit of a Function, example
 
 It is useful to point out that functions of the form $f(x)=1\text{/}(x-a)^{n},$ where n is a positive integer, have infinite limits as x approaches a from either the left or right (Figure 2.20). These limits are summarized in Section 2.2.
 
@@ -125,13 +131,18 @@ We can use Section 2.2 directly.
 
 The function $f(x)=1\text{/}(x+3)^{4}$ has a vertical asymptote of $x=-3.$
 
+Chunk `33aee808f54ab566`, also answers, 2.2 The Limit of a Function, definition
+
+The Limit of a Function. vertical asymptote: A function has a vertical asymptote at $x=a$ if the limit as x approaches a from the right or left is infinite
+
 ## Q3. How do the limit laws let me evaluate a limit by breaking it into simpler pieces?
 
 Section: 2.3 The Limit Laws
 Answer confidence: confident
-Why this chunk: States the limit laws for sums and products.
+Why the primary chunk: States the limit laws for sums and products.
+Primary answer chunk: 968a43afadffd863
 
-Chunk `968a43afadffd863` · 2.3 The Limit Laws · example
+Chunk `968a43afadffd863`, primary, 2.3 The Limit Laws, example
 
 Theorem: Limit Laws
 
@@ -164,13 +175,18 @@ Solution
 Let’s apply the limit laws one step at a time to be sure we understand how they work. We need to keep in mind the requirement that, at each application of a limit law, the new limits must exist for the limit law to be applied.
  $\begin{aligned}\lim_{x\to -3}(4x+2) & =\lim_{x\to -3}4x+\lim_{x\to -3}2 & & & \text{Apply the sum law.} \\ & =4\cdot \lim_{x\to -3}x+\lim_{x\to -3}2 & & & \text{Apply the constant multiple law.} \\ & =4\cdot (-3)+2=-10. & & & \text{Apply the basic limit results and simplify.}\end{aligned}$
 
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `47a4ab72f9de75b6`, 2.3 The Limit Laws: The Limit Laws. limit laws: the individual properties of limits; for each of the individual laws, let $f(x)$ and $g(x)$ be defined for all $x\ne a$ over some open interval containing a; assume that L and M are real numbers so that $\lim_{x\to a}f(x)=L$ and $\lim_{x\to a}g(x)=M;$ let c be a constant
+
 ## Q4. What has to be true of the limit and the function value before I can say a function is continuous at a point?
 
 Section: 2.4 Continuity
 Answer confidence: confident
-Why this chunk: States the three conditions, including the limit equal to the function value.
+Why the primary chunk: States the three conditions, including the limit equal to the function value.
+Primary answer chunk: 36c37b8ed8d313a6
 
-Chunk `36c37b8ed8d313a6` · 2.4 Continuity · definition
+Chunk `36c37b8ed8d313a6`, primary, 2.4 Continuity, definition
 
 Continuity. continuity at a point: A function $f(x)$ is continuous at a point a if and only if the following three conditions are satisfied: (1) $f(a)$ is defined, (2) $\lim_{x\to a}f(x)$ exists, and (3) $\lim_{x\to a}f(x)=f(a)$
 
@@ -178,9 +194,10 @@ Continuity. continuity at a point: A function $f(x)$ is continuous at a point a 
 
 Section: 2.5 The Precise Definition of a Limit
 Answer confidence: confident
-Why this chunk: Writes the epsilon-delta definition.
+Why the primary chunk: Writes the epsilon-delta definition.
+Primary answer chunk: 9ba1da7ed24ede61
 
-Chunk `9ba1da7ed24ede61` · 2.5 The Precise Definition of a Limit · prose
+Chunk `9ba1da7ed24ede61`, primary, 2.5 The Precise Definition of a Limit, prose
 
 Learning objectives
 
@@ -213,14 +230,19 @@ $$
 
 if, for every $\epsilon >0,$ there exists a $\delta >0,$ such that if $0<|x-a|<\delta,$ then $|f(x)-L|<\epsilon.$
 
+Chunk `ca82844f51f2c36b`, also answers, 2.5 The Precise Definition of a Limit, definition
+
+The Precise Definition of a Limit. epsilon-delta definition of the limit: $\lim_{x\to a}f(x)=L$ if for every $\epsilon >0,$ there exists a $\delta >0$ such that if $0<|x-a|<\delta,$ then $|f(x)-L|<\epsilon$
+
 ## Q6. How is the slope of the tangent line at a point written as a limit of secant slopes?
 
 Section: 3.1 Defining the Derivative
 Also acceptable: 2.1 A Preview of Calculus
 Answer confidence: confident
-Why this chunk: Equation 3.3 writes the tangent slope as a limit of a difference quotient.
+Why the primary chunk: Equation 3.3 writes the tangent slope as a limit of a difference quotient.
+Primary answer chunk: 232b452681376af8
 
-Chunk `232b452681376af8` · 3.1 Defining the Derivative · prose
+Chunk `232b452681376af8`, primary, 3.1 Defining the Derivative, prose
 
 View the development of the derivative with this applet.
 
@@ -258,13 +280,22 @@ provided this limit exists.
 
 Just as we have used two different expressions to define the slope of a secant line, we use two different forms to define the slope of the tangent line. In this text we use both forms of the definition. As before, the choice of definition will depend on the setting. Now that we have formally defined a tangent line to a function at a point, we can use this definition to find equations of tangent lines.
 
+Chunk `c4493efea88e13db`, also answers, 2.1 A Preview of Calculus, definition
+
+A Preview of Calculus. tangent: A tangent line to the graph of a function at a point $(a,f(a))$ is the line that secant lines through $(a,f(a))$ approach as they are taken through points on the function with x-values that approach a; the slope of the tangent line to a graph at a measures the rate of change of the function at a
+
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `bd9c45e8262cc602`, 2.1 A Preview of Calculus: The secant to the function $f(x)$ through the points $(a,f(a))$ and $(x,f(x))$ is the line passing through these points. Its slope is given by $$ m_{\sec }=\frac{f(x)-f(a)}{x-a}. \tag{2.1} $$ The accuracy of approximating the rate of change of the function with a secant line depends on how close x is to a. As we see in Figure 2.5, if x is closer to a, the sl
+
 ## Q7. State the product rule for derivatives.
 
 Section: 3.3 Differentiation Rules
 Answer confidence: unsure
-Why this chunk: Opens the product-rule theorem. Confirm the formula (fg)'=f'g+fg' is in this chunk and not the next one.
+Why the primary chunk: Opens the product-rule theorem. Confirm the formula (fg)'=f'g+fg' is in this chunk and not the next one.
+Primary answer chunk: 6b3248df652ba479
 
-Chunk `6b3248df652ba479` · 3.3 Differentiation Rules · theorem
+Chunk `6b3248df652ba479`, primary, 3.3 Differentiation Rules, theorem
 
 The Product Rule
 
@@ -322,13 +353,18 @@ $$
 
 □
 
+Chunk `c76be111b59a2543`, also answers, 3.3 Differentiation Rules, definition
+
+Differentiation Rules. product rule: the derivative of a product of two functions is the derivative of the first function times the second function plus the derivative of the second function times the first function: $\frac{d}{dx}(f(x)g(x))=f'(x)g(x)+g'(x)f(x)$
+
 ## Q8. What is the derivative of sin x?
 
 Section: 3.5 Derivatives of Trigonometric Functions
 Answer confidence: confident
-Why this chunk: States d/dx sin x = cos x.
+Why the primary chunk: States d/dx sin x = cos x.
+Primary answer chunk: 1030f452d98a77d5
 
-Chunk `1030f452d98a77d5` · 3.5 Derivatives of Trigonometric Functions · theorem
+Chunk `1030f452d98a77d5`, primary, 3.5 Derivatives of Trigonometric Functions, theorem
 
 Learning objectives
 
@@ -392,13 +428,35 @@ The graphs of $y=\frac{(\sin \,h)}{h}$ and $y=\frac{(\cos \,h-1)}{h}$ are shown 
 
 Figure 3.26. These graphs show two important limits needed to establish the derivative formulas for the sine and cosine functions.
 
+Chunk `4f4393949f6b4f55`, also answers, 3.5 Derivatives of Trigonometric Functions, formula
+
+Key Concepts
+
+- We can find the derivatives of sin x and cos x by using the definition of derivative and the limit formulas found earlier. The results are
+
+$$ \frac{d}{dx}\,\sin \,x=\cos \,x\,\frac{d}{dx}\,\cos \,x=-\sin \,x. $$
+
+- With these two formulas, we can determine the derivatives of all six basic trigonometric functions.
+
+Key Equations
+
+Table 3.17
+
+Derivative of sine function | $\frac{d}{dx}(\sin \,x)=\cos \,x$
+Derivative of cosine function | $\frac{d}{dx}(\cos \,x)=-\sin \,x$
+Derivative of tangent function | $\frac{d}{dx}(\tan \,x)=\sec ^{2}x$
+Derivative of cotangent function | $\frac{d}{dx}(\cot \,x)=-\csc ^{2}x$
+Derivative of secant function | $\frac{d}{dx}(\sec \,x)=\sec \,x\,\tan \,x$
+Derivative of cosecant function | $\frac{d}{dx}(\csc \,x)=-\csc \,x\,\cot \,x$
+
 ## Q9. How do I differentiate a composition of two functions, an outside function of an inside function?
 
 Section: 3.6 The Chain Rule
 Answer confidence: confident
-Why this chunk: States the chain rule h'(x)=f'(g(x))g'(x).
+Why the primary chunk: States the chain rule h'(x)=f'(g(x))g'(x).
+Primary answer chunk: 39d70776fe389cff
 
-Chunk `39d70776fe389cff` · 3.6 The Chain Rule · theorem
+Chunk `39d70776fe389cff`, primary, 3.6 The Chain Rule, theorem
 
 $$
 \lim_{x\to a}\frac{x^{3}-a^{3}}{x-a}=\frac{d}{dx}(x^{3})_{x=a}=3a^{2}.
@@ -438,13 +496,44 @@ $$
 
 Watch an animation of the chain rule.
 
+Chunk `64c57f07d39d323c`, also answers, 3.6 The Chain Rule, formula
+
+Key Concepts
+
+- The chain rule allows us to differentiate compositions of two or more functions. It states that for $h(x)=f(g(x)),$
+
+$$ h'(x)=f'(g(x))g'(x). $$
+
+In Leibniz’s notation this rule takes the form
+
+$$ \frac{dy}{dx}=\frac{dy}{du}\cdot \frac{du}{dx}. $$
+
+- We can use the chain rule with other rules that we have learned, and we can derive formulas for some of them.
+- The chain rule combines with the power rule to form a new rule:
+
+$$ \text{If}\,h(x)=(g(x))^{n},\text{then}\,h'(x)=n(g(x))^{n-1}g'(x). $$
+
+- When applied to the composition of three functions, the chain rule can be expressed as follows: If $h(x)=f(g(k(x))),$ then $h'(x)=f'(g(k(x))g'(k(x))k'(x).$
+
+Key Equations
+
+Table 3.18
+
+The chain rule | $h'(x)=f'(g(x))g'(x)$
+The power rule for functions | $h'(x)=n(g(x))^{n-1}g'(x)$
+
+Chunk `2116c65186eea2ad`, also answers, 3.6 The Chain Rule, definition
+
+The Chain Rule. chain rule: the chain rule defines the derivative of a composite function as the derivative of the outer function evaluated at the inner function times the derivative of the inner function
+
 ## Q10. How do I differentiate an equation that mixes x and y when y has not been solved for explicitly?
 
 Section: 3.8 Implicit Differentiation
 Answer confidence: unsure
-Why this chunk: Gives the implicit-differentiation steps. Confirm the worked equation is not required.
+Why the primary chunk: Gives the implicit-differentiation steps. Confirm the worked equation is not required.
+Primary answer chunk: d26a7936a1e7c358
 
-Chunk `d26a7936a1e7c358` · 3.8 Implicit Differentiation · example
+Chunk `d26a7936a1e7c358`, primary, 3.8 Implicit Differentiation, example
 
 Problem-solving strategy: Implicit Differentiation
 
@@ -472,14 +561,19 @@ $$
 Analysis
 Note that the resulting expression for $\frac{dy}{dx}$ is in terms of both the independent variable $x$ and the dependent variable $y.$ Although in some cases it may be possible to express $\frac{dy}{dx}$ in terms of $x$ only, it is generally not possible to do so.
 
+Chunk `d3dd88ef16ac1996`, also answers, 3.8 Implicit Differentiation, definition
+
+Implicit Differentiation. implicit differentiation: is a technique for computing $\frac{dy}{dx}$ for a function defined by an equation, accomplished by differentiating both sides of the equation (remembering to treat the variable $y$ as a function) and solving for $\frac{dy}{dx}$
+
 ## Q11. What is the derivative of the natural logarithm?
 
 Section: 3.9 Derivatives of Exponential and Logarithmic Functions
 Also acceptable: 6.7 Integrals, Exponential Functions, and Logarithms
 Answer confidence: confident
-Why this chunk: States d/dx ln x = 1/x. The section opener does not.
+Why the primary chunk: States d/dx ln x = 1/x. The section opener does not.
+Primary answer chunk: ce5386cff9ca7284
 
-Chunk `ce5386cff9ca7284` · 3.9 Derivatives of Exponential and Logarithmic Functions · example
+Chunk `ce5386cff9ca7284`, primary, 3.9 Derivatives of Exponential and Logarithmic Functions, example
 
 Derivative of the Logarithmic Function
 
@@ -555,9 +649,10 @@ $$
 
 Section: 4.1 Related Rates
 Answer confidence: unsure
-Why this chunk: Key-concepts list of the related-rates steps. The examples are separate chunks.
+Why the primary chunk: Key-concepts list of the related-rates steps. The examples are separate chunks.
+Primary answer chunk: 53c4ec4177d46637
 
-Chunk `53c4ec4177d46637` · 4.1 Related Rates · prose
+Chunk `53c4ec4177d46637`, primary, 4.1 Related Rates, prose
 
 Key Concepts
 
@@ -567,13 +662,18 @@ Key Concepts
 - Use differentiation, applying the chain rule as necessary, to find an equation that relates the rates.
 - Be sure not to substitute a variable quantity for one of the variables until after finding an equation relating the rates.
 
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `08711696185dd5e3`, 4.1 Related Rates: Related Rates. related rates: are rates of change associated with two or more related quantities that are changing over time
+
 ## Q13. How do I approximate a function near a point by using the line that just grazes its graph?
 
 Section: 4.2 Linear Approximations and Differentials
 Answer confidence: confident
-Why this chunk: Defines the tangent-line approximation L(x)=f(a)+f'(a)(x-a).
+Why the primary chunk: Defines the tangent-line approximation L(x)=f(a)+f'(a)(x-a).
+Primary answer chunk: ec2ae207e3db3980
 
-Chunk `ec2ae207e3db3980` · 4.2 Linear Approximations and Differentials · example
+Chunk `ec2ae207e3db3980`, primary, 4.2 Linear Approximations and Differentials, example
 
 In general, for a differentiable function $f,$ the equation of the tangent line to $f$ at $x=a$ can be used to approximate $f(x)$ for $x$ near $a.$ Therefore, we can write
 
@@ -627,14 +727,48 @@ The local linear approximation to $f(x)=\sqrt{x}$ at $x=9$ provides an approxima
 
 Analysis
 Using a calculator, the value of $\sqrt{9.1}$ to four decimal places is 3.0166. The value given by the linear approximation, 3.0167, is very close to the value obtained with a calculator, so it appears that using this linear approximation is a good way to estimate $\sqrt{x},$ at least for $x$ near $9.$ At the same time, it may seem odd to use a linear approximation when we can just push a few buttons on a calculator to evaluate $\sqrt{9.1}.$ However, how does the calculator evaluate $\sqrt{9.1}?$ The calculator uses an approximation! In fact, calculators and computers use approximations all the time to evaluate mathematical expressions; they just use higher-degree approximations.
+
+Chunk `767709564eb668a5`, also answers, 4.2 Linear Approximations and Differentials, definition
+
+Linear Approximations and Differentials. linear approximation: the linear function $L(x)=f(a)+f'(a)(x-a)$ is the linear approximation of $f$ at $x=a$
+
+Chunk `823e40bd5f562aee`, also answers, 4.2 Linear Approximations and Differentials, formula
+
+Key Concepts
+
+- A differentiable function $y=f(x)$ can be approximated at $a$ by the linear function
+
+$$ L(x)=f(a)+f'(a)(x-a). $$
+
+- For a function $y=f(x),$ if $x$ changes from $a$ to $a+dx,$ then
+
+$$ dy=f'(x)dx $$
+
+is an approximation for the change in $y.$ The actual change in $y$ is
+
+$$ \Delta y=f(a+dx)-f(a). $$
+
+- A measurement error $dx$ can lead to an error in a calculated quantity $f(x).$ The error in the calculated quantity is known as the propagated error. The propagated error can be estimated by
+
+$$ dy\approx f'(x)dx. $$
+
+- To estimate the relative error of a particular quantity $q,$ we estimate $\frac{\Delta q}{q}.$
+
+Key Equations
+
+Table 4.1
+
+Linear approximation | $L(x)=f(a)+f'(a)(x-a)$
+A differential | $dy=f'(x)dx.$
 
 ## Q14. What is the formula for the linear approximation of f at x = a?
 
 Section: 4.2 Linear Approximations and Differentials
 Answer confidence: confident
-Why this chunk: Same chunk writes the linearization formula, Equation 4.1.
+Why the primary chunk: Same chunk writes the linearization formula, Equation 4.1.
+Primary answer chunk: ec2ae207e3db3980
 
-Chunk `ec2ae207e3db3980` · 4.2 Linear Approximations and Differentials · example
+Chunk `ec2ae207e3db3980`, primary, 4.2 Linear Approximations and Differentials, example
 
 In general, for a differentiable function $f,$ the equation of the tangent line to $f$ at $x=a$ can be used to approximate $f(x)$ for $x$ near $a.$ Therefore, we can write
 
@@ -688,15 +822,49 @@ The local linear approximation to $f(x)=\sqrt{x}$ at $x=9$ provides an approxima
 
 Analysis
 Using a calculator, the value of $\sqrt{9.1}$ to four decimal places is 3.0166. The value given by the linear approximation, 3.0167, is very close to the value obtained with a calculator, so it appears that using this linear approximation is a good way to estimate $\sqrt{x},$ at least for $x$ near $9.$ At the same time, it may seem odd to use a linear approximation when we can just push a few buttons on a calculator to evaluate $\sqrt{9.1}.$ However, how does the calculator evaluate $\sqrt{9.1}?$ The calculator uses an approximation! In fact, calculators and computers use approximations all the time to evaluate mathematical expressions; they just use higher-degree approximations.
+
+Chunk `767709564eb668a5`, also answers, 4.2 Linear Approximations and Differentials, definition
+
+Linear Approximations and Differentials. linear approximation: the linear function $L(x)=f(a)+f'(a)(x-a)$ is the linear approximation of $f$ at $x=a$
+
+Chunk `823e40bd5f562aee`, also answers, 4.2 Linear Approximations and Differentials, formula
+
+Key Concepts
+
+- A differentiable function $y=f(x)$ can be approximated at $a$ by the linear function
+
+$$ L(x)=f(a)+f'(a)(x-a). $$
+
+- For a function $y=f(x),$ if $x$ changes from $a$ to $a+dx,$ then
+
+$$ dy=f'(x)dx $$
+
+is an approximation for the change in $y.$ The actual change in $y$ is
+
+$$ \Delta y=f(a+dx)-f(a). $$
+
+- A measurement error $dx$ can lead to an error in a calculated quantity $f(x).$ The error in the calculated quantity is known as the propagated error. The propagated error can be estimated by
+
+$$ dy\approx f'(x)dx. $$
+
+- To estimate the relative error of a particular quantity $q,$ we estimate $\frac{\Delta q}{q}.$
+
+Key Equations
+
+Table 4.1
+
+Linear approximation | $L(x)=f(a)+f'(a)(x-a)$
+A differential | $dy=f'(x)dx.$
 
 ## Q15. What is a critical point of a function?
 
 Section: 4.3 Maxima and Minima
 Also acceptable: 4.5 Derivatives and the Shape of a Graph
 Answer confidence: confident
-Why this chunk: Defines a critical number as a place where f'(c) is zero or undefined.
+Why the primary chunk: Defines a critical number as a place where f'(c) is zero or undefined.
+Primary answer chunk: 76f338071c8a2544
 
-Chunk `76f338071c8a2544` · 4.3 Maxima and Minima · theorem
+Chunk `76f338071c8a2544`, primary, 4.3 Maxima and Minima, theorem
 
 Local Extrema and Critical Points
 
@@ -722,13 +890,22 @@ If $f$ has a local extremum at $c$ and $f$ is differentiable at $c,$ then $f'(c)
 
 Proof
 
+Chunk `3f0878ada6f2e206`, also answers, 4.3 Maxima and Minima, definition
+
+Maxima and Minima. critical number: if $f'(c)=0$ or $f'(c)$ is undefined, we say that $c$ is a critical number of $f$
+
+Chunk `19935c55a69ce0af`, also answers, 4.3 Maxima and Minima, definition
+
+Maxima and Minima. critical point: the point $(c,f(c))$ a critical point of $f$
+
 ## Q16. State the Mean Value Theorem.
 
 Section: 4.4 The Mean Value Theorem
 Answer confidence: confident
-Why this chunk: States f'(c)=(f(b)-f(a))/(b-a).
+Why the primary chunk: States f'(c)=(f(b)-f(a))/(b-a).
+Primary answer chunk: 554d69f705938780
 
-Chunk `554d69f705938780` · 4.4 The Mean Value Theorem · theorem
+Chunk `554d69f705938780`, primary, 4.4 The Mean Value Theorem, theorem
 
 The Mean Value Theorem and Its Meaning
 
@@ -774,13 +951,22 @@ $$
 
 we see that
 
+Chunk `ee2b6a84cc31a0d4`, also answers, 4.4 The Mean Value Theorem, definition
+
+The Mean Value Theorem. mean value theorem: if $f$ is continuous over $[a,b]$ and differentiable over $(a,b),$ then there exists $c\in (a,b)$ such that
+
+$$
+f'(c)=\frac{f(b)-f(a)}{b-a}
+$$
+
 ## Q17. How can I tell from the second derivative where a graph bends upward?
 
 Section: 4.5 Derivatives and the Shape of a Graph
 Answer confidence: confident
-Why this chunk: Says the graph is concave up when f''(x)>0.
+Why the primary chunk: Says the graph is concave up when f''(x)>0.
+Primary answer chunk: b44ca09da04e4f19
 
-Chunk `b44ca09da04e4f19` · 4.5 Derivatives and the Shape of a Graph · theorem
+Chunk `b44ca09da04e4f19`, primary, 4.5 Derivatives and the Shape of a Graph, theorem
 
 Concavity and Points of Inflection
 
@@ -801,14 +987,19 @@ Let $f$ be a function that is twice differentiable over an interval $I.$
 1. If $f''(x)>0$ for all $x\in I,$ then $f$ is concave up over $I.$
 2. If $f''(x)<0$ for all $x\in I,$ then $f$ is concave down over $I.$
 
+Chunk `f0148349783174d0`, also answers, 4.5 Derivatives and the Shape of a Graph, definition
+
+Derivatives and the Shape of a Graph. concavity test: suppose $f$ is twice differentiable over an interval $I;$ if $f''>0$ over $I,$ then $f$ is concave up over $I;$ if $f''<0$ over $I,$ then $f$ is concave down over $I$
+
 ## Q18. What is a horizontal asymptote?
 
 Section: 4.6 Limits at Infinity and Asymptotes
 Also acceptable: 1.2 Basic Classes of Functions
 Answer confidence: confident
-Why this chunk: Defines the horizontal asymptote y=L from the limit at infinity.
+Why the primary chunk: Defines the horizontal asymptote y=L from the limit at infinity.
+Primary answer chunk: 96f27a6f0d7bc595
 
-Chunk `96f27a6f0d7bc595` · 4.6 Limits at Infinity and Asymptotes · prose
+Chunk `96f27a6f0d7bc595`, primary, 4.6 Limits at Infinity and Asymptotes, prose
 
 (Informal) If the values of $f(x)$ become arbitrarily close to $L$ as $x$ becomes sufficiently large, we say the function $f$ has a limit at infinity and write
 
@@ -834,13 +1025,18 @@ Figure 4.42. The graph of $f(x)=(\cos \,x)\text{/}x+1$ crosses its horizontal as
 
 The algebraic limit laws and squeeze theorem we introduced in Introduction to Limits also apply to limits at infinity. We illustrate how to use these laws to compute several limits at infinity.
 
+Chunk `75eaf8b17c600831`, also answers, 4.6 Limits at Infinity and Asymptotes, definition
+
+Limits at Infinity and Asymptotes. horizontal asymptote: if $\lim_{x\to \infty }f(x)=L$ or $\lim_{x\to -\infty }f(x)=L,$ then $y=L$ is a horizontal asymptote of $f$
+
 ## Q19. How do I set up an applied optimization problem?
 
 Section: 4.7 Applied Optimization Problems
 Answer confidence: unsure
-Why this chunk: Problem-solving strategy for optimization. Confirm this chunk, not only the examples, is the procedure.
+Why the primary chunk: Problem-solving strategy for optimization. Confirm this chunk, not only the examples, is the procedure.
+Primary answer chunk: 65a079a3c48f7090
 
-Chunk `65a079a3c48f7090` · 4.7 Applied Optimization Problems · prose
+Chunk `65a079a3c48f7090`, primary, 4.7 Applied Optimization Problems, prose
 
 Now let’s look at a general strategy for solving optimization problems similar to Example 4.32.
 
@@ -855,13 +1051,23 @@ Problem-solving strategy: Solving Optimization Problems
 
 Now let’s apply this strategy to maximize the volume of an open-top box given a constraint on the amount of material to be used.
 
+Chunk `310b52d38fab52ec`, also answers, 4.7 Applied Optimization Problems, prose
+
+Key Concepts
+
+- To solve an optimization problem, begin by drawing a picture and introducing variables.
+- Find an equation relating the variables.
+- Find a function of one variable to describe the quantity that is to be minimized or maximized.
+- Look for critical points to locate local extrema.
+
 ## Q20. State L'Hopital's rule for a limit that gives an indeterminate form.
 
 Section: 4.8 L'Hôpital's Rule
 Answer confidence: confident
-Why this chunk: States L'Hopital's rule for the 0/0 case.
+Why the primary chunk: States L'Hopital's rule for the 0/0 case.
+Primary answer chunk: 6aef92626ebd05ae
 
-Chunk `6aef92626ebd05ae` · 4.8 L'Hôpital's Rule · theorem
+Chunk `6aef92626ebd05ae`, primary, 4.8 L'Hôpital's Rule, theorem
 
 $$
 \frac{f(x)}{g(x)}\approx \frac{f(a)+f'(a)(x-a)}{g(a)+g'(a)(x-a)}.
@@ -889,13 +1095,18 @@ assuming the limit on the right exists or is $\infty$ or $-\infty.$ This result 
 
 Proof
 
+Chunk `f8aecfc3a13cad96`, also answers, 4.8 L'Hôpital's Rule, definition
+
+L'Hôpital's Rule. L’Hôpital’s rule: if $f$ and $g$ are differentiable functions over an interval $a,$ except possibly at $a,$ and $\lim_{x\to a}f(x)=0=\lim_{x\to a}g(x)$ or $\lim_{x\to a}f(x)$ and $\lim_{x\to a}g(x)$ are infinite, then $\lim_{x\to a}\frac{f(x)}{g(x)}=\lim_{x\to a}\frac{f'(x)}{g'(x)},$ assuming the limit on the right exists or is $\infty$ or $-\infty$
+
 ## Q21. How can I approximate a root by repeatedly following the tangent line down to the x-axis?
 
 Section: 4.9 Newton's Method
 Answer confidence: unsure
-Why this chunk: Derives the next Newton iterate from the tangent line. Confirm the solved formula for x1 is in this chunk.
+Why the primary chunk: Derives the next Newton iterate from the tangent line. Confirm the solved formula for x1 is in this chunk.
+Primary answer chunk: c2f718a52be5e25d
 
-Chunk `c2f718a52be5e25d` · 4.9 Newton's Method · prose
+Chunk `c2f718a52be5e25d`, primary, 4.9 Newton's Method, prose
 
 Now let’s look at how to calculate the approximations $x_{0},x_{1},x_{2}\ldots.$ If $x_{0}$ is our first approximation, the approximation $x_{1}$ is defined by letting $(x_{1},0)$ be the $x$ -intercept of the tangent line to $f$ at $x_{0}.$ The equation of this tangent line is given by
 
@@ -929,13 +1140,18 @@ $$
 
 Next we see how to make use of this technique to approximate the root of the polynomial $f(x)=x^{3}-3x+1.$
 
+Chunk `c9dde39420c26771`, also answers, 4.9 Newton's Method, definition
+
+Newton's Method. Newton’s method: method for approximating roots of $f(x)=0;$ using an initial guess $x_{0};$ each subsequent approximation is defined by the equation $x_{n}=x_{n-1}-\frac{f(x_{n-1})}{f'(x_{n-1})}$
+
 ## Q22. What is an antiderivative?
 
 Section: 4.10 Antiderivatives
 Answer confidence: confident
-Why this chunk: States that antiderivatives of f differ by a constant.
+Why the primary chunk: States that antiderivatives of f differ by a constant.
+Primary answer chunk: 2ffc64bd96f36fdb
 
-Chunk `2ffc64bd96f36fdb` · 4.10 Antiderivatives · example
+Chunk `2ffc64bd96f36fdb`, primary, 4.10 Antiderivatives, example
 
 Theorem: General Form of an Antiderivative
 
@@ -966,14 +1182,30 @@ Solution
 3. We have $$ \frac{d}{dx}(\sin \,x)=\cos \,x, $$ so $F(x)=\sin \,x$ is an antiderivative of $\cos \,x.$ Therefore, every antiderivative of $\cos \,x$ is of the form $\sin \,x+C$ for some constant $C$ and every function of the form $\sin \,x+C$ is an antiderivative of $\cos \,x.$
 4. Since $$ \frac{d}{dx}(e^{x})=e^{x}, $$ then $F(x)=e^{x}$ is an antiderivative of $e^{x}.$ Therefore, every antiderivative of $e^{x}$ is of the form $e^{x}+C$ for some constant $C$ and every function of the form $e^{x}+C$ is an antiderivative of $e^{x}.$
 
+Chunk `2faffa972ef73453`, also answers, 4.10 Antiderivatives, definition
+
+Antiderivatives. antiderivative: a function $F$ such that $F'(x)=f(x)$ for all $x$ in the domain of $f$ is an antiderivative of $f$
+
+Chunk `37292c2d730f082d`, also answers, 4.10 Antiderivatives, prose
+
+Key Concepts
+
+- If $F$ is an antiderivative of $f,$ then every antiderivative of $f$ is of the form $F(x)+C$ for some constant $C.$
+- Solving the initial-value problem
+
+$$ \frac{dy}{dx}=f(x),y(x_{0})=y_{0} $$
+
+requires us first to find the set of antiderivatives of $f$ and then to look for the particular antiderivative that also satisfies the initial condition.
+
 ## Q23. How do Riemann sums use rectangles to estimate the area under a curve?
 
 Section: 5.1 Approximating Areas
 Also acceptable: 5.2 The Definite Integral
 Answer confidence: unsure
-Why this chunk: Explains forming Riemann sums from rectangles. The limit definition may continue in the next chunk.
+Why the primary chunk: Explains forming Riemann sums from rectangles. The limit definition may continue in the next chunk.
+Primary answer chunk: fd2af5ae5cac24e8
 
-Chunk `fd2af5ae5cac24e8` · 5.1 Approximating Areas · prose
+Chunk `fd2af5ae5cac24e8`, primary, 5.1 Approximating Areas, prose
 
 Dividing the region over the interval $[0,2]$ into eight rectangles results in $\Delta x=\frac{2-0}{8}=0.25.$ The graph is shown in Figure 5.12. The area is
 
@@ -1010,13 +1242,18 @@ $$
 
 A sum of this form is called a Riemann sum, named for the 19th-century mathematician Bernhard Riemann, who developed the idea.
 
+Chunk `a677a131f0ab65dd`, also answers, 5.1 Approximating Areas, definition
+
+Approximating Areas. riemann sum: an estimate of the area under the curve of the form $A\approx \sum_{i=1}^{n}f(x_{i}^{*})\Delta x$
+
 ## Q24. What is a definite integral?
 
 Section: 5.2 The Definite Integral
 Answer confidence: confident
-Why this chunk: Defines the definite integral as the limit of Riemann sums, Equation 5.8.
+Why the primary chunk: Defines the definite integral as the limit of Riemann sums, Equation 5.8.
+Primary answer chunk: 503a845ccc4bf767
 
-Chunk `503a845ccc4bf767` · 5.2 The Definite Integral · prose
+Chunk `503a845ccc4bf767`, primary, 5.2 The Definite Integral, prose
 
 Learning objectives
 
@@ -1059,13 +1296,18 @@ $$
 
 Previously, we discussed the fact that if $f(x)$ is continuous on $[a,b],$ then the limit $\lim_{n\to \infty }\sum_{i=1}^{n}f(x_{i}^{*})\Delta x$ exists and is unique. This leads to the following theorem, which we state without proof.
 
+Chunk `abc416a531683bc7`, also answers, 5.2 The Definite Integral, definition
+
+The Definite Integral. definite integral: a primary operation of calculus; the area between the curve and the x-axis over a given interval is a definite integral
+
 ## Q25. Why does differentiating an accumulated area under a curve give back the original function?
 
 Section: 5.3 The Fundamental Theorem of Calculus
 Answer confidence: confident
-Why this chunk: Fundamental Theorem part 1: if F is the integral of f from a to x, then F'(x)=f(x).
+Why the primary chunk: Fundamental Theorem part 1: if F is the integral of f from a to x, then F'(x)=f(x).
+Primary answer chunk: 2607401516a10729
 
-Chunk `2607401516a10729` · 5.3 The Fundamental Theorem of Calculus · theorem
+Chunk `2607401516a10729`, primary, 5.3 The Fundamental Theorem of Calculus, theorem
 
 Fundamental Theorem of Calculus Part 1: Integrals and Antiderivatives
 
@@ -1109,13 +1351,18 @@ and the proof is complete.
 
 □
 
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `3ce7a12c771c014f`, 5.3 The Fundamental Theorem of Calculus: The Fundamental Theorem of Calculus. fundamental theorem of calculus, part 1: uses a definite integral to define an antiderivative of a function
+
 ## Q26. How do I integrate by replacing an inside function and its derivative with a new variable?
 
 Section: 5.5 Substitution
 Answer confidence: unsure
-Why this chunk: Substitution steps: set u equal to an inside function whose derivative is also in the integrand.
+Why the primary chunk: Substitution steps: set u equal to an inside function whose derivative is also in the integrand.
+Primary answer chunk: cc82b3ee184b99e0
 
-Chunk `cc82b3ee184b99e0` · 5.5 Substitution · example
+Chunk `cc82b3ee184b99e0`, primary, 5.5 Substitution, example
 
 $$
 \frac{u^{4}}{4}+C=\frac{(x^{2}-3)^{4}}{4}+C.
@@ -1166,13 +1413,18 @@ $$
 
 This is exactly the expression we started with inside the integrand.
 
+Chunk `76cc78f33497020e`, also answers, 5.5 Substitution, definition
+
+Substitution. integration by substitution: a technique for integration that allows integration of functions that are the result of a chain-rule derivative
+
 ## Q27. How do I find the area of a region trapped between two graphs?
 
 Section: 6.1 Areas between Curves
 Answer confidence: confident
-Why this chunk: States the area between two curves as an integral of f-g.
+Why the primary chunk: States the area between two curves as an integral of f-g. The Key Equations table writes the same integral.
+Primary answer chunk: e6e588996e30037d
 
-Chunk `e6e588996e30037d` · 6.1 Areas between Curves · example
+Chunk `e6e588996e30037d`, primary, 6.1 Areas between Curves, example
 
 Theorem: Finding the Area between Two Curves
 
@@ -1204,13 +1456,30 @@ $$
 
 The area of the region is $\frac{57}{4}\,{\text{units}}^{2}.$
 
+Chunk `65692f46c5af272a`, also answers, 6.1 Areas between Curves, prose
+
+Key Concepts
+
+- Just as definite integrals can be used to find the area under a curve, they can also be used to find the area between two curves.
+- To find the area between two curves defined by functions, integrate the difference of the functions.
+- If the graphs of the functions cross, or if the region is complex, use the absolute value of the difference of the functions. In this case, it may be necessary to evaluate two or more integrals and add the results to find the area of the region.
+- Sometimes it can be easier to integrate with respect to y to find the area. The principles are the same regardless of which variable is used as the variable of integration.
+
+Key Equations
+
+Table 6.1
+
+Area between two curves, integrating on the x-axis | $A=\int _{a}^{b}[f(x)-g(x)]dx$
+Area between two curves, integrating on the y-axis | $A=\int _{c}^{d}[u(y)-v(y)]dy$
+
 ## Q28. How do I compute the volume of a solid by stacking cross-sectional slices?
 
 Section: 6.2 Determining Volumes by Slicing
 Answer confidence: unsure
-Why this chunk: Sets up cross-sectional area A(x). Confirm the volume integral is in this chunk.
+Why the primary chunk: Sets up cross-sectional area A(x). Confirm the volume integral is in this chunk.
+Primary answer chunk: cc22596c0908d2ce
 
-Chunk `cc22596c0908d2ce` · 6.2 Determining Volumes by Slicing · prose
+Chunk `cc22596c0908d2ce`, primary, 6.2 Determining Volumes by Slicing, prose
 
 Volume and the Slicing Method
 
@@ -1232,13 +1501,30 @@ Because the cross-sectional area is not constant, we let $A(x)$ represent the ar
 
 Figure 6.13. The solid $S$ has been divided into three slices perpendicular to the $x\text{-axis}.$
 
+Chunk `23a6be79bc7849bf`, also answers, 6.2 Determining Volumes by Slicing, prose
+
+Key Concepts
+
+- Definite integrals can be used to find the volumes of solids. Using the slicing method, we can find a volume by integrating the cross-sectional area.
+- For solids of revolution, the volume slices are often disks and the cross-sections are circles. The method of disks involves applying the method of slicing in the particular case in which the cross-sections are circles, and using the formula for the area of a circle.
+- If a solid of revolution has a cavity in the center, the volume slices are washers. With the method of washers, the area of the inner circle is subtracted from the area of the outer circle before integrating.
+
+Key Equations
+
+Table 6.2
+
+Disk Method along the x-axis | $V=\int _{a}^{b}\pi [f(x)]^{2}dx$
+Disk Method along the y-axis | $V=\int _{c}^{d}\pi [g(y)]^{2}dy$
+Washer Method | $V=\int _{a}^{b}\pi [(f(x))^{2}-(g(x))^{2}]dx$
+
 ## Q29. What is the arc length formula for a curve y = f(x)?
 
 Section: 6.4 Arc Length of a Curve and Surface Area
 Answer confidence: confident
-Why this chunk: Writes the arc-length integral of sqrt(1+(f')^2).
+Why the primary chunk: Writes the arc-length integral of sqrt(1+(f')^2). The Key Equations table repeats it.
+Primary answer chunk: 49def047fbcfafb7
 
-Chunk `49def047fbcfafb7` · 6.4 Arc Length of a Curve and Surface Area · theorem
+Chunk `49def047fbcfafb7`, primary, 6.4 Arc Length of a Curve and Surface Area, theorem
 
 By the Pythagorean theorem, the length of the line segment is $\sqrt{(\Delta x)^{2}+(\Delta y_{i})^{2}}.$ We can also write this as $\Delta x\sqrt{1+((\Delta y_{i})\text{/}(\Delta x))^{2}}.$ Now, by the Mean Value Theorem, there is a point $x_{i}^{*}\in [x_{i-1},x_{i}]$ such that $f'(x_{i}^{*})=(\Delta y_{i})\text{/}(\Delta x).$ Then the length of the line segment is given by $\Delta x\sqrt{1+[f'(x_{i}^{*})]^{2}}.$ Adding up the lengths of all the line segments, we get
 
@@ -1264,13 +1550,31 @@ $$
 
 Note that we are integrating an expression involving $f'(x),$ so we need to be sure $f'(x)$ is integrable. This is why we require $f(x)$ to be smooth. The following example shows how to apply the theorem.
 
+Chunk `22604e137d0ae11c`, also answers, 6.4 Arc Length of a Curve and Surface Area, prose
+
+Key Concepts
+
+- The arc length of a curve can be calculated using a definite integral.
+- The arc length is first approximated using line segments, which generates a Riemann sum. Taking a limit then gives us the definite integral formula. The same process can be applied to functions of $y.$
+- The concepts used to calculate the arc length can be generalized to find the surface area of a surface of revolution.
+- The integrals generated by both the arc length and surface area formulas are often difficult to evaluate. It may be necessary to use a computer or calculator to approximate the values of the integrals.
+
+Key Equations
+
+Table 6.4
+
+Arc Length of a Function of x | $\text{Arc Length}=\int _{a}^{b}\sqrt{1+[f'(x)]^{2}}\,dx$
+Arc Length of a Function of y | $\text{Arc Length}=\int _{c}^{d}\sqrt{1+[g'(y)]^{2}}\,dy$
+Surface Area of a Function of x | $\text{Surface Area}=\int _{a}^{b}(2\pi f(x)\sqrt{1+(f'(x))^{2}})dx$
+
 ## Q30. What differential equation describes exponential growth and decay?
 
 Section: 6.8 Exponential Growth and Decay
 Answer confidence: confident
-Why this chunk: Derives y'=ky for exponential growth.
+Why the primary chunk: Derives y'=ky for exponential growth. The Key Concepts chunk states the same equation.
+Primary answer chunk: b057326f3e1de144
 
-Chunk `b057326f3e1de144` · 6.8 Exponential Growth and Decay · example
+Chunk `b057326f3e1de144`, primary, 6.8 Exponential Growth and Decay, example
 
 Learning objectives
 
@@ -1346,13 +1650,25 @@ $$
 
 The population reaches $100,000$ bacteria after $310.73$ minutes.
 
+Chunk `0e98c57d627ecea7`, also answers, 6.8 Exponential Growth and Decay, prose
+
+Key Concepts
+
+- Exponential growth and exponential decay are two of the most common applications of exponential functions.
+- Systems that exhibit exponential growth follow a model of the form $y=y_{0}e^{kt}.$
+- In exponential growth, the rate of growth is proportional to the quantity present. In other words, $y'=ky.$
+- Systems that exhibit exponential growth have a constant doubling time, which is given by $(\ln \,2)\text{/}k.$
+- Systems that exhibit exponential decay follow a model of the form $y=y_{0}e^{-kt}.$
+- Systems that exhibit exponential decay have a constant half-life, which is given by $(\ln \,2)\text{/}k.$
+
 ## Q31. What is the formula for linear thermal expansion?
 
 Section: 1.3 Thermal Expansion
 Answer confidence: confident
-Why this chunk: States Delta L = alpha L Delta T.
+Why the primary chunk: States Delta L = alpha L Delta T.
+Primary answer chunk: 037739d45f25edba
 
-Chunk `037739d45f25edba` · 1.3 Thermal Expansion · prose
+Chunk `037739d45f25edba`, primary, 1.3 Thermal Expansion, prose
 
 Learning objectives
 
@@ -1383,13 +1699,18 @@ $$
 
 where $\Delta L$ is the change in length and $\Delta T$ is the change in temperature.
 
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `de322d2c67083c91`, 1.3 Thermal Expansion: Thermal Expansion. coefficient of linear expansion: ( $\alpha$ ) material property that gives the change in length, per unit length, per $1-^{\circ}\text{C}$ change in temperature; a constant used in the calculation of linear expansion; the coefficient of linear expansion depends to some degree on the temperature of the material
+
 ## Q32. What is specific heat?
 
 Section: 1.4 Heat Transfer, Specific Heat, and Calorimetry
 Answer confidence: confident
-Why this chunk: Defines specific heat c. The opener only defines heat and the calorie.
+Why the primary chunk: Defines specific heat c. The opener only defines heat and the calorie.
+Primary answer chunk: 4f30afe9b20ece5f
 
-Chunk `4f30afe9b20ece5f` · 1.4 Heat Transfer, Specific Heat, and Calorimetry · prose
+Chunk `4f30afe9b20ece5f`, primary, 1.4 Heat Transfer, Specific Heat, and Calorimetry, prose
 
 A practical approximation for the relationship between heat transfer and temperature change is:
 
@@ -1435,13 +1756,18 @@ Steam $(100\,^{\circ}\text{C})$ | 1520 (2020) | 0.363 (0.482)
 
 In general, specific heat also depends on temperature. Thus, a precise definition of c for a substance must be given in terms of an infinitesimal change in temperature. To do this, we note that $c=\frac{1}{m}\,\frac{\Delta Q}{\Delta T}$ and replace $\Delta$ with d:
 
+Chunk `b387af0edef643a6`, also answers, 1.4 Heat Transfer, Specific Heat, and Calorimetry, definition
+
+Heat Transfer, Specific Heat, and Calorimetry. specific heat: amount of heat necessary to change the temperature of 1.00 kg of a substance by $1.00\,^{\circ}\text{C}$; also called “specific heat capacity”
+
 ## Q33. What is the difference between heat moving by conduction, convection, and radiation?
 
 Section: 1.6 Mechanisms of Heat Transfer
 Answer confidence: confident
-Why this chunk: Defines conduction, convection, and radiation as the three mechanisms.
+Why the primary chunk: Defines conduction, convection, and radiation as the three mechanisms.
+Primary answer chunk: 00b28f50194b6386
 
-Chunk `00b28f50194b6386` · 1.6 Mechanisms of Heat Transfer · prose
+Chunk `00b28f50194b6386`, primary, 1.6 Mechanisms of Heat Transfer, prose
 
 Learning objectives
 
@@ -1462,13 +1788,50 @@ In this section, we examine these methods in some detail. Each method has unique
 
 Figure 1.19. In a fireplace, heat transfer occurs by all three methods: conduction, convection, and radiation. Radiation is responsible for most of the heat transferred into the room. Heat transfer also occurs through conduction into the room, but much slower. Heat transfer by convection also occurs through cold air entering the room around windows and hot air leaving the room by rising up the chimney. Convection also contributes to heat transfer indirectly by circulating the air in the room and thereby increasing conduction.
 
+Chunk `97054fc5b4e4bda9`, also answers, 1.6 Mechanisms of Heat Transfer, prose
+
+Summary
+
+- Heat is transferred by three different methods: conduction, convection, and radiation.
+- Heat conduction is the transfer of heat between two objects in direct contact with each other.
+- The rate of heat transfer P (energy per unit time) is proportional to the temperature difference via conduction through a slab of material with ends in contact with two objects at different temperatures $T_{h}$ and $T_{c}$ is proportional to the temperature difference $T_{h}\,-\,T_{c}$ and the contact area A, and inversely proportional to the distance d between the ends.
+- Convection is heat transfer by the macroscopic movement of mass. Convection can be natural or forced, and generally transfers thermal energy faster than conduction.
+- Radiation is heat transfer through the emission or absorption of electromagnetic waves.
+- The rate of radiative heat transfer is proportional to the emissivity e. For a perfect blackbody, $e=1$, whereas a perfectly white, clear, or reflective body has $e=0$, with real objects having values of e between 1 and 0.
+- The rate of heat emission depends on the surface area and the fourth power of the absolute temperature:
+
+$$ P=\sigma eAT^{4}, $$
+
+where $\sigma =5.67\,\times \,{10}^{-8}\,\text{J/s}\cdot {\text{m}}^{2}\cdot {\text{K}}^{4}$ is the Stefan-Boltzmann constant and e is the emissivity of the body. The net rate of heat transfer from an object by radiation is
+
+$$ \frac{Q_{\text{net}}}{t}=\sigma eA(T_{2}{}^{4}-T_{1}{}^{4}), $$
+
+where $T_{1}$ is the temperature of the object surrounded by an environment with uniform temperature $T_{2}$ and e is the emissivity of the object.
+
+Key Equations
+
+Table 1.6
+
+Linear thermal expansion | $\Delta L=\alpha L\Delta T$
+Thermal expansion in two dimensions | $\Delta A=2\alpha A\Delta T$
+Thermal expansion in three dimensions | $\Delta V=\beta V\Delta T$
+Heat transfer | $Q=mc\Delta T$
+Transfer of heat in a calorimeter | $Q_{\text{cold}}+Q_{\text{hot}}=0$
+Heat due to phase change (melting and freezing) | $Q=mL_{\text{f}}$
+Heat due to phase change (evaporation and condensation) | $Q=mL_{\text{v}}$
+Rate of conductive heat transfer | $P=\frac{kA(T_{h}-T_{c})}{d}$
+Net rate of heat transfer by radiation | $P_{\text{net}}=\sigma eA(T_{2}{}^{4}-T_{1}{}^{4})$
+
+Conceptual Questions
+
 ## Q34. State the ideal gas law used in the molecular model of an ideal gas.
 
 Section: 2.1 Molecular Model of an Ideal Gas
 Answer confidence: confident
-Why this chunk: States the ideal-gas law pV=NkT used in the molecular model.
+Why the primary chunk: States the ideal-gas law pV=NkT used in the molecular model.
+Primary answer chunk: 59de394337286ad9
 
-Chunk `59de394337286ad9` · 2.1 Molecular Model of an Ideal Gas · prose
+Chunk `59de394337286ad9`, primary, 2.1 Molecular Model of an Ideal Gas, prose
 
 The ideal gas law states that
 
@@ -1498,9 +1861,10 @@ where the subscripts 1 and 2 refer to any two states of the gas at different tim
 
 Section: 2.2 Pressure, Temperature, and RMS Speed
 Answer confidence: unsure
-Why this chunk: Puts molecular speed into the force on the wall. Confirm it says faster molecules raise the pressure.
+Why the primary chunk: Puts molecular speed into the force on the wall. Confirm it says faster molecules raise the pressure.
+Primary answer chunk: c3fa14dd00e66739
 
-Chunk `c3fa14dd00e66739` · 2.2 Pressure, Temperature, and RMS Speed · prose
+Chunk `c3fa14dd00e66739`, primary, 2.2 Pressure, Temperature, and RMS Speed, prose
 
 $$
 F=N\frac{m}{l}(\frac{1}{N}\sum_{i=1}^{N}v_{ix}^{2})=N\frac{m\overline{v_{x}^{2}}}{l}.
@@ -1565,9 +1929,10 @@ Often we would like to use this equation in terms of moles:
 Section: 3.3 First Law of Thermodynamics
 Also acceptable: 3.4 Thermodynamic Processes; 4.2 Heat Engines
 Answer confidence: confident
-Why this chunk: States the first law Delta E_int = Q - W.
+Why the primary chunk: States the first law Delta E_int = Q - W.
+Primary answer chunk: 29afbde41a61ac67
 
-Chunk `29afbde41a61ac67` · 3.3 First Law of Thermodynamics · prose
+Chunk `29afbde41a61ac67`, primary, 3.3 First Law of Thermodynamics, prose
 
 Learning objectives
 
@@ -1608,26 +1973,40 @@ $$
 
 or
 
+Chunk `86382a96e702029f`, also answers, 3.3 First Law of Thermodynamics, definition
+
+First Law of Thermodynamics. first law of thermodynamics: the change in internal energy for any transition between two equilibrium states is $\Delta E_{\text{int}}=Q-W$
+
 ## Q37. What do the Kelvin and Clausius statements of the second law of thermodynamics say?
 
 Section: 4.4 Statements of the Second Law of Thermodynamics
 Answer confidence: confident
-Why this chunk: States the Kelvin and Clausius formulations.
+Why the primary chunk: The primary chunk states both formulations. Each glossary chunk states one of them.
+Primary answer chunk: 5599f1aed1264a22
 
-Chunk `5599f1aed1264a22` · 4.4 Statements of the Second Law of Thermodynamics · prose
+Chunk `5599f1aed1264a22`, primary, 4.4 Statements of the Second Law of Thermodynamics, prose
 
 Summary
 
 - The Kelvin statement of the second law of thermodynamics: It is impossible to convert the heat from a single source into work without any other effect.
 - The Kelvin statement and Clausius statement of the second law of thermodynamics are equivalent.
 
+Chunk `e87f0d3d55cb5def`, also answers, 4.4 Statements of the Second Law of Thermodynamics, definition
+
+Statements of the Second Law of Thermodynamics. Kelvin statement of the second law of thermodynamics: it is impossible to convert the heat from a single source into work without any other effect
+
+Chunk `3ebacd6701b860a1`, also answers, 4.1 Reversible and Irreversible Processes, definition
+
+Reversible and Irreversible Processes. Clausius statement of the second law of thermodynamics: heat never flows spontaneously from a colder object to a hotter object
+
 ## Q38. What is the highest efficiency a heat engine can reach when it operates between two fixed temperatures?
 
 Section: 4.5 The Carnot Cycle
 Answer confidence: confident
-Why this chunk: States Carnot efficiency e=1-Tc/Th.
+Why the primary chunk: States Carnot efficiency e=1-Tc/Th.
+Primary answer chunk: 9e0bc8db6e6b5c22
 
-Chunk `9e0bc8db6e6b5c22` · 4.5 The Carnot Cycle · prose
+Chunk `9e0bc8db6e6b5c22`, primary, 4.5 The Carnot Cycle, prose
 
 $$ Q_{\text{c}}=nRT_{\text{c}}\,\ln \frac{V_{O}}{V_{P}}, $$
 
@@ -1682,9 +2061,10 @@ An engine does not necessarily have to follow a Carnot engine cycle. All engines
 
 Section: 4.7 Entropy on a Microscopic Scale
 Answer confidence: unsure
-Why this chunk: Introduces entropy on a microscopic scale. Confirm it identifies entropy as the count of arrangements, rather than only the objectives.
+Why the primary chunk: Introduces entropy on a microscopic scale. Confirm it identifies entropy as the count of arrangements, rather than only the objectives.
+Primary answer chunk: 657a917bad2c04e6
 
-Chunk `657a917bad2c04e6` · 4.7 Entropy on a Microscopic Scale · prose
+Chunk `657a917bad2c04e6`, primary, 4.7 Entropy on a Microscopic Scale, prose
 
 Learning objectives
 
@@ -1706,9 +2086,10 @@ In any irreversible process, the universe becomes more disordered. For example, 
 
 Section: 5.3 Coulomb's Law
 Answer confidence: unsure
-Why this chunk: States that the force between point charges is proportional to both charges. Confirm the inverse-square formula is in this chunk.
+Why the primary chunk: States that the force between point charges is proportional to both charges. Confirm the inverse-square formula is in this chunk.
+Primary answer chunk: 3e331c2bc59ceebe
 
-Chunk `3e331c2bc59ceebe` · 5.3 Coulomb's Law · prose
+Chunk `3e331c2bc59ceebe`, primary, 5.3 Coulomb's Law, prose
 
 Learning objectives
 
@@ -1746,14 +2127,19 @@ Figure 5.14. The electrostatic force $\vec{\text{F}}$ between point charges $q_{
 
 It is important to note that the electric force is not constant; it is a function of the separation distance between the two charges. If either the test charge or the source charge (or both) move, then $\vec{\text{r}}$ changes, and so does the force. An immediate consequence of this is that direct application of Newton’s laws with this force can be mathematically difficult, depending on the specific problem at hand. It can (usually) be done, but we almost always look for easier methods of calculating whatever physical quantity we are of interest. (Conservation of energy is the most common choice.)
 
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `b960384dcebb3ad6`, 5.3 Coulomb's Law: Coulomb's Law. Coulomb’s law: mathematical equation calculating the electrostatic force vector between two charged particles
+
 ## Q41. What is electric flux?
 
 Section: 6.1 Electric Flux
 Also acceptable: 6.2 Explaining Gauss's Law
 Answer confidence: unsure
-Why this chunk: Opens the definition of flux. Confirm the electric-flux definition, not only the general idea of flux, is here.
+Why the primary chunk: Opens the definition of flux. Confirm the electric-flux definition, not only the general idea of flux, is here.
+Primary answer chunk: 48a96badb7607748
 
-Chunk `48a96badb7607748` · 6.1 Electric Flux · prose
+Chunk `48a96badb7607748`, primary, 6.1 Electric Flux, prose
 
 Learning objectives
 
@@ -1775,14 +2161,19 @@ The quantity $EA_{1}$ is the electric flux through $S_{1}$. We represent the ele
 
 Figure 6.4. (a) A planar surface $S_{1}$ of area $A_{1}$ is perpendicular to the electric field $E\hat{\text{j}}$. N field lines cross surface $S_{1}$. (b) A surface $S_{2}$ of area $A_{2}$ whose projection onto the xz-plane is $S_{1}$.The same number of field lines cross each surface.
 
+Chunk `99e789a2e7444fa3`, also answers, 6.1 Electric Flux, definition
+
+Electric Flux. electric flux: dot product of the electric field and the area through which it is passing
+
 ## Q42. What does Gauss's law say about the electric flux through a closed surface?
 
 Section: 6.2 Explaining Gauss's Law
 Also acceptable: 6.3 Applying Gauss's Law; 16.1 Maxwell's Equations and Electromagnetic Waves
 Answer confidence: confident
-Why this chunk: States Gauss's law: closed-surface flux equals enclosed charge over epsilon_0.
+Why the primary chunk: States Gauss's law: closed-surface flux equals enclosed charge over epsilon_0.
+Primary answer chunk: 4a6bb984adfc703e
 
-Chunk `4a6bb984adfc703e` · 6.2 Explaining Gauss's Law · prose
+Chunk `4a6bb984adfc703e`, primary, 6.2 Explaining Gauss's Law, prose
 
 Electric Field Lines Picture
 
@@ -1810,9 +2201,10 @@ This equation holds for charges of either sign, because we define the area vecto
 
 Section: 6.4 Conductors in Electrostatic Equilibrium
 Answer confidence: confident
-Why this chunk: Heading and argument: the electric field inside a conductor vanishes.
+Why the primary chunk: Heading and argument: the electric field inside a conductor vanishes.
+Primary answer chunk: f5ad45dba9c1a0e7
 
-Chunk `f5ad45dba9c1a0e7` · 6.4 Conductors in Electrostatic Equilibrium · prose
+Chunk `f5ad45dba9c1a0e7`, primary, 6.4 Conductors in Electrostatic Equilibrium, prose
 
 Learning objectives
 
@@ -1849,14 +2241,35 @@ $$
 
 Charge on a Conductor
 
+Chunk `122c2c5a5e3e7e1b`, also answers, 6.4 Conductors in Electrostatic Equilibrium, prose
+
+- The electric field inside a conductor vanishes.
+- Any excess charge placed on a conductor resides entirely on the surface of the conductor.
+- The electric field is perpendicular to the surface of a conductor everywhere on that surface.
+- The magnitude of the electric field just above the surface of a conductor is given by $E=\frac{\sigma }{\epsilon _{0}}$.
+
+Key Equations
+
+Table 6.1
+
+Definition of electric flux, for uniform electric field | $\Phi =\vec{\text{E}}\cdot \vec{\text{A}}\to EA\,\cos \,\theta$
+Electric flux through an open surface | $\Phi =\int _{S}\,\vec{\text{E}}\cdot \hat{\text{n}}\,dA=\int _{S}\,\vec{\text{E}}\cdot d\vec{\text{A}}$
+Electric flux through a closed surface | $\Phi =\oint _{S}\,\vec{\text{E}}\cdot \hat{\text{n}}\,dA=\oint _{S}\,\vec{\text{E}}\cdot d\vec{\text{A}}$
+Gauss’s law | $\Phi =\oint _{S}\,\vec{\text{E}}\cdot \hat{\text{n}}\,dA=\frac{q_{\text{enc}}}{\epsilon _{0}}$
+Gauss’s Law for systems with symmetry | $\Phi =\oint _{S}\,\vec{\text{E}}\cdot \hat{\text{n}}\,dA=E\oint _{S}\,dA=EA=\frac{q_{\text{enc}}}{\epsilon _{0}}$
+The magnitude of the electric field just outside the surface of a conductor | $E=\frac{\sigma }{\epsilon _{0}}$
+
+Conceptual Questions
+
 ## Q44. What does a voltage, or potential difference, between two points tell me about the work per charge?
 
 Section: 7.2 Electric Potential and Potential Difference
 Also acceptable: 7.3 Calculations of Electric Potential
 Answer confidence: confident
-Why this chunk: Defines potential difference as Delta U / q.
+Why the primary chunk: Defines potential difference as Delta U / q.
+Primary answer chunk: 8399193e6461f414
 
-Chunk `8399193e6461f414` · 7.2 Electric Potential and Potential Difference · prose
+Chunk `8399193e6461f414`, primary, 7.2 Electric Potential and Potential Difference, prose
 
 Learning objectives
 
@@ -1897,13 +2310,18 @@ $$
 
 Voltage is not the same as energy. Voltage is the energy per unit charge. Thus, a motorcycle battery and a car battery can both have the same voltage (more precisely, the same potential difference between battery terminals), yet one stores much more energy than the other because $\Delta U=q\Delta V.$ The car battery can move more charge than the motorcycle battery, although both are 12-V batteries.
 
+Chunk `344f61e794ccaab3`, also answers, 7.2 Electric Potential and Potential Difference, definition
+
+Electric Potential and Potential Difference. electric potential difference: the change in potential energy of a charge q moved between two points, divided by the charge.
+
 ## Q45. What is the capacitance of a parallel-plate capacitor?
 
 Section: 8.1 Capacitors and Capacitance
 Answer confidence: confident
-Why this chunk: Derives C=epsilon_0 A/d for a parallel-plate capacitor.
+Why the primary chunk: Derives C=epsilon_0 A/d for a parallel-plate capacitor.
+Primary answer chunk: 9cb80164a335c968
 
-Chunk `9cb80164a335c968` · 8.1 Capacitors and Capacitance · example
+Chunk `9cb80164a335c968`, primary, 8.1 Capacitors and Capacitance, example
 
 $$
 E=\frac{\sigma }{\epsilon _{0}},
@@ -1943,9 +2361,10 @@ This charge is only slightly greater than those found in typical static electric
 
 Section: 8.2 Capacitors in Series and in Parallel
 Answer confidence: confident
-Why this chunk: States the series rule 1/Cs = 1/C1 + 1/C2, the same-charge wiring.
+Why the primary chunk: States the series rule 1/Cs = 1/C1 + 1/C2, the same-charge wiring.
+Primary answer chunk: ea96c90f192aba46
 
-Chunk `ea96c90f192aba46` · 8.2 Capacitors in Series and in Parallel · example
+Chunk `ea96c90f192aba46`, primary, 8.2 Capacitors in Series and in Parallel, example
 
 $$
 \frac{1}{C_{\text{S}}}=\frac{1}{C_{1}}+\frac{1}{C_{2}}+\frac{1}{C_{3}}.
@@ -2005,9 +2424,10 @@ This expression is easily generalized to any number of capacitors connected in p
 
 Section: 9.3 Resistivity and Resistance
 Answer confidence: confident
-Why this chunk: Defines resistivity rho as the reciprocal of conductivity.
+Why the primary chunk: Defines resistivity rho as the reciprocal of conductivity. The glossary states the same term.
+Primary answer chunk: 29df7a1164048248
 
-Chunk `29df7a1164048248` · 9.3 Resistivity and Resistance · prose
+Chunk `29df7a1164048248`, primary, 9.3 Resistivity and Resistance, prose
 
 Learning objectives
 
@@ -2052,13 +2472,18 @@ The greater the resistivity, the larger the field needed to produce a given curr
 
 Table 9.1. Resistivities and Conductivities of Various Materials at 20 °C
 
+Chunk `cbe5e535b58790db`, also answers, 9.3 Resistivity and Resistance, definition
+
+Resistivity and Resistance. resistivity: intrinsic property of a material, independent of its shape or size, directly proportional to the resistance, denoted by $\rho$
+
 ## Q48. For an ordinary metal held at steady temperature, how are the current through it and the voltage across it related?
 
 Section: 9.4 Ohm's Law
 Answer confidence: confident
-Why this chunk: States Ohm's law V=IR.
+Why the primary chunk: States Ohm's law V=IR.
+Primary answer chunk: 4a5714c9c6ef9a75
 
-Chunk `4a5714c9c6ef9a75` · 9.4 Ohm's Law · example
+Chunk `4a5714c9c6ef9a75`, primary, 9.4 Ohm's Law, example
 
 In this experiment, the voltage applied across the resistor varies from -10.00 to +10.00 V, by increments of 1.00 V. The current through the resistor and the voltage across the resistor are measured. A plot is made of the voltage versus the current, and the result is approximately linear. The slope of the line is the resistance, or the voltage divided by the current. This result is known as Ohm’s law:
 
@@ -2086,14 +2511,19 @@ Solution
 Significance
 A change in temperature of $40\,^{\circ}\text{C}$ resulted in a 2.00% change in current. This may not seem like a very great change, but changing electrical characteristics can have a strong effect on the circuits. For this reason, many electronic appliances, such as computers, contain fans to remove the heat dissipated by components in the electric circuits.
 
+Chunk `98bec2a500764200`, also answers, 9.4 Ohm's Law, definition
+
+Ohm's Law. Ohm’s law: empirical relation stating that the current I is proportional to the potential difference V; it is often written as $V=IR$, where R is the resistance
+
 ## Q49. Why does a resistor warm up when current flows through it?
 
 Section: 9.5 Electrical Energy and Power
 Also acceptable: 9.2 Model of Conduction in Metals
 Answer confidence: confident
-Why this chunk: Explains warming as electron kinetic energy converted to thermal energy in collisions.
+Why the primary chunk: Explains warming as electron kinetic energy converted to thermal energy in collisions.
+Primary answer chunk: e086d1f698721a57
 
-Chunk `e086d1f698721a57` · 9.5 Electrical Energy and Power · prose
+Chunk `e086d1f698721a57`, primary, 9.5 Electrical Energy and Power, prose
 
 Learning objectives
 
@@ -2120,9 +2550,10 @@ Figure 9.24. When there is a potential difference across a conductor, an electri
 
 Section: 10.3 Kirchhoff's Rules
 Answer confidence: confident
-Why this chunk: States both the junction rule and the loop rule, Equations 10.4 and 10.5.
+Why the primary chunk: States both rules. Each glossary chunk states one of them.
+Primary answer chunk: 8bb0e27a4a58802c
 
-Chunk `8bb0e27a4a58802c` · 10.3 Kirchhoff's Rules · prose
+Chunk `8bb0e27a4a58802c`, primary, 10.3 Kirchhoff's Rules, prose
 
 Learning objectives
 
@@ -2155,13 +2586,22 @@ Figure 10.20. Charge must be conserved, so the sum of currents into a junction m
 
 Although it is an over-simplification, an analogy can be made with water pipes connected in a plumbing junction. If the wires in Figure 10.20 were replaced by water pipes, and the water was assumed to be incompressible, the volume of water flowing into the junction must equal the volume of water flowing out of the junction.
 
+Chunk `f17495fac8a2bcac`, also answers, 10.3 Kirchhoff's Rules, definition
+
+Kirchhoff's Rules. junction rule: sum of all currents entering a junction must equal the sum of all currents leaving the junction
+
+Chunk `2f528fb85895946e`, also answers, 10.3 Kirchhoff's Rules, definition
+
+Kirchhoff's Rules. loop rule: algebraic sum of changes in potential around any closed circuit path (loop) must be zero
+
 ## Q51. Why does the current in a circuit with a resistor and a capacitor die away after the switch is thrown, instead of staying constant?
 
 Section: 10.5 RC Circuits
 Answer confidence: unsure
-Why this chunk: Writes the exponential charge on an RC capacitor. Confirm it explains why the current dies away rather than only the charging formula.
+Why the primary chunk: Writes the exponential charge on an RC capacitor. Confirm it explains why the current dies away rather than only the charging formula.
+Primary answer chunk: 3604d2bc546b6ba9
 
-Chunk `3604d2bc546b6ba9` · 10.5 RC Circuits · prose
+Chunk `3604d2bc546b6ba9`, primary, 10.5 RC Circuits, prose
 
 $$
 q(t)=C\epsilon (1-e^{-\frac{t}{RC}})=Q(1-e^{-\frac{t}{\tau }}). \tag{10.8}
@@ -2197,9 +2637,10 @@ Discharging a Capacitor
 
 Section: 11.3 Motion of a Charged Particle in a Magnetic Field
 Answer confidence: confident
-Why this chunk: Explains circular motion from the perpendicular velocity and a helix when there is also a parallel component.
+Why the primary chunk: Explains circular motion from the perpendicular velocity and a helix when there is also a parallel component.
+Primary answer chunk: 1aa2cd4fcd7fd77b
 
-Chunk `1aa2cd4fcd7fd77b` · 11.3 Motion of a Charged Particle in a Magnetic Field · prose
+Chunk `1aa2cd4fcd7fd77b`, primary, 11.3 Motion of a Charged Particle in a Magnetic Field, prose
 
 Figure 11.8. A charged particle moving with a velocity not in the same direction as the magnetic field. The velocity component perpendicular to the magnetic field creates circular motion, whereas the component of the velocity parallel to the field moves the particle along a straight line. The pitch is the horizontal distance between two consecutive circles. The resulting motion is helical.
 
@@ -2209,13 +2650,18 @@ Trapped particles in magnetic fields are found in the Van Allen radiation belts 
 
 Figure 11.9. (a) The Van Allen radiation belts around Earth trap ions produced by cosmic rays striking Earth’s atmosphere. (b) The magnificent spectacle of the aurora borealis, or northern lights, glows in the northern sky above Bear Lake near Eielson Air Force Base, Alaska. Shaped by Earth’s magnetic field, this light is produced by glowing molecules and ions of oxygen and nitrogen. (credit b: modification of work by USAF Senior Airman Joshua Strang)
 
+Chunk `befb0aa1c01acc8f`, also answers, 11.3 Motion of a Charged Particle in a Magnetic Field, definition
+
+Motion of a Charged Particle in a Magnetic Field. helical motion: superposition of circular motion with a straight-line motion that is followed by a charged particle moving in a region of magnetic field at an angle to the field
+
 ## Q53. How do I find the magnetic field that a short piece of current-carrying wire produces at a nearby point?
 
 Section: 12.1 The Biot-Savart Law
 Answer confidence: confident
-Why this chunk: States the Biot-Savart law for a current element.
+Why the primary chunk: States the Biot-Savart law for a current element.
+Primary answer chunk: 6fbf082b92e1fb4d
 
-Chunk `6fbf082b92e1fb4d` · 12.1 The Biot-Savart Law · prose
+Chunk `6fbf082b92e1fb4d`, primary, 12.1 The Biot-Savart Law, prose
 
 Learning objectives
 
@@ -2259,13 +2705,18 @@ $$
 
 Since this is a vector integral, contributions from different current elements may not point in the same direction. Consequently, the integral is often difficult to evaluate, even for fairly simple geometries. The following strategy may be helpful.
 
+Confirm these. They mention the topic, and the statement may be incomplete.
+
+Unsure `a113d0cc4da9fc83`, 12.1 The Biot-Savart Law: The Biot-Savart Law. Biot-Savart law: an equation giving the magnetic field at a point produced by a current-carrying wire
+
 ## Q54. What is the magnetic field of a long straight wire carrying a steady current?
 
 Section: 12.2 Magnetic Field Due to a Thin Straight Wire
 Answer confidence: confident
-Why this chunk: States B=mu_0 I/(2 pi R) for a long straight wire.
+Why the primary chunk: States B=mu_0 I/(2 pi R) for a long straight wire.
+Primary answer chunk: 8eae5a1a1128faee
 
-Chunk `8eae5a1a1128faee` · 12.2 Magnetic Field Due to a Thin Straight Wire · prose
+Chunk `8eae5a1a1128faee`, primary, 12.2 Magnetic Field Due to a Thin Straight Wire, prose
 
 Summary
 
@@ -2277,9 +2728,10 @@ Summary
 Section: 12.5 Ampère's Law
 Also acceptable: 12.6 Solenoids and Toroids; 16.1 Maxwell's Equations and Electromagnetic Waves
 Answer confidence: unsure
-Why this chunk: Strategy step equates the loop integral of B to mu_0 times enclosed current. Confirm the law is stated here and not only applied in the example.
+Why the primary chunk: Strategy step equates the loop integral of B to mu_0 times enclosed current. Confirm the law is stated here and not only applied in the example.
+Primary answer chunk: 42a33ad597492f2c
 
-Chunk `42a33ad597492f2c` · 12.5 Ampère's Law · example
+Chunk `42a33ad597492f2c`, primary, 12.5 Ampère's Law, example
 
 Problem-solving strategy: Ampère's Law
 
@@ -2326,14 +2778,19 @@ This agrees with the Biot-Savart calculation above.
 Significance
 Ampère’s law works well if you have a path to integrate over which $\vec{B}\cdot d\vec{l}$ has results that are easy to simplify. For the infinite wire, this works easily with a path that is circular around the wire so that the magnetic field factors out of the integration. If the path dependence looks complicated, you can always go back to the Biot-Savart law and use that to find the magnetic field.
 
+Chunk `2ab18d224407dbc0`, also answers, 12.5 Ampère's Law, definition
+
+Ampère's Law. Ampère’s law: physical law that states that the line integral of the magnetic field around an electric current is proportional to the current
+
 ## Q56. How does a changing magnetic flux through a loop produce an induced emf?
 
 Section: 13.1 Faraday's Law
 Also acceptable: 16.1 Maxwell's Equations and Electromagnetic Waves
 Answer confidence: confident
-Why this chunk: Writes Faraday's law, emf = -d(N Phi)/dt.
+Why the primary chunk: Writes Faraday's law, emf = -d(N Phi)/dt.
+Primary answer chunk: 3abfbe03a8bd69bd
 
-Chunk `3abfbe03a8bd69bd` · 13.1 Faraday's Law · prose
+Chunk `3abfbe03a8bd69bd`, primary, 13.1 Faraday's Law, prose
 
 Figure 13.4. The magnetic flux is the amount of magnetic field lines cutting through a surface area A defined by the unit area vector $\hat{n}.$ If the angle between the unit area $\hat{n}$ and magnetic field vector $\vec{B}$ are parallel or antiparallel, as shown in the diagram, the magnetic flux is the highest possible value given the values of area and magnetic field.
 
@@ -2353,13 +2810,18 @@ $$
 \epsilon =-\frac{d}{dt}(N\Phi _{\text{m}})=-N\frac{d\Phi _{\text{m}}}{dt}. \tag{13.3}
 $$
 
+Chunk `baae35e43a5bbb6d`, also answers, 13.1 Faraday's Law, definition
+
+Faraday's Law. Faraday’s law: induced emf is created in a closed loop due to a change in magnetic flux through the loop
+
 ## Q57. Why does the induced current fight the change in magnetic flux that created it?
 
 Section: 13.2 Lenz's Law
 Answer confidence: confident
-Why this chunk: Says the induced field opposes the change in flux.
+Why the primary chunk: Says the induced field opposes the change in flux.
+Primary answer chunk: a7a48be56f2ed58d
 
-Chunk `a7a48be56f2ed58d` · 13.2 Lenz's Law · prose
+Chunk `a7a48be56f2ed58d`, primary, 13.2 Lenz's Law, prose
 
 Learning objectives
 
@@ -2386,13 +2848,18 @@ To use Lenz’s law to determine the directions of induced magnetic fields, curr
 5. Use right-hand rule 2 (RHR-2; see Magnetic Forces and Fields) to determine the direction of the induced current I that is responsible for the induced magnetic field $\vec{B}.$
 6. The direction (or polarity) of the induced emf can now drive a conventional current in this direction.
 
+Chunk `d0a46a6db87c43a0`, also answers, 13.2 Lenz's Law, definition
+
+Lenz's Law. Lenz’s law: direction of an induced emf opposes the change in magnetic flux that produced it; this is the negative sign in Faraday’s law
+
 ## Q58. What is self-inductance?
 
 Section: 14.2 Self-Inductance and Inductors
 Answer confidence: confident
-Why this chunk: Defines self-inductance by emf = -L dI/dt.
+Why the primary chunk: Defines self-inductance by emf = -L dI/dt.
+Primary answer chunk: 26d71994b033ddca
 
-Chunk `26d71994b033ddca` · 14.2 Self-Inductance and Inductors · prose
+Chunk `26d71994b033ddca`, primary, 14.2 Self-Inductance and Inductors, prose
 
 Learning objectives
 
@@ -2447,13 +2914,34 @@ $$
 
 Since self-inductance is associated with the magnetic field produced by a current, any configuration of conductors possesses self-inductance. For example, besides the wire loop, a long, straight wire has self-inductance, as does a coaxial cable. A coaxial cable is most commonly used by the cable television industry and may also be found connecting to your cable modem. Coaxial cables are used due to their ability to transmit electrical signals with minimal distortions. Coaxial cables have two long cylindrical conductors that possess current and a self-inductance that may have undesirable effects.
 
+Chunk `0d30d4c2a3d1df30`, also answers, 14.2 Self-Inductance and Inductors, prose
+
+Summary
+
+- Current changes in a device induce an emf in the device itself, called self-inductance,
+
+$$ \epsilon =-L\frac{dI}{dt}, $$
+
+where L is the self-inductance of the inductor and $dI\text{/}dt$ is the rate of change of current through it. The minus sign indicates that emf opposes the change in current, as required by Lenz’s law. The unit of self-inductance and inductance is the henry (H), where $1\,\text{H}=1\,\Omega \cdot \text{s}$.
+- The self-inductance of a solenoid is
+
+$$ L=\frac{\mu _{0}N^{2}A}{l}, $$
+
+where N is its number of turns in the solenoid, A is its cross-sectional area, l is its length, and $\mu _{0}=4\pi \,\times \,{10}^{-7}\,\text{T}\cdot \text{m/A}$ is the permeability of free space.
+- The self-inductance of a toroid is
+
+$$ L=\frac{\mu _{0}N^{2}h}{2\pi }\,\ln \,\frac{R_{2}}{R_{1}}, $$
+
+where N is its number of turns in the toroid, $R_{1}\,\text{and}\,R_{2}$ are the inner and outer radii of the toroid, h is the height of the toroid, and $\mu _{0}=4\pi \,\times \,{10}^{-7}\,\text{T}\cdot \text{m/A}$ is the permeability of free space.
+
 ## Q59. How can a transformer raise or lower an alternating voltage?
 
 Section: 15.6 Transformers
 Answer confidence: confident
-Why this chunk: States the transformer equation Vs/Vp = Ns/Np.
+Why the primary chunk: States the transformer equation Vs/Vp = Ns/Np.
+Primary answer chunk: 77052ec09b838682
 
-Chunk `77052ec09b838682` · 15.6 Transformers · prose
+Chunk `77052ec09b838682`, primary, 15.6 Transformers, prose
 
 $$
 v_{\text{S}}(t)=\frac{N_{\text{S}}}{N_{\text{P}}}v_{\text{P}}(t). \tag{15.20}
@@ -2495,14 +2983,19 @@ $$
 
 Our analysis has been based on instantaneous values of voltage and current. However, the resulting equations are not limited to instantaneous values; they hold also for maximum and rms values.
 
+Chunk `82c5ec29d38746e4`, also answers, 15.6 Transformers, definition
+
+Transformers. transformer equation: equation showing that the ratio of the secondary to primary voltages in a transformer equals the ratio of the number of turns in their windings
+
 ## Q60. What did Maxwell add to Ampere's law so that a changing electric field could produce a magnetic field?
 
 Section: 16.1 Maxwell's Equations and Electromagnetic Waves
 Also acceptable: 16.2 Plane Electromagnetic Waves
 Answer confidence: confident
-Why this chunk: Explains the displacement current Maxwell added to Ampere's law.
+Why the primary chunk: Explains the displacement current Maxwell added to Ampere's law.
+Primary answer chunk: 9dd2191f50ee2b4c
 
-Chunk `9dd2191f50ee2b4c` · 16.1 Maxwell's Equations and Electromagnetic Waves · prose
+Chunk `9dd2191f50ee2b4c`, primary, 16.1 Maxwell's Equations and Electromagnetic Waves, prose
 
 $$
 \Phi _{\text{E}}=\iint _{\text{Surface}\,S}\vec{E}\cdot d\vec{A}.
@@ -2535,6 +3028,10 @@ $$
 $$
 
 Therefore, we can replace the integral over $S_{2}$ in Equation 16.6 with the closed Gaussian surface $S_{1}+S_{2}$ and apply Gauss’s law to obtain
+
+Chunk `a6b21962c1c2831e`, also answers, 16.1 Maxwell's Equations and Electromagnetic Waves, definition
+
+Maxwell's Equations and Electromagnetic Waves. displacement current: extra term in Maxwell’s equations that is analogous to a real current but accounts for a changing electric field producing a magnetic field, even when the real current is present
 
 ## Q61. What is Newton's second law?
 
