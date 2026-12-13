@@ -3,10 +3,12 @@ import os
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from app.retrieval.index import get_chunk, list_books, load_index, search
 from app.schemas.models import (
-    PracticeGenerateRequest, PracticeGradeRequest, PracticeGradeResponse,
-    PracticeSet, RouteRequest, RouteResponse, SolveRequest, SolveResponse,
-    SolverRequest, SolverResponse,
+    BookSummary, BooksResponse, PracticeGenerateRequest, PracticeGradeRequest, PracticeGradeResponse,
+    PracticeSet, RetrieveRequest, RetrieveResponse, RetrievalHit,
+    RouteRequest, RouteResponse, SolveRequest, SolveResponse,
+    SolverRequest, SolverResponse, SourcePassage,
 )
 from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
@@ -110,3 +112,51 @@ def grade_practice(request: PracticeGradeRequest):
         return practice_service.grade(request)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/books", response_model=BooksResponse)
+def books():
+    try:
+        return BooksResponse(books=[BookSummary(**row) for row in list_books()])
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/sources/{chunk_id}", response_model=SourcePassage)
+def source(chunk_id: str):
+    try:
+        row = get_chunk(chunk_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"No indexed chunk {chunk_id}")
+    return SourcePassage(**row)
+
+
+@app.post("/api/retrieve", response_model=RetrieveResponse)
+def retrieve(request: RetrieveRequest):
+    try:
+        hits = search(
+            request.query,
+            mode=request.mode,
+            k=request.k,
+            book_id=request.book_id,
+            subject=request.subject,
+            retriever_k=request.retriever_k,
+            min_score=request.min_score,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    stored = load_index()
+    configured = stored.config.get("low_confidence", {})
+    configured_threshold = configured.get(request.mode) if isinstance(configured, dict) else None
+    threshold = request.min_score if request.min_score is not None else configured_threshold
+    return RetrieveResponse(
+        query=request.query,
+        mode=request.mode,
+        k=request.k,
+        low_confidence_threshold=None if threshold is None else float(threshold),
+        hits=[RetrievalHit.model_validate(hit) for hit in hits],
+    )

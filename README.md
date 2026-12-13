@@ -247,12 +247,14 @@ Place the fine-tuned GGUF model in `models/` and register it with Ollama:
 ollama create stemmatrix -f models/Modelfile
 ```
 
-### 4. Build the textbook index (not available yet)
+### 4. Build the textbook index
 
-Add the openly licensed books to `corpus/books/`, then:
+From `stemmatrix-unix/backend`, download the embedding model once, then build the index. Later searches stay offline.
 
 ```bash
-python -m app.retrieval.ingest --corpus ../corpus
+python -m app.retrieval.setup
+python -m app.retrieval.build_index
+python -m app.retrieval.search "What is a vertical asymptote?" --mode hybrid --k 5
 ```
 
 ### 5. Frontend

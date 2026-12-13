@@ -6,3 +6,5 @@ corpus/raw/
 corpus/books/*.pdf
 __pycache__/
 *.pyc
+stemmatrix-unix/backend/models/
+stemmatrix-unix/backend/var/

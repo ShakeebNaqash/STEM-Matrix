@@ -130,3 +130,84 @@ class PracticeGradeResponse(BaseModel):
     expected_value: float
     submitted_value: float
     feedback: str
+
+
+RetrievalMode = Literal["bm25", "dense", "hybrid"]
+
+
+class RetrievalRanks(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    bm25: int | None = None
+    dense: int | None = None
+
+
+class RetrievalHit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chunk_id: str
+    score: float
+    low_confidence: bool
+    ranks: RetrievalRanks
+    book: str
+    book_id: str
+    chapter: str
+    chapter_number: int
+    section: str
+    section_title: str
+    content_type: str
+    anchor_url: str | None = None
+    parent_section_id: str | None = None
+    part: int | None = None
+    page: int | None = None
+    text: str
+    subject: str
+
+
+class RetrieveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=1, max_length=2000)
+    k: int = Field(default=5, ge=1, le=20)
+    mode: RetrievalMode = "hybrid"
+    book_id: str | None = None
+    subject: Literal["math", "mathematics", "physics"] | None = None
+    retriever_k: int = Field(default=20, ge=1, le=100)
+    min_score: float | None = None
+
+
+class RetrieveResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str
+    mode: RetrievalMode
+    k: int
+    low_confidence_threshold: float | None
+    hits: list[RetrievalHit]
+
+
+class BookSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    book_id: str
+    title: str
+    subject: str
+    indexed_chunks: int
+
+
+class BooksResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    books: list[BookSummary]
+
+
+class SourcePassage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    chunk_id: str
+    book: str
+    book_id: str
+    chapter: str
+    chapter_number: int
+    section: str
+    section_title: str
+    page: int | None
+    content_type: str
+    anchor_url: str | None
+    text: str
+    subject: str
+    parent_section_id: str | None = None
+    part: int | None = None
