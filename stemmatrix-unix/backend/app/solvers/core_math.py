@@ -32,6 +32,17 @@ _FUNCS = {
 }
 MAX_FACTORIAL = 1000
 MAX_RESULT_DIGITS = 1000
+# Closed form up to this n. math.comb is exact, and the product is the IEEE
+# value of C(n,k) p^k (1-p)^(n-k). For a dyadic p such as 1/2 that value is
+# the mathematical probability, including 0.375 for n=4, k=2. Past this n,
+# p**k overflows float range, so the solver uses scipy.stats.binom.pmf.
+BINOMIAL_CLOSED_FORM_MAX_N = 1000
+
+
+def _binomial_pmf(n: int, k: int, p: float) -> float:
+    if n <= BINOMIAL_CLOSED_FORM_MAX_N:
+        return math.comb(n, k) * (p ** k) * ((1.0 - p) ** (n - k))
+    return float(stats.binom.pmf(k, n, p))
 
 
 def normalize_math_expression(source: str, variables: list[str] | None = None) -> str:
@@ -393,7 +404,7 @@ class CoreMathSolver:
                 raise ValueError("n and k must be whole numbers")
             n = int(raw_n); k = int(raw_k); p = float(r.extra_params.get("p", -1))
             if n < 0 or k < 0 or k > n or not 0 <= p <= 1: raise ValueError("Require n >= 0, 0 <= k <= n, and 0 <= p <= 1")
-            result = float(stats.binom.pmf(k, n, p)); numeric = result; exact = str(result)
+            result = _binomial_pmf(n, k, p); numeric = result; exact = str(result)
             details = {"n": n, "k": k, "p": p, "formula": "C(n,k) p^k (1-p)^(n-k)"}
         elif op == "correlation":
             xs = np.asarray(r.extra_params.get("x_values", []), dtype=float); ys = np.asarray(r.extra_params.get("y_values", []), dtype=float)
