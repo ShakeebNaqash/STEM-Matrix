@@ -379,3 +379,8 @@ Results will be added here once the evaluation is complete.
 8. Asai et al., *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*, ICLR 2024.
 9. Es et al., *RAGAS: Automated Evaluation of Retrieval Augmented Generation*, EACL 2024 (System Demonstrations).
 
+## License
+
+The code is MIT. The textbook corpus in `corpus/` is from OpenStax and is CC BY-NC-SA 4.0. See `corpus/NOTICE`.
+
+

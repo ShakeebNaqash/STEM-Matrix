@@ -1,0 +1,18 @@
+The textbook text in this directory is from OpenStax. It is not covered by the MIT license that applies to the StemMatrix code.
+
+Calculus Volume 1
+Authors: Gilbert Strang and Edwin Jed Herman
+Publisher: OpenStax
+Source: https://openstax.org/books/calculus-volume-1
+Accessed: 2026-11-10
+
+University Physics Volume 2
+Authors: Samuel J. Ling, William Moebs, and Jeff Sanny
+Publisher: OpenStax
+Source: https://openstax.org/books/university-physics-volume-2
+Accessed: 2026-11-10
+
+Both books are licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+StemMatrix converted the OpenStax CNXML into section-sized chunks and kept the mathematics as LaTeX. That conversion is a derivative of the OpenStax texts. If you share these chunks or a further derivative, keep this attribution, name OpenStax and the authors, and use the same CC BY-NC-SA 4.0 license. Do not use the corpus text for commercial purposes.
