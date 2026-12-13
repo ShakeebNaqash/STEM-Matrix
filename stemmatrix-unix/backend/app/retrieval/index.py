@@ -18,9 +18,10 @@ from app.retrieval.tokenize import tokenize
 
 Mode = Literal["bm25", "dense", "hybrid"]
 RRF_K = 60
-# Filled after the confidence split in eval/run_confidence_calibration.py.
+# Fit half of eval/data/confidence_questions.jsonl, seed 23.
 # low_confidence when the top-1 dense cosine is below this value.
-DEFAULT_DENSE_COSINE_MIN = None
+# Report half: 0 of 20 positives rejected, 0 of 25 negatives accepted.
+DEFAULT_DENSE_COSINE_MIN = 0.743772029876709
 
 _CACHE: dict[str, "StoredIndex"] = {}
 

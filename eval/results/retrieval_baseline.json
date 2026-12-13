@@ -3432,5 +3432,42 @@
     }
   ],
   "kept": "baseline",
+  "confidence_gate": {
+    "gate": "dense_cosine",
+    "threshold": 0.743772029876709,
+    "comparison": "low_confidence when the top-1 dense_cosine score is below the threshold",
+    "fit_half": {
+      "false_reject_rate": 0.0,
+      "false_accept_rate": 0.0,
+      "false_rejects": 0,
+      "false_accepts": 0,
+      "positive": {
+        "min": 0.743772029876709,
+        "median": 0.7971159219741821,
+        "max": 0.8922656178474426
+      },
+      "negative": {
+        "min": 0.39234212040901184,
+        "median": 0.6108270287513733,
+        "max": 0.7333852052688599
+      }
+    },
+    "report_half": {
+      "false_reject_rate": 0.0,
+      "false_accept_rate": 0.0,
+      "false_rejects": 0,
+      "false_accepts": 0,
+      "positive": {
+        "min": 0.7561460137367249,
+        "median": 0.8405274748802185,
+        "max": 0.9176700115203857
+      },
+      "negative": {
+        "min": 0.4569728374481201,
+        "median": 0.6344276666641235,
+        "max": 0.6986445784568787
+      }
+    }
+  },
   "decision": "Kept bge-small, unweighted RRF, no title prefix, and no reranker. A change had to raise both section-hit and answer-chunk-hit, with non-overlapping MRR intervals, at a median latency of 150 ms or less."
 }

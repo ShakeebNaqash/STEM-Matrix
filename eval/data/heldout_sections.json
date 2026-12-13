@@ -1,5 +1,5 @@
 {
-  "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval questions do not leak into training. Includes primary sections and acceptable sections. Negative questions have no section. Held-out sections stay in the retrieval index.",
+  "purpose": "Exclude these sections when finetune/generate_data.py rebuilds instructions, so retrieval and confidence-calibration questions do not leak into training. Includes primary sections, acceptable sections, and the sections used by eval/data/confidence_questions.jsonl. Negative questions have no section. Held-out sections stay in the retrieval index.",
   "sections": [
     {
       "book_id": "openstax-calculus-volume-1",
@@ -340,6 +340,206 @@
       "book_id": "openstax-university-physics-volume-2",
       "section_number": "16.2",
       "section_title": "Plane Electromagnetic Waves"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "1.1",
+      "section_title": "Review of Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "1.3",
+      "section_title": "Trigonometric Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "1.4",
+      "section_title": "Inverse Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "1.5",
+      "section_title": "Exponential and Logarithmic Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.2",
+      "section_title": "The Derivative as a Function"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.4",
+      "section_title": "Derivatives as Rates of Change"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "3.7",
+      "section_title": "Derivatives of Inverse Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.4",
+      "section_title": "Integration Formulas and the Net Change Theorem"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.6",
+      "section_title": "Integrals Involving Exponential and Logarithmic Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "5.7",
+      "section_title": "Integrals Resulting in Inverse Trigonometric Functions"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.3",
+      "section_title": "Volumes of Revolution: Cylindrical Shells"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.5",
+      "section_title": "Physical Applications"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.6",
+      "section_title": "Moments and Centers of Mass"
+    },
+    {
+      "book_id": "openstax-calculus-volume-1",
+      "section_number": "6.9",
+      "section_title": "Calculus of the Hyperbolic Functions"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.1",
+      "section_title": "Temperature and Thermal Equilibrium"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.2",
+      "section_title": "Thermometers and Temperature Scales"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "1.5",
+      "section_title": "Phase Changes"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "2.3",
+      "section_title": "Heat Capacity and Equipartition of Energy"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "2.4",
+      "section_title": "Distribution of Molecular Speeds"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.1",
+      "section_title": "Thermodynamic Systems"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.2",
+      "section_title": "Work, Heat, and Internal Energy"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.5",
+      "section_title": "Heat Capacities of an Ideal Gas"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "3.6",
+      "section_title": "Adiabatic Processes for an Ideal Gas"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.1",
+      "section_title": "Reversible and Irreversible Processes"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.3",
+      "section_title": "Refrigerators and Heat Pumps"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "4.6",
+      "section_title": "Entropy"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.1",
+      "section_title": "Electric Charge"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.2",
+      "section_title": "Conductors, Insulators, and Charging by Induction"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.4",
+      "section_title": "Electric Field"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.5",
+      "section_title": "Calculating Electric Fields of Charge Distributions"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.6",
+      "section_title": "Electric Field Lines"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "5.7",
+      "section_title": "Electric Dipoles"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "7.1",
+      "section_title": "Electric Potential Energy"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "7.4",
+      "section_title": "Determining Field from Potential"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "7.5",
+      "section_title": "Equipotential Surfaces and Conductors"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "8.3",
+      "section_title": "Energy Stored in a Capacitor"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "8.4",
+      "section_title": "Capacitor with a Dielectric"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "9.1",
+      "section_title": "Electrical Current"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "10.1",
+      "section_title": "Electromotive Force"
+    },
+    {
+      "book_id": "openstax-university-physics-volume-2",
+      "section_number": "10.2",
+      "section_title": "Resistors in Series and Parallel"
     }
   ]
 }
