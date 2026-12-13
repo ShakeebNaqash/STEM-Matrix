@@ -36,7 +36,7 @@ export function toWireChatRequest(request: ChatRequest): WireChatRequest {
 
 type HealthBody = paths["/api/health"]["get"]["responses"][200]["content"]["application/json"];
 type PracticeSet = components["schemas"]["PracticeSet"];
-type PracticeGradeResponse = components["schemas"]["PracticeGradeResponse"];
+type PracticeGradeResponse = components["schemas"]["PracticeGradeResponse"] & { expected?: string };
 
 export function adaptHealth(body: HealthBody): Omit<HealthStatus, "scripted"> {
   if (!isRecord(body) || typeof body.model_configured !== "boolean" || typeof body.model_mode !== "string") {
@@ -57,7 +57,7 @@ export function adaptPractice(body: unknown): PracticeQuestion[] {
     prompt: question.prompt,
     bookId: "",
     book: "",
-    chapter: "Integrals",
+    chapter: question.chapter ?? "Integrals",
   }));
 }
 
@@ -71,7 +71,7 @@ export function adaptGrade(body: unknown): GradeResult {
   };
   return {
     result: grade.correct ? "correct" : "incorrect",
-    expected: String(grade.expected_value),
+    expected: grade.expected ?? String(grade.expected_value),
     segments: [segment],
   };
 }
@@ -392,9 +392,9 @@ function recordField(value: unknown, key: string): unknown {
   return isRecord(value) ? value[key] : undefined;
 }
 
-function readPracticeSet(body: unknown): PracticeSet {
+function readPracticeSet(body: unknown): { questions: (PracticeSet["questions"][number] & { chapter?: string })[] } {
   if (!isRecord(body) || !Array.isArray(body.questions)) throw new Error("unreadable");
-  const questions: PracticeSet["questions"] = [];
+  const questions: (PracticeSet["questions"][number] & { chapter?: string })[] = [];
   for (const question of body.questions) {
     if (!isRecord(question) || typeof question.question_id !== "string" || typeof question.prompt !== "string" || !isRecord(question.solver_request)) {
       throw new Error("unreadable");
@@ -411,6 +411,7 @@ function readPracticeSet(body: unknown): PracticeSet {
         tolerance: 1e-8,
         max_iterations: 100,
       },
+      chapter: typeof question.chapter === "string" ? question.chapter : undefined,
     });
   }
   return { questions };
@@ -431,6 +432,7 @@ function readGrade(body: unknown): PracticeGradeResponse {
     expected_value: body.expected_value,
     submitted_value: body.submitted_value,
     feedback: body.feedback,
+    ...(typeof body.expected === "string" ? { expected: body.expected } : {}),
   };
 }
 

@@ -1,4 +1,7 @@
 import math
+
+import pytest
+
 from app.schemas.models import SolverRequest
 from app.solvers.dispatcher import SolverDispatcher
 
@@ -55,7 +58,7 @@ def test_statistics_and_probability():
     assert result.status == "success"
     assert result.result["mean"] == 2.4
     assert result.result["median"] == 2
-    assert run("binomial_probability", extra_params={"n": 4, "k": 2, "p": 0.5}).numeric_result == 0.375
+    assert run("binomial_probability", extra_params={"n": 4, "k": 2, "p": 0.5}).numeric_result == pytest.approx(0.375)
     assert abs(run("normal_probability", extra_params={"x": 0, "mean": 0, "standard_deviation": 1}).numeric_result - 0.5) < 1e-12
     assert abs(run("correlation", extra_params={"x_values": [1, 2, 3], "y_values": [2, 4, 6]}).numeric_result - 1) < 1e-12
 

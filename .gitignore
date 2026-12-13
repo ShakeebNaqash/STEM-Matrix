@@ -1,6 +1,10 @@
 context.txt
 scripts/demo.env
 .DS_Store
+stemmatrix-backend/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
 stemmatrix-unix/backend/model/model-q4_k_m.gguf
 corpus/books/university_physics_vol2.pdf
 corpus/books/calculus_vol1.pdf
