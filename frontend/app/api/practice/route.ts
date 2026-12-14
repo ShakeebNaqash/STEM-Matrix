@@ -1,4 +1,3 @@
-import type { components } from "@/lib/generated/backend-api";
 import { selectPracticeQuestions } from "@/lib/mock/practice";
 import { adaptPractice } from "@/lib/server/adapters";
 import { backendFailure, backendFetch, isLive, upstreamFailure } from "@/lib/server/backend";
@@ -36,7 +35,11 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         topic: "definite_integral",
         count: 5,
-      } satisfies components["schemas"]["PracticeGenerateRequest"]),
+        // The live grading path only supports numeric answers today. The
+        // reference backend otherwise mixes in MCQ questions that this UI
+        // would render as numeric inputs.
+        types: ["nat"],
+      }),
     });
     const failed = upstreamFailure(response, "Could not build a practice set.");
     if (failed) return failed;

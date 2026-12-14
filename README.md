@@ -58,7 +58,7 @@ StemMatrix addresses these by running everything on the device and being explici
 - **Clear source labels.** Each part of an answer is marked as Textbook (RAG), Solver (verified) or Model (LLM, no source). If nothing relevant is found in the books, the app says so rather than guessing silently.
 - **Exact answers.** Numerical results come from verified solvers (SymPy, NumPy, SciPy, Pint), not from token prediction.
 - **Self-healing reasoning.** When the model's answer disagrees with the solver, the error is sent back and the model retries.
-- **Hybrid retrieval.** Dense embeddings and BM25 keyword search, merged with Reciprocal Rank Fusion, find exact technical terms that vector-only search misses.
+- **Hybrid retrieval.** BM25 and dense embeddings (`bge-small-en-v1.5`), merged with reciprocal rank fusion.
 - **Interactive learning.** Follow-up questions, click-through citations that open the source passage, practice questions with several formats, and flashcards for formulas.
 - **Transparent UI.** A verification panel shows every solver attempt (model answer, solver answer, mismatch, repair), with math rendered in LaTeX.
 
@@ -168,7 +168,7 @@ The initial corpus uses openly licensed textbooks so they can be redistributed a
 - Where available, prefer the source HTML or other structured formats over PDF extraction, since they preserve equations far better.
 - Chunk by section headings, and keep formula blocks together with their surrounding text.
 - Store metadata with every chunk: book, chapter, section, page, chunk ID.
-- Index each chunk twice: a BM25 keyword index and a dense embedding index.
+- Index each chunk twice: a BM25 keyword index and a dense embedding index (`bge-small-en-v1.5`), then merge the rankings with reciprocal rank fusion.
 
 > Do not index commercial textbooks you do not have the right to redistribute. The architecture works with any text, but the repository should only ship openly licensed material.
 
@@ -180,7 +180,7 @@ The initial corpus uses openly licensed textbooks so they can be redistributed a
 | Backend | Python, FastAPI, Pydantic, SQLite |
 | Model | Small open model (Qwen2.5 0.5B-1.5B class), QLoRA fine-tuning (`peft`, `bitsandbytes`), GGUF 4-bit quantization |
 | Inference | llama.cpp / Ollama |
-| Retrieval | `rank_bm25`, `sentence-transformers`, Chroma or FAISS, Reciprocal Rank Fusion |
+| Retrieval | BM25, `bge-small-en-v1.5`, FAISS, reciprocal rank fusion |
 | Solvers | SymPy, NumPy, SciPy, Pint |
 | Evaluation | RAGAS plus a custom held-out test set |
 
@@ -231,6 +231,8 @@ cd STEM-Matrix
 
 ### 2. Backend
 
+The default solver backend has no retrieval or chat routes:
+
 ```bash
 cd stemmatrix-unix/backend
 python -m venv .venv
@@ -239,15 +241,38 @@ pip install -r requirements.txt
 uvicorn app.api.main:app --reload --port 8000
 ```
 
-### 3. Model (not available yet)
-
-Place the fine-tuned GGUF model in `models/` and register it with Ollama:
+`scripts/start.mjs` can start a reference backend that serves every route in `frontend/API_CONTRACT.md`. That backend is not in this repo. Place it at `stemmatrix-backend/` inside the repo or beside the repo, then:
 
 ```bash
-ollama create stemmatrix -f models/Modelfile
+node scripts/start.mjs --backend reference --setup
+node scripts/start.mjs --full
 ```
 
+`--setup` creates that backend's `.venv` and installs its requirements. `--full` starts it with `corpus/processed/chunks.jsonl` and makes every frontend route live.
+
+### 3. Model (optional)
+
+Both backends run without a language model. With no model, textbook questions return extracted passages and numerical questions are answered by the solvers.
+
+To use the fine-tuned model, install [Ollama](https://ollama.com) and put the GGUF at `stemmatrix-unix/backend/model/model-q4_k_m.gguf`. The weights are not committed. Then start the full stack with:
+
+```bash
+node scripts/start.mjs --full --with-ollama
+```
+
+On startup the script starts `ollama serve` if needed, registers the GGUF as `stemmatrix` when that model is missing, and points the backend at it. Set `OLLAMA_MODEL` to use a different name. With the model connected:
+
+- textbook questions are answered from the retrieved passages and cited;
+- numerical problems go through the model and the solver, with mismatches fed back to the model for up to three attempts before the solver's result is shown;
+- `/api/health` reports `"model": "ollama"`.
+
 ### 4. Build the textbook index
+
+Ingestion reads OpenStax CNXML, not PDFs. From the repository root:
+
+```bash
+python -m corpus.ingest --book all --out corpus/processed/chunks.jsonl
+```
 
 From `stemmatrix-unix/backend`, download the embedding model once, then build the index. Later searches stay offline.
 
@@ -265,11 +290,34 @@ npm install
 npm run dev                      # http://localhost:3000
 ```
 
-### Run tests
+### 6. Fine-tune the model (GPU)
+
+The training set is generated from the deterministic solvers and the ingested
+textbook chunks:
 
 ```bash
-cd stemmatrix-unix/backend && pytest
-cd frontend && npm run test:all
+pip install -r finetune/requirements-train.txt
+python finetune/generate_solver_data.py --per-op 150
+python finetune/generate_textbook_data.py --limit 4000
+python finetune/prepare_data.py
+python finetune/train_qlora.py --config finetune/config.kaggle.yaml
+```
+
+Solver rows carry exact answers from the real solver registry; textbook rows are
+short grounded answers with a `[1]` citation and are split by chunk so validation
+passages never appear in training. Training uses ChatML, completion-only loss and
+FP16. See `finetune/README.md` for details and `finetune/export_gguf.sh` for
+merging and quantization.
+
+### Run tests
+
+From the repository root:
+
+```bash
+(cd stemmatrix-unix/backend && .venv/bin/python -m pytest -q)
+# stemmatrix-backend is not in this repo. If you place it beside the repo:
+# (cd stemmatrix-backend && .venv/bin/python -m pytest -q)
+(cd frontend && npm run test:all)
 ```
 
 ## Run the demo
@@ -281,20 +329,31 @@ node scripts/start.mjs --setup
 node scripts/start.mjs
 ```
 
-`--setup` is the only step that uses the network. It creates `stemmatrix-unix/backend/.venv`, installs `requirements.txt`, runs `npm ci` in `frontend/`, and builds the frontend. Later starts stay offline.
+`--setup` is the only step that uses the network. It creates the selected backend virtualenv, installs its `requirements.txt`, runs `npm ci` in `frontend/`, and builds the frontend. Later starts stay offline.
 
-The script then starts the backend on port 8000 and `next start` on port 3000. It waits until `/api/health` answers, then prints the URL, the live routes, and the model mode. Ctrl+C stops both processes. If one of them exits, the script stops the other.
+There are two backends:
+
+| Backend | Folder | Routes | Use it for |
+|---|---|---|---|
+| Solver backend (default) | `stemmatrix-unix/backend` | `health`, `practice`, `grade` | The 100+ deterministic solvers and the scripted demo |
+| Reference backend | not included. `start.mjs` looks for `stemmatrix-backend/` inside the repo or beside it | every route in `frontend/API_CONTRACT.md` | Real retrieval, chat, books, sources, flashcards, feedback |
+
+The default command starts the solver backend on port 8000 and `next start` on port 3000. It waits until `/api/health` answers, then prints the URL, the live routes, and the model mode. Ctrl+C stops both processes. If one of them exits, the script stops the other.
 
 ```bash
 node scripts/start.mjs --help
-node scripts/start.mjs --mock-ui          # frontend only, scripted answers
-node scripts/start.mjs --test-model       # STEMMATRIX_MODEL=mock, pill says Test model
-node scripts/start.mjs --with-ollama      # also start ollama serve when it is installed
-node scripts/start.mjs --open             # open the browser when the app answers
-node scripts/start.mjs --rebuild          # build the frontend, then start
+node scripts/start.mjs --mock-ui                 # frontend only, scripted answers
+node scripts/start.mjs --test-model              # STEMMATRIX_MODEL=mock, pill says Test model
+node scripts/start.mjs --backend reference       # all API routes, real corpus
+node scripts/start.mjs --full                    # same as --backend reference
+node scripts/start.mjs --with-ollama             # reference backend + ollama serve
+node scripts/start.mjs --open                    # open the browser when the app answers
+node scripts/start.mjs --rebuild                 # build the frontend, then start
 ```
 
-Ports default to 8000 and 3000. Change them with `--backend-port` and `--frontend-port`. Copy `scripts/demo.env.example` to `scripts/demo.env` to change `BACKEND_LIVE_ROUTES`. Without that file the frontend sends `health`, `practice`, and `grade` to the backend, which is what the backend supports today.
+`--backend reference` uses `corpus/processed/chunks.jsonl` by default. Override it with `--chunks PATH`. With no `scripts/demo.env`, the reference backend makes every route live (`BACKEND_LIVE_ROUTES=*`), while the solver backend keeps `health,practice,grade`.
+
+Ports default to 8000 and 3000. Change them with `--backend-port` and `--frontend-port`. Copy `scripts/demo.env.example` to `scripts/demo.env` to override `BACKEND_LIVE_ROUTES`.
 
 ## API Overview
 
@@ -311,7 +370,7 @@ The FastAPI backend publishes an OpenAPI spec at `http://localhost:8000/docs`. T
 | `/api/feedback` | POST | Record thumbs up/down on an answer |
 | `/api/health` | GET | Backend and model server status |
 
-*The routes above are planned and may change as the project develops.*
+The default solver backend in this repo implements `/api/health`, `/api/practice`, and `/api/practice/grade`. The other routes are what `start.mjs` expects from the reference backend, which is not included.
 
 ## Evaluation Plan
 

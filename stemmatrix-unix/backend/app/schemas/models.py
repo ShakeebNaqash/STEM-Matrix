@@ -105,6 +105,9 @@ class PracticeGenerateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     topic: Literal["definite_integral"] = "definite_integral"
     count: int = Field(default=3, ge=1, le=10)
+    # Accepted for request compatibility with the frontend. This backend only
+    # produces numeric questions, so any other requested type is rejected.
+    types: list[Literal["nat"]] | None = None
 
 
 class PracticeQuestion(BaseModel):

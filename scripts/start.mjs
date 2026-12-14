@@ -1,15 +1,27 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
+import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const backendDir = path.join(root, "stemmatrix-unix", "backend");
+const solverBackendDir = path.join(root, "stemmatrix-unix", "backend");
+const referenceBackendCandidates = [
+  path.join(root, "stemmatrix-backend"),
+  path.resolve(root, "..", "stemmatrix-backend"),
+];
+const referenceBackendDir =
+  referenceBackendCandidates.find((dir) => existsSync(path.join(dir, "app", "api", "main.py"))) ??
+  referenceBackendCandidates[0];
 const frontendDir = path.join(root, "frontend");
 const demoEnvPath = path.join(root, "scripts", "demo.env");
-const DEFAULT_ROUTES = "health,practice,grade";
+const DEFAULT_ROUTES_SOLVER = "health,practice,grade";
+const DEFAULT_ROUTES_REFERENCE = "*";
+
+// Set after parseArgs() so --setup and the other helpers use the selected backend.
+let backendDir = solverBackendDir;
 
 const colorEnabled = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
 
@@ -21,6 +33,8 @@ const options = {
   withOllama: false,
   open: false,
   help: false,
+  backend: "solver",
+  chunks: null,
   backendPort: 8000,
   frontendPort: 3000,
 };
@@ -45,6 +59,20 @@ function readPort(value, flag) {
   return port;
 }
 
+function readBackend(value, flag) {
+  if (value === "solver" || value === "reference") return value;
+  fail(`${flag} needs "solver" or "reference".`);
+}
+
+function readPath(value, flag) {
+  if (!value) fail(`${flag} needs a file path.`);
+  return path.resolve(root, value);
+}
+
+function chunksPath() {
+  return options.chunks ?? path.join(root, "corpus", "processed", "chunks.jsonl");
+}
+
 function parseArgs(argv) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] ?? "";
@@ -65,6 +93,17 @@ function parseArgs(argv) {
         break;
       case "--with-ollama":
         options.withOllama = true;
+        break;
+      case "--backend":
+        options.backend = readBackend(value, flag);
+        if (!inline) index += 1;
+        break;
+      case "--full":
+        options.backend = "reference";
+        break;
+      case "--chunks":
+        options.chunks = readPath(value, flag);
+        if (!inline) index += 1;
         break;
       case "--open":
         options.open = true;
@@ -92,18 +131,26 @@ function printHelp() {
 
 Usage
   node scripts/start.mjs [--setup] [--rebuild] [--mock-ui] [--test-model]
-                         [--with-ollama] [--open]
+                         [--backend solver|reference] [--full]
+                         [--chunks PATH] [--with-ollama] [--open]
                          [--backend-port 8000] [--frontend-port 3000]
 
-  --setup         Create the backend virtualenv, install its requirements,
-                  install frontend packages, and build the frontend.
-                  This is the only step that uses the network.
+  --setup         Create the selected backend virtualenv, install its
+                  requirements, install frontend packages, and build the
+                  frontend. This is the only step that uses the network.
   --rebuild       Build the frontend again before starting.
   --mock-ui       Start only the scripted frontend. No backend.
   --test-model    Start the backend with STEMMATRIX_MODEL=mock.
                   The status pill says Test model.
-  --with-ollama   Start ollama serve when it is installed and port 11434 is free.
-                  The backend does not call Ollama yet.
+  --backend       solver (default) uses stemmatrix-unix/backend and the
+                  health/practice/grade routes. reference uses
+                  stemmatrix-backend and all API routes.
+  --full          Same as --backend reference.
+  --chunks PATH   Corpus JSONL for the reference backend. Defaults to
+                  corpus/processed/chunks.jsonl.
+  --with-ollama   Start ollama serve when it is installed and port 11434 is
+                  free. With the reference backend, also sets
+                  STEMMATRIX_MODEL=ollama.
   --open          Open the app in a browser once it answers.
   --help          Show this message.
 `);
@@ -126,7 +173,9 @@ function commandOnPath(command) {
 }
 
 function pythonLauncher() {
-  const candidates = process.platform === "win32" ? [["py", "-3"], ["python"]] : [["python3"], ["python"]];
+  const candidates = process.platform === "win32"
+    ? [["py", "-3.12"], ["py", "-3.11"], ["py", "-3"], ["python"], ["python3"]]
+    : [["python3.12"], ["python3.11"], ["python3"], ["python"]];
   for (const candidate of candidates) {
     const command = candidate[0];
     const prefix = candidate.slice(1);
@@ -163,10 +212,10 @@ function setup() {
     if (!python) {
       fail("Python 3.10 or newer is required to create the backend virtual environment. Install it from https://www.python.org/downloads/ and run this again.");
     }
-    console.log("Creating the backend virtual environment.");
+    console.log(`Creating the backend virtual environment in ${path.relative(root, backendDir)}.`);
     run(python.command, [...python.prefix, "-m", "venv", path.join(backendDir, ".venv")], backendDir);
   }
-  console.log("Installing backend requirements.");
+  console.log(`Installing backend requirements for ${path.relative(root, backendDir)}.`);
   run(venvPython(), ["-m", "pip", "install", "-r", "requirements.txt"], backendDir);
   console.log("Installing frontend packages.");
   run(npmCommand(), ["ci"], frontendDir);
@@ -180,7 +229,9 @@ function missingPrerequisites() {
     missing.push(`Node.js ${process.versions.node} is installed. StemMatrix needs Node.js 20 or newer: https://nodejs.org`);
   }
   if (!options.mockUi && !existsSync(venvPython())) {
-    missing.push("The backend virtual environment is missing. Run: node scripts/start.mjs --setup");
+    missing.push(
+      `The backend virtual environment is missing in ${path.relative(root, backendDir)}. Run: node scripts/start.mjs --setup`,
+    );
   }
   if (!existsSync(path.join(frontendDir, "node_modules"))) {
     missing.push("frontend/node_modules is missing. Run: node scripts/start.mjs --setup");
@@ -202,8 +253,8 @@ function portFree(port) {
   });
 }
 
-function readRoutes() {
-  if (!existsSync(demoEnvPath)) return DEFAULT_ROUTES;
+function readRoutes(defaultRoutes) {
+  if (!existsSync(demoEnvPath)) return defaultRoutes;
   const lines = readFileSync(demoEnvPath, "utf8").split(/\r?\n/);
   for (const line of lines) {
     const trimmed = line.trim();
@@ -211,9 +262,9 @@ function readRoutes() {
     const separator = trimmed.indexOf("=");
     if (separator === -1) continue;
     const key = trimmed.slice(0, separator).trim();
-    if (key === "BACKEND_LIVE_ROUTES") return trimmed.slice(separator + 1).trim() || DEFAULT_ROUTES;
+    if (key === "BACKEND_LIVE_ROUTES") return trimmed.slice(separator + 1).trim() || defaultRoutes;
   }
-  return DEFAULT_ROUTES;
+  return defaultRoutes;
 }
 
 function pipe(stream, write) {
@@ -295,10 +346,71 @@ async function ollamaAlreadyUp() {
   }
 }
 
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "stemmatrix";
+const modelDirs = [
+  path.join(root, "stemmatrix-unix", "backend", "model"),
+  path.join(root, "stemmatrix-unix", "backend", "models"),
+];
+
+function findGguf() {
+  for (const dir of modelDirs) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir)) {
+      if (name.toLowerCase().endsWith(".gguf")) return path.join(dir, name);
+    }
+  }
+  return null;
+}
+
+async function installedOllamaModels() {
+  try {
+    const response = await fetch("http://127.0.0.1:11434/api/tags");
+    if (!response.ok) return [];
+    const body = await response.json();
+    return (body.models ?? []).map((model) => model.name ?? "");
+  } catch {
+    return [];
+  }
+}
+
+async function ensureOllamaModel() {
+  if (!options.withOllama || options.backend !== "reference") return;
+  if (!commandOnPath("ollama")) return;
+  // Stop pressing /api/tags as soon as the server answers, then register the
+  // GGUF once so a fresh checkout works without a manual `ollama create`.
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (await ollamaAlreadyUp()) break;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  const models = await installedOllamaModels();
+  if (models.some((name) => name === OLLAMA_MODEL || name === `${OLLAMA_MODEL}:latest`)) return;
+  const gguf = findGguf();
+  if (!gguf) {
+    console.log(
+      `No GGUF found for Ollama model "${OLLAMA_MODEL}". Place one in stemmatrix-unix/backend/model/ or run --with-ollama without --full for solver-only mode.`,
+    );
+    return;
+  }
+  const modelfile = path.join(os.tmpdir(), "stemmatrix-Modelfile");
+  writeFileSync(
+    modelfile,
+    `FROM ${gguf}\nPARAMETER temperature 0.2\nPARAMETER top_p 0.9\nPARAMETER num_ctx 4096\n`,
+  );
+  console.log(`Registering ${path.basename(gguf)} with Ollama as "${OLLAMA_MODEL}"...`);
+  const result = spawnSync("ollama", ["create", OLLAMA_MODEL, "-f", modelfile], { stdio: "inherit" });
+  if (result.status !== 0) {
+    console.log(`Could not register the model; the backend will fall back to solver-only answers.`);
+  }
+}
+
 async function maybeStartOllama() {
   if (!options.withOllama) return;
+  if (options.backend !== "reference") {
+    console.log("--with-ollama is only wired for the reference backend; the solver backend stays without a model.");
+    return;
+  }
   if (!commandOnPath("ollama")) {
-    console.log("ollama is not on PATH, so it was not started.");
+    console.log("ollama is not on PATH, so it was not started. The backend will fall back to no model.");
     return;
   }
   if (await ollamaAlreadyUp()) {
@@ -306,8 +418,6 @@ async function maybeStartOllama() {
     return;
   }
   startProcess("ollama", "33", "ollama", ["serve"], root, {});
-  // TODO: when the local model adapter exists, set its env var here
-  // (for example STEMMATRIX_MODEL=ollama) so the backend uses this server.
 }
 
 async function shutdown(code) {
@@ -328,6 +438,12 @@ async function main() {
   if (options.help) {
     printHelp();
     return;
+  }
+  backendDir = options.backend === "reference" ? referenceBackendDir : solverBackendDir;
+  if (options.backend === "reference" && !options.mockUi && !existsSync(path.join(backendDir, "app", "api", "main.py"))) {
+    fail(
+      `The reference backend was not found. Place it in ${path.relative(root, referenceBackendCandidates[0])} or ${referenceBackendCandidates[1]}.`,
+    );
   }
   if (nodeMajor() < 20 && options.setup) {
     fail(`Node.js ${process.versions.node} is installed. StemMatrix needs Node.js 20 or newer: https://nodejs.org`);
@@ -359,15 +475,27 @@ async function main() {
   });
 
   await maybeStartOllama();
+  await ensureOllamaModel();
 
-  const routes = options.mockUi ? "" : readRoutes();
-  const modelMode = options.testModel ? "mock" : "none";
+  const defaultRoutes = options.backend === "reference" ? DEFAULT_ROUTES_REFERENCE : DEFAULT_ROUTES_SOLVER;
+  const routes = options.mockUi ? "" : readRoutes(defaultRoutes);
+  const useOllama = options.withOllama && options.backend === "reference";
+  const modelMode = options.testModel ? "mock" : useOllama ? "ollama" : "none";
   const appUrl = `http://127.0.0.1:${options.frontendPort}`;
+  const corpusPath = chunksPath();
+  const corpusExists = existsSync(corpusPath);
+
+  if (!options.mockUi && options.backend === "reference" && !corpusExists) {
+    console.log(`No corpus at ${corpusPath}; the reference backend will use its small seed corpus.`);
+  }
 
   if (!options.mockUi) {
-    startProcess("api", "36", venvPython(), ["-m", "uvicorn", "app.api.main:app", "--host", "127.0.0.1", "--port", String(options.backendPort)], backendDir, {
-      STEMMATRIX_MODEL: modelMode,
-    });
+    const backendEnv = { STEMMATRIX_MODEL: modelMode };
+    if (modelMode === "ollama") backendEnv.OLLAMA_MODEL = OLLAMA_MODEL;
+    if (options.backend === "reference" && corpusExists) {
+      backendEnv.STEMMATRIX_CHUNKS = corpusPath;
+    }
+    startProcess("api", "36", venvPython(), ["-m", "uvicorn", "app.api.main:app", "--host", "127.0.0.1", "--port", String(options.backendPort)], backendDir, backendEnv);
     await waitFor(`http://127.0.0.1:${options.backendPort}/api/health`, "The backend", 60_000);
   }
 
@@ -379,12 +507,23 @@ async function main() {
   await waitFor(appUrl, "The frontend", 60_000);
 
   const routeLine = options.mockUi ? "none (scripted preview)" : routes;
-  const modelLine = options.mockUi ? "preview" : modelMode === "mock" ? "mock (the pill says Test model)" : "none";
+  const modelLine = options.mockUi
+    ? "preview"
+    : modelMode === "mock"
+      ? "mock (the pill says Test model)"
+      : modelMode === "ollama"
+        ? "ollama (falls back to none if unreachable)"
+        : "none";
+  const backendLine = options.backend === "reference" ? "reference (all API routes)" : "solver (health, practice, grade)";
   console.log("");
   console.log("StemMatrix is ready");
   console.log(`  URL          ${appUrl}`);
+  console.log(`  Backend      ${backendLine}`);
   console.log(`  Live routes  ${routeLine}`);
   console.log(`  Model        ${modelLine}`);
+  if (options.backend === "reference") {
+    console.log(`  Corpus       ${corpusExists ? corpusPath : "seed corpus"}`);
+  }
   console.log("");
 
   if (options.open) openBrowser(appUrl);
