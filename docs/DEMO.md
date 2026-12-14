@@ -11,14 +11,14 @@ node scripts/start.mjs --setup
 node scripts/start.mjs
 ```
 
-**Full live demo (reference backend).** Every frontend route calls the backend, and the backend searches `corpus/processed/chunks.jsonl`. With no model client, chat answers are extracted textbook passages or solver results. The status pill still says "No model".
+**Full live demo (reference backend).** This checkout cannot run it. `stemmatrix-backend/` is not in the repo, and `node scripts/start.mjs --full` exits until you place that backend inside the repo or beside it. After it is there, every frontend route calls it, and it searches `corpus/processed/chunks.jsonl`. With no model file, chat answers are extracted textbook passages or solver results, and the status pill says "No model".
 
 ```bash
 node scripts/start.mjs --backend reference --setup
 node scripts/start.mjs --full
 ```
 
-The reference backend is not in this repo. `start.mjs` looks for `stemmatrix-backend/` inside the repo or beside it. `--setup` installs its requirements into its own `.venv`. If Ollama is installed, put the GGUF at `stemmatrix-unix/backend/model/model-q4_k_m.gguf` and use `node scripts/start.mjs --full --with-ollama`; the script registers the model as `stemmatrix` and the pill shows the model is connected.
+The GGUF is not in this repo. `--with-ollama` also needs the `ollama` command on PATH and a `.gguf` file in `stemmatrix-unix/backend/model/` or `stemmatrix-unix/backend/models/`. The script copies the repo-root `Modelfile`, points `FROM` at that file, and registers the model as `stemmatrix`. Without the reference backend and that file, the model pill stays on "No model".
 
 ## On the day
 
@@ -28,9 +28,9 @@ Start the mode you rehearsed. Wait until the terminal prints "StemMatrix is read
 
 **Default mode:** Practice numeric questions and their grades come from the solver backend. Chat answers, flashcards, and textbook passages are scripted. They are labelled "Preview answer" or "sample". There is no language model and no textbook search. Say that out loud when you present.
 
-**Full live mode:** Health, chat, books, sources, flashcards, practice, and feedback all come from the reference backend. Retrieval runs over the ingested OpenStax corpus and citations carry the real book, page, and chunk ID. Practice is live for numeric questions; multiple choice, multiple select, and short answer show "Not available yet". Without `--with-ollama`, there is no generated prose: textbook answers are extractive and numerical answers come from the solvers.
+**Full live mode** needs `stemmatrix-backend/`, which this checkout does not have. Once that backend is in place, health, chat, books, sources, flashcards, practice, and feedback come from it. Retrieval runs over the ingested OpenStax corpus. Practice is live for numeric questions. Multiple choice, multiple select, and short answer show "Not available yet". Without a GGUF, there is no generated prose. Textbook answers are extractive and numerical answers come from the solvers.
 
-With `--with-ollama`, the local SLM writes the textbook answer from the retrieved passage, and numerical answers go through the model plus solver check. The fine-tuned extractive model is deliberately small, so expect mismatches: the verification panel shows each model attempt and the solver's exact result, which is the behaviour described in the README's self-healing loop.
+`--with-ollama` also needs a GGUF that is not in this repo, plus Ollama on PATH. With both the reference backend and that file, the local model writes the textbook answer from the retrieved passage, and numerical answers go through the model and the solver check described in the README. This checkout cannot show that path.
 
 ## Questions to show
 
@@ -47,7 +47,7 @@ Default mode:
 | Integrate sin(x^2) from 0 to 1 | Stopping an answer that is still arriving | "Stopped before the answer finished." The parts that already arrived stay, and you can type again. |
 | Practice: Evaluate the definite integral of x^2 from 0 to 3. Enter 9. | A live grade from the solver | Correct. This page does not say "sample questions". |
 
-Full live mode adds:
+Full live mode adds the rows below only after `stemmatrix-backend/` is installed. This checkout does not include it. The citation rows also need the ingested corpus. They do not need the GGUF.
 
 | Question | What it shows | What you should see |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Full live mode adds:
 
 ## If something breaks
 
-Restart with `node scripts/start.mjs` (default) or `node scripts/start.mjs --full` (reference backend).
+From this checkout, restart with `node scripts/start.mjs`. `node scripts/start.mjs --full` needs `stemmatrix-backend/`, which is not in the repo.
 
 If the backend will not start, use `node scripts/start.mjs --mock-ui`. The pill says "Preview", and the answers are still labelled.
 
