@@ -98,6 +98,70 @@ def split_rows(
     return train, valid
 
 
+MIX_ALIASES = {
+    "solver": "solver",
+    "textbook": "textbook_qa",
+    "textbook_qa": "textbook_qa",
+    "refusal": "refusal",
+}
+
+
+def parse_mix(text: str) -> dict[str, float]:
+    ratios: dict[str, float] = {}
+    for part in text.split(","):
+        name, raw = part.split("=", 1)
+        key = MIX_ALIASES.get(name.strip())
+        if key is None:
+            raise SystemExit(f"Unknown --mix task {name.strip()}")
+        ratios[key] = float(raw)
+    if not ratios or abs(sum(ratios.values()) - 1.0) > 0.02:
+        raise SystemExit("--mix ratios must sum to 1")
+    return ratios
+
+
+def apply_mix(
+    rows: list[dict[str, Any]],
+    ratios: dict[str, float],
+    rng: random.Random,
+) -> list[dict[str, Any]]:
+    """Downsample whole leakage groups so the kept rows approach the ratios."""
+    buckets: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in rows:
+        task = str(row.get("task_type") or "")
+        if task not in ratios:
+            continue
+        buckets.setdefault((task, row_key(row)[1]), []).append(row)
+    grouped: dict[str, list[list[dict[str, Any]]]] = {task: [] for task in ratios}
+    for (task, _group), members in buckets.items():
+        grouped[task].append(members)
+    for task, ratio in ratios.items():
+        if ratio > 0 and not grouped[task]:
+            raise SystemExit(f"--mix asked for {task} but no rows have that task_type")
+    scale = min(
+        sum(len(group) for group in grouped[task]) / ratio
+        for task, ratio in ratios.items()
+        if ratio > 0
+    )
+    selected: list[dict[str, Any]] = []
+    for task, ratio in ratios.items():
+        target = int(round(ratio * scale))
+        groups = list(grouped[task])
+        rng.shuffle(groups)
+        groups.sort(key=len)
+        count = 0
+        chosen: list[list[dict[str, Any]]] = []
+        for group in groups:
+            if count >= target:
+                break
+            if count > 0 and count + len(group) > target:
+                continue
+            chosen.append(group)
+            count += len(group)
+        for group in chosen:
+            selected.extend(group)
+    return selected
+
+
 def describe(name: str, rows: list[dict[str, Any]]) -> str:
     counts = Counter(str(row.get("task_type") or "unknown") for row in rows)
     detail = ", ".join(f"{key}={value}" for key, value in sorted(counts.items()))
@@ -125,6 +189,11 @@ def main() -> None:
     parser.add_argument("--valid-frac", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
+        "--mix",
+        default=None,
+        help="Downsample task types, for example solver=0.5,textbook=0.35,refusal=0.15",
+    )
+    parser.add_argument(
         "--no-dedupe",
         action="store_true",
         help="Keep duplicate (instruction, input, output) rows",
@@ -142,6 +211,9 @@ def main() -> None:
     print(f"Read {before} rows, kept {len(rows)} after de-duplication")
 
     rng = random.Random(args.seed)
+    if args.mix:
+        rows = apply_mix(rows, parse_mix(args.mix), rng)
+        print(describe("mix", rows))
     train, valid = split_rows(rows, args.valid_frac, rng)
 
     train_groups = {row_key(row)[1] for row in train}
