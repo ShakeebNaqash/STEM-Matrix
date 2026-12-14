@@ -148,9 +148,14 @@ Usage
   --full          Same as --backend reference.
   --chunks PATH   Corpus JSONL for the reference backend. Defaults to
                   corpus/processed/chunks.jsonl.
-  --with-ollama   Start ollama serve when it is installed and port 11434 is
-                  free. With the reference backend, also sets
-                  STEMMATRIX_MODEL=ollama.
+  --with-ollama   Requires --full or --backend reference, the ollama command
+                  on PATH, a .gguf file in stemmatrix-unix/backend/model/ or
+                  stemmatrix-unix/backend/models/, and the repo-root Modelfile.
+                  The reference backend is not in this repo. The script copies
+                  that Modelfile, rewrites FROM to the GGUF path, and keeps the
+                  ChatML template, the <|im_end|> stop, and the sampling
+                  parameters. It registers the model as stemmatrix and sets
+                  STEMMATRIX_MODEL=ollama. It exits if any requirement is missing.
   --open          Open the app in a browser once it answers.
   --help          Show this message.
 `);
@@ -373,45 +378,67 @@ async function installedOllamaModels() {
   }
 }
 
+function ollamaModelfile(gguf) {
+  const source = path.join(root, "Modelfile");
+  if (!existsSync(source)) {
+    fail("--with-ollama requires the repo-root Modelfile, and that file is missing.");
+  }
+  const fromPath = gguf.includes(" ") ? `"${gguf}"` : gguf;
+  let replaced = false;
+  const lines = readFileSync(source, "utf8").split(/\r?\n/).map((line) => {
+    if (!replaced && /^\s*FROM\s+/i.test(line)) {
+      replaced = true;
+      return `FROM ${fromPath}`;
+    }
+    return line;
+  });
+  if (!replaced) {
+    fail("The repo-root Modelfile has no FROM line, so Ollama cannot load the GGUF.");
+  }
+  let body = lines.join("\n");
+  if (!body.endsWith("\n")) body += "\n";
+  if (!/^\s*PARAMETER\s+top_p\s+/im.test(body)) {
+    body += "PARAMETER top_p 0.9\n";
+  }
+  return body;
+}
+
 async function ensureOllamaModel() {
   if (!options.withOllama || options.backend !== "reference") return;
-  if (!commandOnPath("ollama")) return;
-  // Stop pressing /api/tags as soon as the server answers, then register the
-  // GGUF once so a fresh checkout works without a manual `ollama create`.
+  if (!commandOnPath("ollama")) {
+    fail("--with-ollama requires the ollama command on PATH.");
+  }
   for (let attempt = 0; attempt < 60; attempt += 1) {
     if (await ollamaAlreadyUp()) break;
     await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  if (!(await ollamaAlreadyUp())) {
+    fail("Ollama did not answer on port 11434. --with-ollama requires a running Ollama server.");
   }
   const models = await installedOllamaModels();
   if (models.some((name) => name === OLLAMA_MODEL || name === `${OLLAMA_MODEL}:latest`)) return;
   const gguf = findGguf();
   if (!gguf) {
-    console.log(
-      `No GGUF found for Ollama model "${OLLAMA_MODEL}". Place one in stemmatrix-unix/backend/model/ or run --with-ollama without --full for solver-only mode.`,
+    fail(
+      `No GGUF found for Ollama model "${OLLAMA_MODEL}". --with-ollama requires a .gguf file in stemmatrix-unix/backend/model/ or stemmatrix-unix/backend/models/. The weights are not in this repo.`,
     );
-    return;
   }
   const modelfile = path.join(os.tmpdir(), "stemmatrix-Modelfile");
-  writeFileSync(
-    modelfile,
-    `FROM ${gguf}\nPARAMETER temperature 0.2\nPARAMETER top_p 0.9\nPARAMETER num_ctx 4096\n`,
-  );
-  console.log(`Registering ${path.basename(gguf)} with Ollama as "${OLLAMA_MODEL}"...`);
+  writeFileSync(modelfile, ollamaModelfile(gguf));
+  console.log(`Registering ${path.basename(gguf)} with Ollama as "${OLLAMA_MODEL}" using the repo-root Modelfile...`);
   const result = spawnSync("ollama", ["create", OLLAMA_MODEL, "-f", modelfile], { stdio: "inherit" });
   if (result.status !== 0) {
-    console.log(`Could not register the model; the backend will fall back to solver-only answers.`);
+    fail(`Could not register "${OLLAMA_MODEL}" with Ollama. --with-ollama requires a successful ollama create.`);
   }
 }
 
 async function maybeStartOllama() {
   if (!options.withOllama) return;
   if (options.backend !== "reference") {
-    console.log("--with-ollama is only wired for the reference backend; the solver backend stays without a model.");
-    return;
+    fail("--with-ollama requires --full or --backend reference. The reference backend is not in this repo, and the solver backend has no Ollama client.");
   }
   if (!commandOnPath("ollama")) {
-    console.log("ollama is not on PATH, so it was not started. The backend will fall back to no model.");
-    return;
+    fail("--with-ollama requires the ollama command on PATH. Install Ollama, then rerun with --full --with-ollama.");
   }
   if (await ollamaAlreadyUp()) {
     console.log("Ollama is already answering on port 11434.");

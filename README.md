@@ -254,13 +254,18 @@ node scripts/start.mjs --full
 
 Both backends run without a language model. With no model, textbook questions return extracted passages and numerical questions are answered by the solvers.
 
-To use the fine-tuned model, install [Ollama](https://ollama.com) and put the GGUF at `stemmatrix-unix/backend/model/model-q4_k_m.gguf`. The weights are not committed. Then start the full stack with:
+`--with-ollama` requires every item below. If one is missing, `scripts/start.mjs` exits.
+
+- `--full` or `--backend reference`, and `stemmatrix-backend/` inside this repo or beside it. That backend is not in this repo.
+- The `ollama` command on PATH. Install it from [Ollama](https://ollama.com).
+- A `.gguf` file in `stemmatrix-unix/backend/model/` or `stemmatrix-unix/backend/models/`. The weights are not in this repo.
+- The repo-root `Modelfile`.
 
 ```bash
 node scripts/start.mjs --full --with-ollama
 ```
 
-On startup the script starts `ollama serve` if needed, registers the GGUF as `stemmatrix` when that model is missing, and points the backend at it. Set `OLLAMA_MODEL` to use a different name. With the model connected:
+The script starts `ollama serve` when port 11434 is free. It copies the repo-root `Modelfile` to a temp file, rewrites `FROM` to the GGUF path, and keeps the ChatML template, the `<|im_end|>` stop, and the sampling parameters. It registers that file as `stemmatrix` when the name is missing, then sets `STEMMATRIX_MODEL=ollama`. Set `OLLAMA_MODEL` to use a different name. With the reference backend and the model connected:
 
 - textbook questions are answered from the retrieved passages and cited;
 - numerical problems go through the model and the solver, with mismatches fed back to the model for up to three attempts before the solver's result is shown;
@@ -346,7 +351,7 @@ node scripts/start.mjs --mock-ui                 # frontend only, scripted answe
 node scripts/start.mjs --test-model              # STEMMATRIX_MODEL=mock, pill says Test model
 node scripts/start.mjs --backend reference       # all API routes, real corpus
 node scripts/start.mjs --full                    # same as --backend reference
-node scripts/start.mjs --with-ollama             # reference backend + ollama serve
+node scripts/start.mjs --full --with-ollama  # requires the reference backend, ollama on PATH, a GGUF, and the repo-root Modelfile
 node scripts/start.mjs --open                    # open the browser when the app answers
 node scripts/start.mjs --rebuild                 # build the frontend, then start
 ```
