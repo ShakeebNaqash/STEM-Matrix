@@ -8,7 +8,6 @@ __pycache__/
 stemmatrix-unix/backend/model/model-q4_k_m.gguf
 corpus/raw/
 corpus/books/*.pdf
-__pycache__/
-*.pyc
 stemmatrix-unix/backend/models/
 stemmatrix-unix/backend/var/
+finetune/data/teacher_cache/

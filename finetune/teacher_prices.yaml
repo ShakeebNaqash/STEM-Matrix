@@ -1,0 +1,73 @@
+# USD per million tokens. Base input and output only.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
+# Read on 2026-12-13. A dated Vertex id such as claude-sonnet-4-5@20250929
+# uses the price of the id before the @.
+source: https://platform.claude.com/docs/en/about-claude/pricing
+source_date: 2026-12-13
+models:
+  claude-fable-5-2:
+    input_usd_per_million: 8
+    output_usd_per_million: 40
+  claude-mythos-5-2:
+    input_usd_per_million: 8
+    output_usd_per_million: 40
+  claude-opus-5-5:
+    input_usd_per_million: 4
+    output_usd_per_million: 20
+  claude-sonnet-5-5:
+    input_usd_per_million: 2
+    output_usd_per_million: 10
+  claude-haiku-5-5:
+    input_usd_per_million: 0.10
+    output_usd_per_million: 0.50
+    long_prompt_tokens: 100000
+    long_input_usd_per_million: 0.50
+    long_output_usd_per_million: 2.50
+  claude-fable-5-1:
+    input_usd_per_million: 10
+    output_usd_per_million: 50
+  claude-mythos-5-1:
+    input_usd_per_million: 10
+    output_usd_per_million: 50
+  claude-fable-5:
+    input_usd_per_million: 10
+    output_usd_per_million: 50
+  claude-mythos-5:
+    input_usd_per_million: 10
+    output_usd_per_million: 50
+  claude-opus-5:
+    input_usd_per_million: 5
+    output_usd_per_million: 25
+  claude-opus-4-8:
+    input_usd_per_million: 5
+    output_usd_per_million: 25
+  claude-opus-4-7:
+    input_usd_per_million: 5
+    output_usd_per_million: 25
+  claude-opus-4-6:
+    input_usd_per_million: 5
+    output_usd_per_million: 25
+  claude-opus-4-5:
+    input_usd_per_million: 5
+    output_usd_per_million: 25
+  claude-opus-4-1:
+    input_usd_per_million: 15
+    output_usd_per_million: 75
+  claude-opus-4:
+    input_usd_per_million: 15
+    output_usd_per_million: 75
+  claude-sonnet-5:
+    input_usd_per_million: 2
+    output_usd_per_million: 10
+  claude-sonnet-4-6:
+    input_usd_per_million: 3
+    output_usd_per_million: 15
+  claude-sonnet-4-5:
+    input_usd_per_million: 3
+    output_usd_per_million: 15
+  claude-sonnet-4:
+    input_usd_per_million: 3
+    output_usd_per_million: 15
+  claude-haiku-4-5:
+    input_usd_per_million: 1
+    output_usd_per_million: 5
