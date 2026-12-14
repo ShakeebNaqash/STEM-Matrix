@@ -2,7 +2,9 @@ model_name: Qwen/Qwen2.5-1.5B-Instruct
 output_dir: finetune/outputs/adapter
 train_file: finetune/data/train.jsonl
 validation_file: finetune/data/valid.jsonl
-max_seq_length: 1024
+# 2048 leaves room for multi-passage textbook rows. A Kaggle T4 can still
+# run out of memory on long batches at batch size 1 with 4-bit weights.
+max_seq_length: 2048
 learning_rate: 0.0001
 num_train_epochs: 2
 per_device_train_batch_size: 1

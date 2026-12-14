@@ -2,8 +2,8 @@
 
 Key properties:
 
-* ChatML prompt format via ``tokenizer.apply_chat_template`` (falls back to a
-  plain instruction format for tokenizers without a chat template).
+* ChatML prompt format via ``tokenizer.apply_chat_template`` (falls back to
+  the Qwen2.5 ChatML string in ``prompts.render_chatml``).
 * Completion-only loss: prompt tokens are masked with ``-100`` so the model is
   trained on answers, not on copying the passage.
 * FP16 autocast on T4-class GPUs (no BF16 requirement).
@@ -32,13 +32,9 @@ from transformers import (
     TrainingArguments,
 )
 
-DEFAULT_SYSTEM_PROMPT = (
-    "You are StemMatrix, a careful STEM tutor for engineering mathematics and "
-    "physics. Solve problems step by step and give an exact final answer. "
-    "When textbook context is provided, answer only from that context and cite "
-    "the supporting passage as [1]. If the context is insufficient or the "
-    "question is outside scope, say so instead of guessing."
-)
+from prompts import DEFAULT_SYSTEM_PROMPT
+from prompts import render_chatml
+from prompts import user_content
 
 
 def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
@@ -49,14 +45,6 @@ def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
     if not rows:
         raise ValueError(f"Dataset is empty: {path}")
     return rows
-
-
-def user_content(row: dict[str, Any]) -> str:
-    question = str(row.get("instruction", "")).strip()
-    context = str(row.get("input", "")).strip()
-    if context:
-        return f"Context:\n{context}\n\nQuestion:\n{question}"
-    return question
 
 
 def build_messages(row: dict[str, Any], system_prompt: str) -> list[dict[str, str]]:
@@ -72,19 +60,53 @@ def render_prompt(tokenizer, messages: list[dict[str, str]]) -> str:
         return tokenizer.apply_chat_template(
             messages[:2], tokenize=False, add_generation_prompt=True
         )
-    system, user = messages[0]["content"], messages[1]["content"]
-    return f"System: {system}\n\nUser: {user}\n\nAssistant: "
+    return render_chatml(messages[:2], add_generation_prompt=True)
 
 
 def render_full(tokenizer, messages: list[dict[str, str]]) -> str:
     if getattr(tokenizer, "chat_template", None):
         return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
-    system, user, assistant = (
-        messages[0]["content"],
-        messages[1]["content"],
-        messages[2]["content"],
-    )
-    return f"System: {system}\n\nUser: {user}\n\nAssistant: {assistant}"
+    return render_chatml(messages, add_generation_prompt=False)
+
+
+def conversation_length(row: dict[str, Any], tokenizer, system_prompt: str) -> int | None:
+    messages = build_messages(row, system_prompt)
+    if not messages[2]["content"]:
+        return None
+    full_text = render_full(tokenizer, messages)
+    return len(tokenizer(full_text, add_special_tokens=False)["input_ids"])
+
+
+def over_length_examples(
+    rows: list[dict[str, Any]],
+    tokenizer,
+    system_prompt: str,
+    max_seq_length: int,
+) -> list[tuple[int, int]]:
+    over: list[tuple[int, int]] = []
+    for index, row in enumerate(rows):
+        length = conversation_length(row, tokenizer, system_prompt)
+        if length is not None and length > max_seq_length:
+            over.append((index, length))
+    return over
+
+
+def reject_over_length(
+    rows: list[dict[str, Any]],
+    tokenizer,
+    system_prompt: str,
+    max_seq_length: int,
+    allow_truncation: bool,
+    split_name: str,
+) -> int:
+    over = over_length_examples(rows, tokenizer, system_prompt, max_seq_length)
+    if over and not allow_truncation:
+        longest = max(length for _index, length in over)
+        raise SystemExit(
+            f"{len(over)} {split_name} examples exceed max_seq_length {max_seq_length} "
+            f"(longest {longest}). Pass --allow-truncation to keep left truncation."
+        )
+    return len(over)
 
 
 def tokenize_example(
@@ -92,6 +114,7 @@ def tokenize_example(
     tokenizer,
     system_prompt: str,
     max_seq_length: int,
+    allow_truncation: bool = False,
 ) -> dict[str, list[int]] | None:
     messages = build_messages(row, system_prompt)
     if not messages[2]["content"]:
@@ -117,11 +140,17 @@ def tokenize_example(
     if not answer_ids:
         return None
 
-    if len(answer_ids) >= max_seq_length:
+    if len(full_ids) > max_seq_length and not allow_truncation:
+        raise SystemExit(
+            f"Example length {len(full_ids)} exceeds max_seq_length {max_seq_length}. "
+            "Pass --allow-truncation to keep left truncation."
+        )
+
+    if allow_truncation and len(answer_ids) >= max_seq_length:
         answer_ids = answer_ids[: max_seq_length - 1]
 
     prompt_budget = max_seq_length - len(answer_ids)
-    if len(prompt_ids) > prompt_budget:
+    if allow_truncation and len(prompt_ids) > prompt_budget:
         # Keep the end of the prompt: the question and assistant header survive.
         prompt_ids = prompt_ids[-prompt_budget:]
 
@@ -140,11 +169,14 @@ def build_dataset(
     tokenizer,
     system_prompt: str,
     max_seq_length: int,
+    allow_truncation: bool = False,
 ) -> Dataset:
     features = []
     skipped = 0
     for row in rows:
-        encoded = tokenize_example(row, tokenizer, system_prompt, max_seq_length)
+        encoded = tokenize_example(
+            row, tokenizer, system_prompt, max_seq_length, allow_truncation
+        )
         if encoded is None:
             skipped += 1
             continue
@@ -165,6 +197,11 @@ def main() -> None:
         help="Tokenize a few examples and print length statistics, then exit",
     )
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument(
+        "--allow-truncation",
+        action="store_true",
+        help="Left-truncate prompts that exceed max_seq_length. Without this flag the run exits.",
+    )
     args = parser.parse_args()
 
     config_path = Path(args.config)
@@ -181,14 +218,25 @@ def main() -> None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
 
-    print("Chat template:", "yes" if tokenizer.chat_template else "no (fallback format)")
+    print("Chat template:", "yes" if tokenizer.chat_template else "no (ChatML fallback)")
 
     train_rows = load_jsonl(config["train_file"])
     valid_rows = load_jsonl(config["validation_file"])
     print(f"Rows: train={len(train_rows)} valid={len(valid_rows)}")
 
+    train_over = reject_over_length(
+        train_rows, tokenizer, system_prompt, max_seq_length, args.allow_truncation, "train"
+    )
+    valid_over = reject_over_length(
+        valid_rows, tokenizer, system_prompt, max_seq_length, args.allow_truncation, "valid"
+    )
+    if train_over or valid_over:
+        print(f"Truncation allowed: train={train_over} valid={valid_over}")
+
     if args.dry_run:
-        dataset = build_dataset(train_rows, tokenizer, system_prompt, max_seq_length)
+        dataset = build_dataset(
+            train_rows, tokenizer, system_prompt, max_seq_length, args.allow_truncation
+        )
         lengths = sorted(len(ids) for ids in dataset["input_ids"])
         answer_counts = sorted(
             sum(1 for token in labels if token != -100)
@@ -208,7 +256,9 @@ def main() -> None:
             answer_counts[len(answer_counts) // 2],
             answer_counts[-1],
         )
-        first = tokenize_example(train_rows[0], tokenizer, system_prompt, max_seq_length)
+        first = tokenize_example(
+            train_rows[0], tokenizer, system_prompt, max_seq_length, args.allow_truncation
+        )
         if first:
             print("first question:", train_rows[0].get("instruction", "")[:100])
         return
@@ -252,8 +302,12 @@ def main() -> None:
     model.print_trainable_parameters()
 
     print("Tokenizing datasets...")
-    train_dataset = build_dataset(train_rows, tokenizer, system_prompt, max_seq_length)
-    valid_dataset = build_dataset(valid_rows, tokenizer, system_prompt, max_seq_length)
+    train_dataset = build_dataset(
+        train_rows, tokenizer, system_prompt, max_seq_length, args.allow_truncation
+    )
+    valid_dataset = build_dataset(
+        valid_rows, tokenizer, system_prompt, max_seq_length, args.allow_truncation
+    )
     print(f"Tokenized: train={len(train_dataset)} valid={len(valid_dataset)}")
 
     output_dir = Path(config["output_dir"])

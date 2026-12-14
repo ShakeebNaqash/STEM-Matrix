@@ -46,12 +46,12 @@ python finetune/prepare_data.py \
 
 Rows derived from the same chunk stay in one split, and the split is stratified
 by `task_type`, so both files keep solver, textbook and refusal examples.
+`--mix solver=0.5,textbook=0.35,refusal=0.15` downsamples the larger task types
+before that split. `textbook` means `textbook_qa`. Omit `--mix` to keep every row.
 
 ## 4. Train (QLoRA, CUDA)
 
-On Kaggle, import `STEM-Matrix-Kaggle.ipynb` from the repo root. It unpacks the
-uploaded repo zip, installs the training stack, checks tokenization, trains and
-exports the GGUF in one run.
+`STEM-Matrix-Kaggle.ipynb` is not in this repo. Training on Kaggle is the command below after the training stack is installed.
 
 Package only the training files. Do **not** zip the whole repo: Next.js dynamic
 route folders such as `frontend/app/api/sources/[chunkId]` contain `[`, which
@@ -81,7 +81,7 @@ The trainer:
 * renders ChatML with `tokenizer.apply_chat_template`;
 * masks prompt tokens (`-100`) so loss is computed on the answer only;
 * uses FP16 on T4 GPUs and 4-bit NF4 weights;
-* truncates the prompt from the left so the question and answer stay intact.
+* exits if any example is longer than `max_seq_length`, unless `--allow-truncation` is passed. That flag keeps the old left truncation. `config.kaggle.yaml` uses 2048 for multi-passage rows. A Kaggle T4 can still run out of memory on long batches at batch size 1.
 
 Quick data check without a GPU:
 
