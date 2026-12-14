@@ -30,9 +30,11 @@ with a `[1]` citation. Front matter, licence text, exercise scaffolding and
 equation-gap artifacts are filtered. It also adds refusal examples for
 out-of-scope and not-found questions.
 
-The result is an extractive baseline (about 320 rows). For higher-quality prose,
-rewrite the `output` fields with a stronger teacher model while keeping the
-schema (`instruction`, `input`, `output`, `source_chunk_ids`).
+The result is an extractive baseline (about 320 rows). Regenerate the textbook
+rows with `finetune/build_qa.py` after the teacher step. That script writes
+`textbook_qa` and `refusal` rows in the same schema (`instruction`, `input`,
+`output`, `task_type`, `source_chunk_ids`). A refusal row keeps the retrieved
+passage in `input`.
 
 ## 3. Split without leakage
 
