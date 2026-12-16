@@ -38,8 +38,8 @@ def test_model_tag_matches_latest_and_not_a_different_model() -> None:
 
 def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
     rows = [
-        {"id": "a", "question": "Integrate x**2 from 0 to 3", "answer": "9"},
-        {"id": "b", "question": "Same integral again", "answer": "9"},
+        {"id": "a", "topic": "calculus", "question": "Integrate x**2 from 0 to 3", "answer": "9"},
+        {"id": "b", "topic": "algebra", "question": "Same integral again", "answer": "9"},
     ]
     assert load_problems(_write(tmp_path, rows)) == rows
     runners = {
@@ -59,6 +59,16 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
     assert by_name["base"]["mean_repair_attempts"] is None
     assert report["rows"]["base"][0]["prediction"] == "8"
     assert report["rows"]["base"][1]["prediction"] == "9"
+    base_topics = {row["topic"]: row for row in report["by_topic"] if row["name"] == "base"}
+    assert base_topics["calculus"] == {"name": "base", "topic": "calculus", "correct": 0, "questions": 1}
+    assert base_topics["algebra"] == {"name": "base", "topic": "algebra", "correct": 1, "questions": 1}
+
+
+def test_numeric_answer_and_topic_are_kept(tmp_path: Path) -> None:
+    path = _write(tmp_path, [{"id": "p001", "topic": "calculus", "question": "Velocity at t = 3?", "answer": -5.0}])
+    assert load_problems(path) == [
+        {"id": "p001", "topic": "calculus", "question": "Velocity at t = 3?", "answer": "-5.0"}
+    ]
 
 
 def _write(directory: Path, rows: list[dict[str, str]]) -> Path:

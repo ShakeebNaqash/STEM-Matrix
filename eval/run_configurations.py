@@ -123,16 +123,19 @@ def load_problems(path: Path) -> list[dict[str, str]]:
         if not isinstance(raw, dict):
             raise ValueError(f"Dataset row {line_number} is not an object.")
         question = raw.get("question")
-        answer = raw.get("answer")
+        answer = _answer_text(raw.get("answer"))
         if not isinstance(question, str) or not question.strip():
             raise ValueError(f"Dataset row {line_number} needs a question.")
-        if not isinstance(answer, str) or not answer.strip():
+        if answer is None:
             raise ValueError(f"Dataset row {line_number} needs an answer.")
         if parse_numeric_answer(answer) is None:
             raise ValueError(f"Dataset row {line_number} answer is not a numeric value.")
-        item = {"question": question.strip(), "answer": answer.strip()}
+        item = {"question": question.strip(), "answer": answer}
         if isinstance(raw.get("id"), str) and raw["id"].strip():
             item["id"] = raw["id"].strip()
+        topic = raw.get("topic")
+        if isinstance(topic, str) and topic.strip():
+            item["topic"] = topic.strip()
         rows.append(item)
     return rows
 
@@ -205,6 +208,7 @@ def score_rows(
             per_config[name].append(
                 {
                     "id": row.get("id", ""),
+                    "topic": row.get("topic", ""),
                     "question": row["question"],
                     "answer": row["answer"],
                     "prediction": prediction,
@@ -227,7 +231,7 @@ def score_rows(
                 "mean_repair_attempts": statistics.fmean(repairs) if repairs else None,
             }
         )
-    return {"configurations": configurations, "rows": per_config}
+    return {"configurations": configurations, "by_topic": topic_scores(per_config), "rows": per_config}
 
 
 def retrieved_context(question: str) -> str:
@@ -262,6 +266,26 @@ def write_report(report: dict[str, Any], out_dir: Path) -> None:
     (out_dir / "configurations.md").write_text(markdown_table(report), encoding="utf-8")
 
 
+def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    topics = sorted({str(item.get("topic") or "") for items in per_config.values() for item in items})
+    rows: list[dict[str, Any]] = []
+    for name in CONFIGURATIONS:
+        items = per_config[name]
+        for topic in topics:
+            group = [item for item in items if str(item.get("topic") or "") == topic]
+            if not group:
+                continue
+            rows.append(
+                {
+                    "name": name,
+                    "topic": topic,
+                    "correct": sum(1 for item in group if item["correct"]),
+                    "questions": len(group),
+                }
+            )
+    return rows
+
+
 def markdown_table(report: dict[str, Any]) -> str:
     lines = [
         "| configuration | correct | questions | median latency ms | mean repair attempts |",
@@ -276,7 +300,27 @@ def markdown_table(report: dict[str, Any]) -> str:
             f"| {row['name']} | {row['correct']} | {row['questions']} | {latency_text} | {repair_text} |"
         )
     lines.append("")
+    lines.append("| configuration | topic | correct | questions |")
+    lines.append("| --- | --- | --- | --- |")
+    for row in report["by_topic"]:
+        topic = row["topic"] if row["topic"] else "unspecified"
+        lines.append(f"| {row['name']} | {topic} | {row['correct']} | {row['questions']} |")
+    lines.append("")
     return "\n".join(lines)
+
+
+def _answer_text(answer: object) -> str | None:
+    if isinstance(answer, bool):
+        return None
+    if isinstance(answer, int):
+        return str(answer)
+    if isinstance(answer, float):
+        if not math.isfinite(answer):
+            return None
+        return str(answer)
+    if isinstance(answer, str) and answer.strip():
+        return answer.strip()
+    return None
 
 
 def _env_float(name: str, default: float) -> float:
