@@ -340,7 +340,7 @@ There are two backends:
 
 | Backend | Folder | Routes | Use it for |
 |---|---|---|---|
-| Solver backend (default) | `stemmatrix-unix/backend` | `health`, `practice`, `grade` | The 100+ deterministic solvers and the scripted demo |
+| Solver backend (default) | `stemmatrix-unix/backend` | `health`, `chat`, `books`, `sources`, `practice`, `grade` | Solvers, live chat, the indexed book list, and cited passages. Flashcards and feedback stay scripted |
 | Reference backend | not included. `start.mjs` looks for `stemmatrix-backend/` inside the repo or beside it | every route in `frontend/API_CONTRACT.md` | Real retrieval, chat, books, sources, flashcards, feedback |
 
 The default command starts the solver backend on port 8000 and `next start` on port 3000. It waits until `/api/health` answers, then prints the URL, the live routes, and the model mode. Ctrl+C stops both processes. If one of them exits, the script stops the other.
@@ -356,7 +356,7 @@ node scripts/start.mjs --open                    # open the browser when the app
 node scripts/start.mjs --rebuild                 # build the frontend, then start
 ```
 
-`--backend reference` uses `corpus/processed/chunks.jsonl` by default. Override it with `--chunks PATH`. With no `scripts/demo.env`, the reference backend makes every route live (`BACKEND_LIVE_ROUTES=*`), while the solver backend keeps `health,practice,grade`.
+`--backend reference` uses `corpus/processed/chunks.jsonl` by default. Override it with `--chunks PATH`. With no `scripts/demo.env`, the reference backend makes every route live (`BACKEND_LIVE_ROUTES=*`), while the solver backend uses `health,chat,books,sources,practice,grade`. `--mock-ui` leaves every route on the scripted preview.
 
 Ports default to 8000 and 3000. Change them with `--backend-port` and `--frontend-port`. Copy `scripts/demo.env.example` to `scripts/demo.env` to override `BACKEND_LIVE_ROUTES`.
 
@@ -375,7 +375,7 @@ The FastAPI backend publishes an OpenAPI spec at `http://localhost:8000/docs`. T
 | `/api/feedback` | POST | Record thumbs up/down on an answer |
 | `/api/health` | GET | Backend and model server status |
 
-The default solver backend in this repo implements `/api/health`, `/api/practice`, and `/api/practice/grade`. The other routes are what `start.mjs` expects from the reference backend, which is not included.
+The default solver backend in this repo implements `/api/health`, `/api/chat`, `/api/sources/{chunk_id}`, `/api/practice`, and `/api/practice/grade`. Books, flashcards, and feedback stay on the scripted preview unless `BACKEND_LIVE_ROUTES` lists them. The reference backend is not in this repo.
 
 ## Evaluation Plan
 

@@ -17,7 +17,7 @@ const referenceBackendDir =
   referenceBackendCandidates[0];
 const frontendDir = path.join(root, "frontend");
 const demoEnvPath = path.join(root, "scripts", "demo.env");
-const DEFAULT_ROUTES_SOLVER = "health,practice,grade";
+const DEFAULT_ROUTES_SOLVER = "health,chat,books,sources,practice,grade";
 const DEFAULT_ROUTES_REFERENCE = "*";
 
 // Set after parseArgs() so --setup and the other helpers use the selected backend.
@@ -142,9 +142,10 @@ Usage
   --mock-ui       Start only the scripted frontend. No backend.
   --test-model    Start the backend with STEMMATRIX_MODEL=mock.
                   The status pill says Test model.
-  --backend       solver (default) uses stemmatrix-unix/backend and the
-                  health/practice/grade routes. reference uses
-                  stemmatrix-backend and all API routes.
+  --backend       solver (default) uses stemmatrix-unix/backend. Live routes
+                  are health, chat, books, sources, practice, and grade.
+                  Flashcards and feedback stay on the scripted preview.
+                  reference uses stemmatrix-backend and all API routes.
   --full          Same as --backend reference.
   --chunks PATH   Corpus JSONL for the reference backend. Defaults to
                   corpus/processed/chunks.jsonl.
@@ -541,7 +542,7 @@ async function main() {
       : modelMode === "ollama"
         ? "ollama (falls back to none if unreachable)"
         : "none";
-  const backendLine = options.backend === "reference" ? "reference (all API routes)" : "solver (health, practice, grade)";
+  const backendLine = options.backend === "reference" ? "reference (all API routes)" : "solver (health, chat, books, sources, practice, grade)";
   console.log("");
   console.log("StemMatrix is ready");
   console.log(`  URL          ${appUrl}`);
