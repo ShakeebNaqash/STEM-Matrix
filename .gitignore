@@ -5,6 +5,9 @@ stemmatrix-backend/.venv/
 __pycache__/
 .pytest_cache/
 *.pyc
+.env
+node_modules/
+stemmatrix-unix/backend/model/*.gguf
 stemmatrix-unix/backend/model/model-q4_k_m.gguf
 corpus/raw/
 corpus/books/*.pdf
