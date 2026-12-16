@@ -1,5 +1,5 @@
 from app.orchestrator.router import QuestionRouter
-from app.orchestrator.self_healing import SelfHealingSolver
+from app.orchestrator.self_healing import SelfHealingSolver, parse_numeric_answer
 from app.schemas.models import SolverRequest
 from app.solvers.dispatcher import SolverDispatcher
 
@@ -68,3 +68,9 @@ def test_self_healing_stops_when_mock_answers_remain_wrong():
     assert len(result.attempts) == 3  # initial answer + two repair attempts
     assert all(not attempt.matched for attempt in result.attempts)
     assert result.solver_result.exact_result == "9"
+
+
+def test_parse_numeric_answer_reads_the_trained_final_answer_line():
+    prose = "Use Newton's second law, F = m a. Final answer: 6 N"
+    assert parse_numeric_answer(prose, "N") == 6
+    assert parse_numeric_answer("Final answer: 9") == 9

@@ -154,8 +154,44 @@ def test_retrieve_routes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     found = client.get("/api/sources/phys-1")
     assert found.status_code == 200
     assert found.json()["section_title"] == "Section"
+    calculus = next(item for item in books.json()["books"] if item["book_id"] == "openstax-calculus-volume-1")
+    assert calculus["title"] == "Calculus Volume 1"
+    assert calculus["short_title"] == "Calculus Vol 1"
+    assert calculus["chapters"] == [{"id": "1", "title": "Chapter"}]
     retrieved = client.post("/api/retrieve", json={"query": "derivative of sine", "k": 1, "mode": "bm25", "subject": "math"})
     assert retrieved.status_code == 200
     body = retrieved.json()
     assert body["hits"][0]["chunk_id"] == "math-1"
     assert body["hits"][0]["ranks"]["bm25"] == 1
+
+
+def test_chat_rejects_an_unknown_book_id(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    chunks = tmp_path / "chunks.jsonl"
+    _write_chunks(chunks)
+    out = tmp_path / "index"
+    build_index(chunks, out, HashEmbedder())
+    monkeypatch.setenv("STEMMATRIX_INDEX_DIR", str(out))
+    clear_index_cache()
+    from app.api.main import app, chat_pipeline
+
+    calls: list[str | None] = []
+
+    def events(question: str, *, book_id: str | None = None, subject: str | None = None):
+        del question, subject
+        calls.append(book_id)
+        yield ("done", {})
+
+    monkeypatch.setattr(chat_pipeline, "events", events)
+    client = TestClient(app)
+    rejected = client.post("/api/chat", json={"question": "What is a vertical asymptote?", "book_id": "calc-1"})
+    assert rejected.status_code == 200
+    assert rejected.headers["content-type"].startswith("text/event-stream")
+    assert "event: error" in rejected.text
+    assert "Unknown book id: calc-1." in rejected.text
+    assert calls == []
+    accepted = client.post(
+        "/api/chat",
+        json={"question": "What is a vertical asymptote?", "book_id": "openstax-calculus-volume-1"},
+    )
+    assert calls == ["openstax-calculus-volume-1"]
+    assert "Unknown book id" not in accepted.text

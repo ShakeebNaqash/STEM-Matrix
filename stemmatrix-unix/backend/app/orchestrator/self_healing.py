@@ -21,6 +21,12 @@ def parse_numeric_answer(answer: str | None, expected_unit: str | None = None) -
     text = str(answer).strip()
     if not text:
         return None
+    marker = "final answer:"
+    index = text.lower().rfind(marker)
+    if index != -1:
+        text = text[index + len(marker):].strip()
+        if not text:
+            return None
     try:
         value, rest = split_number_prefix(text)
         if not rest:

@@ -79,6 +79,22 @@ class RouteResponse(BaseModel):
     reason: str
 
 
+class ChatTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role: Literal["user", "assistant"]
+    text: str = Field(max_length=8000)
+
+
+class ChatRequest(BaseModel):
+    """Wire body posted by the frontend chat route."""
+
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=2000)
+    subject: str | None = None
+    book_id: str | None = None
+    history: list[ChatTurn] = Field(default_factory=list)
+
+
 class SolveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=2000)
@@ -186,12 +202,20 @@ class RetrieveResponse(BaseModel):
     hits: list[RetrievalHit]
 
 
+class BookChapter(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    title: str
+
+
 class BookSummary(BaseModel):
     model_config = ConfigDict(extra="forbid")
     book_id: str
     title: str
+    short_title: str = ""
     subject: str
     indexed_chunks: int
+    chapters: list[BookChapter] = Field(default_factory=list)
 
 
 class BooksResponse(BaseModel):

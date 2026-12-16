@@ -11,7 +11,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 from app.retrieval.embedders import HashEmbedder, LocalEmbedder, load_local_embedder
-from app.retrieval.paths import index_dir, models_dir
+from app.retrieval.paths import REPO_ROOT, index_dir, models_dir
 from app.retrieval.rerank import rerank_scores
 from app.retrieval.rrf import reciprocal_rank_fusion
 from app.retrieval.tokenize import tokenize
@@ -175,20 +175,44 @@ def search(
 
 def list_books(index: StoredIndex | None = None, directory: Path | None = None) -> list[dict[str, object]]:
     stored = index or load_index(directory)
+    catalog = _metadata_books()
     counts: dict[str, dict[str, object]] = {}
+    chapters: dict[str, dict[str, tuple[int, str, str]]] = {}
     for row in stored.chunks:
         book_id = str(row["book_id"])
         entry = counts.get(book_id)
         if entry is None:
+            meta = catalog.get(book_id, {})
             counts[book_id] = {
                 "book_id": book_id,
-                "title": row.get("title", ""),
-                "subject": row.get("subject", ""),
+                "title": meta.get("title") or str(row.get("title") or book_id),
+                "short_title": meta.get("short_title") or str(row.get("short_title") or ""),
+                "subject": meta.get("subject") or str(row.get("subject") or ""),
                 "indexed_chunks": 1,
             }
+            chapters[book_id] = {}
         else:
             entry["indexed_chunks"] = int(entry["indexed_chunks"]) + 1
-    return [counts[key] for key in sorted(counts)]
+        chapter_title = str(row.get("chapter_title") or "").strip()
+        if not chapter_title:
+            continue
+        number = row.get("chapter_number")
+        if isinstance(number, int) and not isinstance(number, bool):
+            chapter_id = str(number)
+            sort_key = number
+        else:
+            chapter_id = chapter_title
+            sort_key = 10**9
+        chapters[book_id].setdefault(chapter_id, (sort_key, chapter_id, chapter_title))
+    books: list[dict[str, object]] = []
+    for book_id in sorted(counts):
+        entry = counts[book_id]
+        entry["chapters"] = [
+            {"id": chapter_id, "title": title}
+            for _sort_key, chapter_id, title in sorted(chapters[book_id].values())
+        ]
+        books.append(entry)
+    return books
 
 
 def get_chunk(chunk_id: str, index: StoredIndex | None = None, directory: Path | None = None) -> dict[str, object] | None:
@@ -251,6 +275,28 @@ def _cosine(stored: StoredIndex, position: int, query: str) -> float:
     faiss.normalize_L2(vector)
     row = np.asarray(stored.faiss_index.reconstruct(position), dtype=np.float32)
     return float(row @ vector[0])
+
+
+def _metadata_books() -> dict[str, dict[str, str]]:
+    path = REPO_ROOT / "corpus" / "metadata" / "books.json"
+    if not path.is_file():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        return {}
+    catalog: dict[str, dict[str, str]] = {}
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        book_id = item.get("id")
+        if not isinstance(book_id, str) or not book_id.strip():
+            continue
+        catalog[book_id] = {
+            "title": str(item.get("title") or ""),
+            "short_title": str(item.get("short_title") or ""),
+            "subject": str(item.get("subject") or ""),
+        }
+    return catalog
 
 
 def _indexed_rows(path: Path) -> list[dict[str, object]]:
