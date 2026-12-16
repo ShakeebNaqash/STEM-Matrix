@@ -1,0 +1,89 @@
+{"id": "p001", "topic": "calculus", "question": "A particle moves along a line with position s(t) = t^3 - 6t^2 + 4t. What is its velocity at t = 3?", "answer": -5.0}
+{"id": "p002", "topic": "calculus", "question": "What is the slope of the tangent line to f(x) = x^2 e^x at x = 1? Round to 3 decimal places.", "answer": 8.155}
+{"id": "p003", "topic": "calculus", "question": "If f(x) = ln(x^2 + 1), compute f'(2). Round to 3 decimal places.", "answer": 0.8}
+{"id": "p004", "topic": "calculus", "question": "Let g(x) = sin(3x) cos(x). What is g'(pi/6)? Round to 3 decimal places.", "answer": -0.5}
+{"id": "p005", "topic": "calculus", "question": "The function h(x) = (2x + 1)/(x^2 + 3) describes a signal. How fast is it changing at x = 1? Round to 3 decimal places.", "answer": 0.125}
+{"id": "p006", "topic": "calculus", "question": "A spherical balloon has radius r(t) = 2 + 0.5 t^2 centimetres at time t seconds. How fast is its volume (4/3) pi r^3 growing at t = 2 s, in cm^3 per second? Give your answer to 3 significant figures.", "answer": 402.0}
+{"id": "p007", "topic": "calculus", "question": "Find f'(2) when f(x) = sqrt(x^3 + 1). Round to 3 decimal places.", "answer": 2.0}
+{"id": "p008", "topic": "calculus", "question": "Differentiate y = x^x and evaluate the derivative at x = 2. Round to 3 decimal places.", "answer": 6.773}
+{"id": "p009", "topic": "calculus", "question": "What is the second derivative of f(x) = x^4 - 3x^3 + 2x at x = 2?", "answer": 12.0}
+{"id": "p010", "topic": "calculus", "question": "Evaluate f'(0) for f(x) = e^(2x) cos(3x). Round to 3 decimal places.", "answer": 2.0}
+{"id": "p011", "topic": "calculus", "question": "The temperature along a rod is T(x) = 100/(1 + x^2) degrees Celsius. What is dT/dx at x = 1 (in degrees per unit length)?", "answer": -50.0}
+{"id": "p012", "topic": "calculus", "question": "Compute the integral of x e^(x^2) from x = 0 to x = 2. Round to 3 decimal places.", "answer": 26.799}
+{"id": "p013", "topic": "calculus", "question": "What is the area under y = ln(x) between x = 1 and x = e?", "answer": 1.0}
+{"id": "p014", "topic": "calculus", "question": "Evaluate the integral of sin^2(x) from 0 to pi. Round to 3 decimal places.", "answer": 1.571}
+{"id": "p015", "topic": "calculus", "question": "Evaluate the integral from 0 to 1 of x/(1 + x^2) dx. Round to 3 decimal places.", "answer": 0.347}
+{"id": "p016", "topic": "calculus", "question": "Find the integral of 3*sqrt(x) - 2/x from x = 1 to x = 4. Round to 3 decimal places.", "answer": 11.227}
+{"id": "p017", "topic": "calculus", "question": "Integrate x^3 - 2x + 1 over the interval [0, 2].", "answer": 2.0}
+{"id": "p018", "topic": "calculus", "question": "Evaluate the integral of cos(x) sin^2(x) from 0 to pi/2. Round to 3 decimal places.", "answer": 0.333}
+{"id": "p019", "topic": "calculus", "question": "Compute the integral of x^2 + x^5 + 1 from -1 to 1. Round to 3 decimal places.", "answer": 2.667}
+{"id": "p020", "topic": "calculus", "question": "Evaluate the integral from 0 to 1 of 1/(1 + x^2). Round to 3 decimal places.", "answer": 0.785}
+{"id": "p021", "topic": "calculus", "question": "Compute the integral of 1/(x^2 - 1) from x = 2 to x = 3. Round to 3 decimal places.", "answer": 0.203}
+{"id": "p022", "topic": "calculus", "question": "What is the limit of sin(5x)/x as x approaches 0?", "answer": 5.0}
+{"id": "p023", "topic": "calculus", "question": "Find the limit of (3x^2 + 2x)/(x^2 - 1) as x grows without bound.", "answer": 3.0}
+{"id": "p024", "topic": "calculus", "question": "Evaluate the limit of (1 - cos x)/x^2 as x approaches 0. Round to 3 decimal places.", "answer": 0.5}
+{"id": "p025", "topic": "calculus", "question": "What does (x^2 - 4)/(x - 2) approach as x approaches 2?", "answer": 4.0}
+{"id": "p026", "topic": "calculus", "question": "Find the limit of (1 + 3/x)^(2x) as x goes to infinity. Round to 3 decimal places.", "answer": 403.429}
+{"id": "p027", "topic": "calculus", "question": "Evaluate the limit of (e^x - 1 - x)/x^2 as x approaches 0. Round to 3 decimal places.", "answer": 0.5}
+{"id": "p028", "topic": "calculus", "question": "A farmer has 40 metres of fencing for a rectangular pen. What is the largest area it can enclose, in square metres?", "answer": 100.0}
+{"id": "p029", "topic": "calculus", "question": "Find the area of the region enclosed between the curves y = x^2 and y = x. Round to 3 decimal places.", "answer": 0.167}
+{"id": "p030", "topic": "calculus", "question": "What is the average value of f(x) = x^2 on the interval [0, 3]?", "answer": 3.0}
+{"id": "p031", "topic": "calculus", "question": "A car has velocity v(t) = t^2 - 2t + 3 m/s. How far does it travel between t = 0 and t = 4 seconds, in metres? Round to 3 decimal places.", "answer": 17.333}
+{"id": "p032", "topic": "calculus", "question": "The region under y = sqrt(x) from x = 0 to x = 4 is rotated about the x-axis. What is the volume of the solid? Round to 3 decimal places.", "answer": 25.133}
+{"id": "p033", "topic": "calculus", "question": "An open box is made from a 12 cm by 12 cm sheet by cutting equal squares from the corners and folding up the sides. What is the maximum volume in cubic centimetres?", "answer": 128.0}
+{"id": "p034", "topic": "calculus", "question": "What is the minimum value of f(x) = x^2 + 16/x for x > 0?", "answer": 12.0}
+{"id": "p035", "topic": "calculus", "question": "Find the area under y = e^(-x) from x = 0 to x = 3. Round to 3 decimal places.", "answer": 0.95}
+{"id": "p036", "topic": "calculus", "question": "On the circle x^2 + y^2 = 25, what is the slope of the tangent line at the point (3, 4)? Round to 3 decimal places.", "answer": -0.75}
+{"id": "p037", "topic": "calculus", "question": "Find the sum of the infinite geometric series 1 + 1/3 + 1/9 + 1/27 + ... Round to 3 decimal places.", "answer": 1.5}
+{"id": "p038", "topic": "calculus", "question": "Find the sum of the series 1/(1*2) + 1/(2*3) + 1/(3*4) + ... (all terms, to infinity).", "answer": 1.0}
+{"id": "p039", "topic": "physics", "question": "Two point charges of +3.0 microcoulombs and -5.0 microcoulombs are 0.20 m apart. Using k = 8.99 x 10^9 N m^2/C^2, what is the magnitude of the force between them, in newtons? Give your answer to 3 significant figures.", "answer": 3.37}
+{"id": "p040", "topic": "physics", "question": "Using k = 8.99 x 10^9 N m^2/C^2, find the electric field 0.50 m from a +4.0 microcoulomb point charge, in kN/C. Give your answer to 3 significant figures.", "answer": 144.0}
+{"id": "p041", "topic": "physics", "question": "Using k = 8.99 x 10^9 N m^2/C^2, what is the electric potential 0.30 m from a 2.0 nC point charge, in volts? Give your answer to 3 significant figures.", "answer": 59.9}
+{"id": "p042", "topic": "physics", "question": "A parallel-plate capacitor has plate area 0.020 m^2 and plate separation 1.0 mm, with air between the plates. Using epsilon0 = 8.85 x 10^-12 F/m, what is its capacitance in picofarads? Give your answer to 3 significant figures.", "answer": 177.0}
+{"id": "p043", "topic": "physics", "question": "How much energy, in millijoules, is stored in a 10 microfarad capacitor charged to 12 V? Give your answer to 3 significant figures.", "answer": 0.72}
+{"id": "p044", "topic": "physics", "question": "Capacitors of 6.0 microfarads and 3.0 microfarads are connected in series. What is the equivalent capacitance in microfarads? Give your answer to 3 significant figures.", "answer": 2.0}
+{"id": "p045", "topic": "physics", "question": "A 4.0 ohm resistor and a 12 ohm resistor are connected in parallel. What is the equivalent resistance in ohms? Give your answer to 3 significant figures.", "answer": 3.0}
+{"id": "p046", "topic": "physics", "question": "A 24 V battery is connected across resistors of 6.0, 10 and 8.0 ohms in series. What current flows, in amperes? Give your answer to 3 significant figures.", "answer": 1.0}
+{"id": "p047", "topic": "physics", "question": "How much power, in watts, is dissipated by a 60 ohm resistor carrying 0.50 A? Give your answer to 3 significant figures.", "answer": 15.0}
+{"id": "p048", "topic": "physics", "question": "A copper wire is 50 m long with diameter 1.0 mm. Taking the resistivity of copper as 1.68 x 10^-8 ohm metres, what is its resistance in ohms? Give your answer to 3 significant figures.", "answer": 1.07}
+{"id": "p049", "topic": "physics", "question": "A proton (charge 1.6 x 10^-19 C) moves at 3.0 x 10^6 m/s perpendicular to a 0.50 T magnetic field. What is the magnetic force on it, in units of 10^-13 N? Give your answer to 3 significant figures.", "answer": 2.4}
+{"id": "p050", "topic": "physics", "question": "An electron (mass 9.11 x 10^-31 kg, charge 1.6 x 10^-19 C) moves at 2.0 x 10^6 m/s perpendicular to a 1.0 x 10^-3 T field. What is the radius of its circular path, in centimetres? Give your answer to 3 significant figures.", "answer": 1.14}
+{"id": "p051", "topic": "physics", "question": "Using mu0 = 1.2566 x 10^-6 T m/A, what is the magnetic field 0.10 m from a long straight wire carrying 5.0 A, in microtesla? Give your answer to 3 significant figures.", "answer": 10.0}
+{"id": "p052", "topic": "physics", "question": "A coil of 200 turns sees its magnetic flux fall from 0.050 Wb to 0.010 Wb in 0.20 s. What is the magnitude of the induced emf, in volts? Give your answer to 3 significant figures.", "answer": 40.0}
+{"id": "p053", "topic": "physics", "question": "How much energy, in joules, is stored in a 0.50 H inductor carrying 2.0 A? Give your answer to 3 significant figures.", "answer": 1.0}
+{"id": "p054", "topic": "physics", "question": "An RC circuit has R = 2.0 kilohms and C = 5.0 microfarads. What is its time constant, in milliseconds? Give your answer to 3 significant figures.", "answer": 10.0}
+{"id": "p055", "topic": "physics", "question": "Using c = 3.00 x 10^8 m/s, what is the frequency of light with wavelength 600 nm, in units of 10^14 Hz? Give your answer to 3 significant figures.", "answer": 5.0}
+{"id": "p056", "topic": "physics", "question": "A string under 80 N tension has linear density 0.020 kg/m. How fast do waves travel along it, in m/s? Give your answer to 3 significant figures.", "answer": 63.2}
+{"id": "p057", "topic": "physics", "question": "A sound wave travels at 340 m/s and has wavelength 0.50 m. What is its frequency, in hertz? Give your answer to 3 significant figures.", "answer": 680.0}
+{"id": "p058", "topic": "physics", "question": "Using R = 8.31 J/(mol K), what is the pressure, in kPa, of 2.0 mol of an ideal gas at 300 K in a 0.050 m^3 container? Give your answer to 3 significant figures.", "answer": 99.7}
+{"id": "p059", "topic": "physics", "question": "Using c = 4186 J/(kg K) for water, how much heat, in kJ, is needed to warm 2.0 kg of water from 25 C to 75 C? Give your answer to 3 significant figures.", "answer": 419.0}
+{"id": "p060", "topic": "physics", "question": "A Carnot engine runs between reservoirs at 500 K and 300 K. What is its efficiency, in percent? Give your answer to 3 significant figures.", "answer": 40.0}
+{"id": "p061", "topic": "physics", "question": "A gas at constant pressure 2.0 x 10^5 Pa expands from 0.010 m^3 to 0.030 m^3. How much work does it do, in joules? Give your answer to 3 significant figures.", "answer": 4000.0}
+{"id": "p062", "topic": "physics", "question": "Using k_B = 1.38 x 10^-23 J/K, find the rms speed of nitrogen molecules (mass 4.65 x 10^-26 kg) at 300 K, in m/s. Give your answer to 3 significant figures.", "answer": 517.0}
+{"id": "p063", "topic": "physics", "question": "Using epsilon0 = 8.85 x 10^-12 F/m, what is the electric field 0.20 m from a long line of charge with linear density 2.0 nC/m, in N/C? Give your answer to 3 significant figures.", "answer": 180.0}
+{"id": "p064", "topic": "physics", "question": "Using k = 8.99 x 10^9 N m^2/C^2, what is the electric potential energy of a 2.0 microcoulomb and a 3.0 microcoulomb charge placed 0.10 m apart, in joules? Give your answer to 3 significant figures.", "answer": 0.539}
+{"id": "p065", "topic": "physics", "question": "A parallel-plate capacitor has plate area 0.010 m^2, separation 0.50 mm and a dielectric with constant 3.0. Using epsilon0 = 8.85 x 10^-12 F/m, what is its capacitance in picofarads? Give your answer to 3 significant figures.", "answer": 531.0}
+{"id": "p066", "topic": "physics", "question": "An AC source has a peak voltage of 170 V. What is its rms voltage, in volts? Give your answer to 3 significant figures.", "answer": 120.0}
+{"id": "p067", "topic": "physics", "question": "A series RLC circuit has R = 30 ohms, inductive reactance 70 ohms and capacitive reactance 30 ohms. What is the impedance, in ohms? Give your answer to 3 significant figures.", "answer": 50.0}
+{"id": "p068", "topic": "physics", "question": "A steel rail 10 m long has expansion coefficient 1.2 x 10^-5 per degree C. How much does it lengthen when the temperature rises by 40 C, in millimetres? Give your answer to 3 significant figures.", "answer": 4.8}
+{"id": "p069", "topic": "physics", "question": "A 9.0 V battery with internal resistance 0.50 ohms is connected to a 4.0 ohm load. What current flows, in amperes? Give your answer to 3 significant figures.", "answer": 2.0}
+{"id": "p070", "topic": "physics", "question": "The potential difference between two parallel plates is 100 V and they are 2.0 cm apart. What is the electric field between them, in kV/m? Give your answer to 3 significant figures.", "answer": 5.0}
+{"id": "p071", "topic": "physics", "question": "A reservoir at 300 K absorbs 6000 J of heat reversibly. What is its entropy change, in J/K? Give your answer to 3 significant figures.", "answer": 20.0}
+{"id": "p072", "topic": "physics", "question": "Using a latent heat of fusion of 334 kJ/kg, how much heat is needed to melt 0.50 kg of ice at 0 C, in kJ? Give your answer to 3 significant figures.", "answer": 167.0}
+{"id": "p073", "topic": "physics", "question": "A heat engine takes in 800 J per cycle and has an efficiency of 25 percent. How much work does it do per cycle, in joules? Give your answer to 3 significant figures.", "answer": 200.0}
+{"id": "p074", "topic": "physics", "question": "Using c = 3.00 x 10^8 m/s, how fast does light travel in glass with refractive index 1.5, in units of 10^8 m/s? Give your answer to 3 significant figures.", "answer": 2.0}
+{"id": "p075", "topic": "algebra", "question": "What is the determinant of the matrix [[2, 3, 1], [4, 1, -2], [3, 5, 2]]?", "answer": -1.0}
+{"id": "p076", "topic": "algebra", "question": "What is the larger eigenvalue of the matrix [[4, 1], [2, 3]]?", "answer": 5.0}
+{"id": "p077", "topic": "algebra", "question": "Solve 2x + 3y = 13 and x - y = -1. What is y?", "answer": 3.0}
+{"id": "p078", "topic": "algebra", "question": "What is the larger root of 2x^2 - 5x - 3 = 0?", "answer": 3.0}
+{"id": "p079", "topic": "algebra", "question": "The inverse of the matrix [[1, 2], [3, 5]] has an entry in its second row and first column. What is that entry?", "answer": 3.0}
+{"id": "p080", "topic": "algebra", "question": "What is the dot product of the vectors (2, -1, 3) and (4, 0, -2)?", "answer": 2.0}
+{"id": "p081", "topic": "algebra", "question": "What is the magnitude of the cross product of (1, 2, 3) and (2, 0, 1)? Round to 3 decimal places.", "answer": 6.708}
+{"id": "p082", "topic": "algebra", "question": "What is the largest eigenvalue of the matrix [[2, 0, 0], [0, 3, 4], [0, 4, 9]]?", "answer": 11.0}
+{"id": "p083", "topic": "algebra", "question": "What is the distance between the points (1, 2, 3) and (4, 6, 15)?", "answer": 13.0}
+{"id": "p084", "topic": "algebra", "question": "What is the sum of the first 20 terms of the arithmetic sequence 5, 8, 11, 14, ...?", "answer": 670.0}
+{"id": "p085", "topic": "statistics", "question": "What is the mean of the data set 12, 15, 9, 20, 14?", "answer": 14.0}
+{"id": "p086", "topic": "statistics", "question": "What is the sample standard deviation of the data set 4, 8, 6, 5, 7? Round to 3 decimal places.", "answer": 1.581}
+{"id": "p087", "topic": "statistics", "question": "In how many ways can a committee of 3 be chosen from 8 people?", "answer": 56.0}
+{"id": "p088", "topic": "statistics", "question": "A biased coin lands heads with probability 0.3. What is the probability of exactly 2 heads in 4 independent tosses? Round to 3 decimal places.", "answer": 0.265}
+{"id": "p089", "topic": "statistics", "question": "Two fair dice are rolled. What is the probability that the sum is 8? Round to 3 decimal places.", "answer": 0.139}
