@@ -12,7 +12,7 @@ export type Citation = {
   book: string;
   chapter: string;
   section: string;
-  page: number;
+  page: number | null;
   chunkId: string;
 };
 
@@ -128,7 +128,7 @@ export type SourcePassage = {
   subject: Subject;
   chapter: string;
   section: string;
-  page: number;
+  page: number | null;
   text: string;
 };
 

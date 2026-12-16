@@ -6,6 +6,12 @@ import { getSource } from "@/lib/api";
 import { shortBook } from "@/lib/format";
 import type { SourcePassage } from "@/lib/types";
 
+function passagePlace(passage: SourcePassage): string {
+  const parts = [passage.chapter, passage.section];
+  if (passage.page !== null) parts.push(`p. ${passage.page}`);
+  return parts.filter((part) => part.length > 0).join(" · ");
+}
+
 export function PassageView({ chunkId }: { chunkId: string | null }) {
   const [loaded, setLoaded] = useState<{
     id: string;
@@ -53,9 +59,7 @@ export function PassageView({ chunkId }: { chunkId: string | null }) {
     <article>
       <p className="text-xs font-semibold tracking-wide text-textbook uppercase">{passage.subject}</p>
       <h3 className="font-heading mt-1 text-xl leading-snug">{shortBook(passage.book)}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {passage.chapter} · {passage.section} · p. {passage.page}
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{passagePlace(passage)}</p>
       <MathText text={passage.text} className="font-reading mt-4 text-base leading-7" />
       <p className="mt-4 font-mono text-[11px] text-muted-foreground">{passage.chunkId}</p>
     </article>

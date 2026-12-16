@@ -13,7 +13,7 @@ export type WireCitation = {
   book: string;
   chapter: string;
   section: string;
-  page: number;
+  page: number | null;
   chunk_id: string;
 };
 
@@ -43,7 +43,7 @@ export type WireSource = {
   subject: string;
   chapter: string;
   section: string;
-  page: number;
+  page: number | null;
   text: string;
 };
 

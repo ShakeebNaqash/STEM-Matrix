@@ -413,7 +413,7 @@ export function ChatScreen() {
         <div ref={scrollerRef} onScroll={onMessagesScroll} className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-[46rem] flex-col gap-6 px-4 py-6">
             {session.messages.length === 0 ? (
-              <EmptyState onAsk={(question) => void ask(question)} />
+              <EmptyState scripted={scripted.includes("chat")} onAsk={(question) => void ask(question)} />
             ) : (
               session.messages.map((message) => (
                 <AnswerMessage
@@ -515,7 +515,7 @@ function isAbortError(reason: unknown): boolean {
   return typeof reason === "object" && reason !== null && "name" in reason && reason.name === "AbortError";
 }
 
-function EmptyState({ onAsk }: { onAsk: (question: string) => void }) {
+function EmptyState({ scripted, onAsk }: { scripted: boolean; onAsk: (question: string) => void }) {
   return (
     <div className="mx-auto flex max-w-[40rem] flex-col gap-8 pt-8">
       <div>
@@ -542,9 +542,11 @@ function EmptyState({ onAsk }: { onAsk: (question: string) => void }) {
           </li>
         ))}
       </ul>
-      <p className="text-sm leading-6 text-muted-foreground">
-        This preview uses scripted answers so the interface can be reviewed before the FastAPI model server is connected. Two sample chats are already in the list.
-      </p>
+      {scripted ? (
+        <p className="text-sm leading-6 text-muted-foreground">
+          This preview uses scripted answers so the interface can be reviewed before the FastAPI model server is connected. Two sample chats are already in the list.
+        </p>
+      ) : null}
     </div>
   );
 }

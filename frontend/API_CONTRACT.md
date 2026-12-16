@@ -114,7 +114,7 @@ Events are separated by a blank line. `data` may be split across lines. Comment 
 }
 ```
 
-`source_type` is `"textbook"`, `"solver"`, or `"model"`.
+`source_type` is `"textbook"`, `"solver"`, or `"model"`. `page` is a number, or null when the chunk has no page. The citation still includes `chunk_id`.
 
 `attempt`
 
@@ -212,27 +212,31 @@ If `message` starts with `Could not form a valid solver request`, the UI replace
 
 `GET /api/books`
 
-Not implemented yet. Response:
+When `books` is a live route, the menu comes from the retrieval index. FastAPI returns `{ "books": [ ... ] }` using `book_id`. The Next route maps that to the menu. When the route is not live, the menu stays on the preview list.
+
+Response the browser receives:
 
 ```json
 [
   {
-    "id": "calc-1",
-    "title": "OpenStax Calculus Volume 1",
-    "short_title": "Calculus Volume 1",
+    "id": "openstax-calculus-volume-1",
+    "title": "Calculus Volume 1",
+    "shortTitle": "Calculus Vol 1",
     "subject": "Engineering mathematics",
-    "chapters": [{ "id": "integrals", "title": "Integrals" }]
+    "chapters": [{ "id": "2", "title": "Limits" }]
   }
 ]
 ```
 
-`subject` is `"Engineering mathematics"` or `"Physics"`.
+`subject` is `"Engineering mathematics"` or `"Physics"`. A chat request sends that `id` as `book_id`. An id that is not in the index comes back as an `error` event.
 
 ## Sources
 
 `GET /api/sources/{chunk_id}`
 
-Not implemented yet. Response:
+The solver backend returns this passage. `subject` there is `mathematics` or `physics`, and `page` is null when the chunk has no page. The Next route maps the subject to `Engineering mathematics` or `Physics` and keeps a null page.
+
+Response after that mapping:
 
 ```json
 {

@@ -273,6 +273,13 @@ describe("loadSavedStore", () => {
                       page: 478,
                       chunkId: "phys2-lenz",
                     },
+                    {
+                      book: "Calculus Volume 1",
+                      chapter: "Limits",
+                      section: "2.2",
+                      page: null,
+                      chunkId: "calc-null",
+                    },
                   ],
                 },
               ],

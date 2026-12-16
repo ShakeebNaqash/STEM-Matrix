@@ -77,17 +77,22 @@ function readSegments(value: unknown): AnswerSegment[] {
   return segments;
 }
 
+function isStoredPage(value: unknown): value is number | null {
+  return value === null || (typeof value === "number" && Number.isFinite(value));
+}
+
 function readCitations(value: unknown): Citation[] {
   if (!Array.isArray(value)) return [];
   const citations: Citation[] = [];
   for (const item of value) {
+    if (!isRecord(item)) continue;
+    const page = item.page;
     if (
-      !isRecord(item) ||
       typeof item.book !== "string" ||
       typeof item.chapter !== "string" ||
       typeof item.section !== "string" ||
-      typeof item.page !== "number" ||
-      typeof item.chunkId !== "string"
+      typeof item.chunkId !== "string" ||
+      !isStoredPage(page)
     ) {
       continue;
     }
@@ -95,7 +100,7 @@ function readCitations(value: unknown): Citation[] {
       book: item.book,
       chapter: item.chapter,
       section: item.section,
-      page: item.page,
+      page,
       chunkId: item.chunkId,
     });
   }

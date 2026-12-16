@@ -77,21 +77,22 @@ export function adaptGrade(body: unknown): GradeResult {
 }
 
 export function adaptBooks(body: unknown): Book[] {
-  if (!Array.isArray(body)) throw new Error("unreadable");
+  if (!isRecord(body) || !Array.isArray(body.books)) throw new Error("unreadable");
   const books: Book[] = [];
-  for (const item of body) {
-    if (!isRecord(item) || typeof item.id !== "string" || typeof item.title !== "string" || typeof item.short_title !== "string") {
+  for (const item of body.books) {
+    if (!isRecord(item) || typeof item.book_id !== "string" || !item.book_id.trim() || typeof item.title !== "string") {
       throw new Error("unreadable");
     }
     const subject = readSubject(item.subject);
-    if (!subject || !Array.isArray(item.chapters)) throw new Error("unreadable");
-    const chapters = item.chapters.map((chapter) => {
-      if (!isRecord(chapter) || typeof chapter.id !== "string" || typeof chapter.title !== "string") {
-        throw new Error("unreadable");
-      }
-      return { id: chapter.id, title: chapter.title };
+    if (!subject) throw new Error("unreadable");
+    const shortTitle = typeof item.short_title === "string" && item.short_title.trim() ? item.short_title : item.title;
+    books.push({
+      id: item.book_id,
+      title: item.title,
+      shortTitle,
+      subject,
+      chapters: readChapters(item.chapters),
     });
-    books.push({ id: item.id, title: item.title, shortTitle: item.short_title, subject, chapters });
   }
   return books;
 }
@@ -102,23 +103,23 @@ export function adaptSource(body: unknown): SourcePassage {
     typeof body.chunk_id !== "string" ||
     typeof body.book !== "string" ||
     typeof body.book_id !== "string" ||
-    typeof body.chapter !== "string" ||
-    typeof body.section !== "string" ||
-    typeof body.page !== "number" ||
     typeof body.text !== "string"
   ) {
     throw new Error("unreadable");
   }
   const subject = readSubject(body.subject);
-  if (!subject) throw new Error("unreadable");
+  const chapter = readLabel(body.chapter);
+  const section = readLabel(body.section) || readLabel(body.section_title);
+  const page = readPage(body.page);
+  if (!subject || !chapter || !section || page === undefined) throw new Error("unreadable");
   return {
     chunkId: body.chunk_id,
     book: body.book,
     bookId: body.book_id,
     subject,
-    chapter: body.chapter,
-    section: body.section,
-    page: body.page,
+    chapter,
+    section,
+    page,
     text: body.text,
   };
 }
@@ -342,9 +343,33 @@ function healthModel(configured: boolean, mode: string): HealthStatus["model"] {
   return "connected";
 }
 
+function readChapters(value: unknown): Book["chapters"] {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) throw new Error("unreadable");
+  return value.map((chapter) => {
+    if (!isRecord(chapter) || typeof chapter.id !== "string" || typeof chapter.title !== "string") {
+      throw new Error("unreadable");
+    }
+    return { id: chapter.id, title: chapter.title };
+  });
+}
+
 function readSubject(value: unknown): Subject | null {
-  if (value === "Engineering mathematics" || value === "Physics") return value;
+  if (value === "Engineering mathematics" || value === "mathematics" || value === "math") {
+    return "Engineering mathematics";
+  }
+  if (value === "Physics" || value === "physics") return "Physics";
   return null;
+}
+
+function readLabel(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function readPage(value: unknown): number | null | undefined {
+  if (value === null) return null;
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  return undefined;
 }
 
 function readSourceType(value: unknown): SourceType | null {
@@ -358,16 +383,17 @@ function readCitation(value: unknown): Citation | null {
     typeof value.book !== "string" ||
     typeof value.chapter !== "string" ||
     typeof value.section !== "string" ||
-    typeof value.page !== "number" ||
     typeof value.chunk_id !== "string"
   ) {
     return null;
   }
+  const page = readPage(value.page);
+  if (page === undefined) return null;
   return {
     book: value.book,
     chapter: value.chapter,
     section: value.section,
-    page: value.page,
+    page,
     chunkId: value.chunk_id,
   };
 }

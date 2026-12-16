@@ -1,6 +1,12 @@
 import { shortBook } from "@/lib/format";
 import type { Citation } from "@/lib/types";
 
+function citationLabel(citation: Citation): string {
+  const book = shortBook(citation.book);
+  if (citation.page === null) return citation.section ? `${book} · ${citation.section}` : book;
+  return `${book} · p. ${citation.page}`;
+}
+
 export function CitationChip({
   citation,
   onOpen,
@@ -17,7 +23,7 @@ export function CitationChip({
       }}
       className="rounded-full bg-textbook-soft px-2.5 py-1 text-left text-xs font-medium text-textbook hover:opacity-80"
     >
-      {shortBook(citation.book)} · p. {citation.page}
+      {citationLabel(citation)}
     </button>
   );
 }

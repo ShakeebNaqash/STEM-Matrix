@@ -228,14 +228,19 @@ function readSourceType(value: unknown): SourceType | null {
   return null;
 }
 
+function isPage(value: unknown): value is number | null {
+  return value === null || (typeof value === "number" && Number.isFinite(value));
+}
+
 function readCitation(value: unknown): Citation | null {
   if (!isRecord(value)) return null;
+  const page = value.page;
   if (
     typeof value.book !== "string" ||
     typeof value.chapter !== "string" ||
     typeof value.section !== "string" ||
-    typeof value.page !== "number" ||
-    typeof value.chunkId !== "string"
+    typeof value.chunkId !== "string" ||
+    !isPage(page)
   ) {
     return null;
   }
@@ -243,7 +248,7 @@ function readCitation(value: unknown): Citation | null {
     book: value.book,
     chapter: value.chapter,
     section: value.section,
-    page: value.page,
+    page,
     chunkId: value.chunkId,
   };
 }
