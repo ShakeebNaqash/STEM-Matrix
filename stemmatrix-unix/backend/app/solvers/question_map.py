@@ -36,6 +36,22 @@ _ALL = re.compile(r"\ball\b")
 _EIGEN_ONE = re.compile(r"\b(?:larger|largest|biggest|greatest|maximum|dominant)\b", re.I)
 _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
+_ORDER_WORD = {
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
+    "tenth": 10,
+}
+_ORDER_WORD_RE = re.compile(
+    r"\b(second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)\s+derivative\b",
+    re.I,
+)
+_ORDER_NUM_RE = re.compile(r"\b(\d+)(?:st|nd|rd|th)\s+derivative\b", re.I)
 _PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
 _AT = re.compile(r"\b(?:at|when|for)\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
 _POINT_WORD = re.compile(r"\b(?:at|when|for)\b", re.I)
@@ -205,9 +221,9 @@ def _integral_match(text: str) -> tuple[str, str, str] | None:
 
 def _derivative(text: str) -> dict[str, object]:
     lowered = text.lower()
-    if "partial derivative" in lowered or "third derivative" in lowered:
+    if "partial derivative" in lowered:
         raise ValueError("unsupported derivative")
-    order = 2 if "second derivative" in lowered else 1
+    order = _derivative_order(lowered)
     found = _assignments(text)
     if len(found) != 1:
         raise ValueError("derivative question needs one function")
@@ -223,6 +239,9 @@ def _derivative(text: str) -> dict[str, object]:
     symbol = sp.Symbol(variable)
     deriv = sp.diff(expr, symbol, order)
     if point is None:
+        # The differentiate solver has no order argument. It always returns the first derivative.
+        if order != 1:
+            raise ValueError("unsupported derivative")
         return {
             "solver": "differentiate",
             "expression": sp.sstr(expr),
@@ -271,6 +290,20 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
         variable = _point_variable(text, of_expr.group(1))
         return [("y", variable, _cut_expression(of_expr.group(1), variable))]
     return found
+
+
+def _derivative_order(lowered: str) -> int:
+    words = [item.lower() for item in _ORDER_WORD_RE.findall(lowered)]
+    numbers = [int(item) for item in _ORDER_NUM_RE.findall(lowered)]
+    orders = [_ORDER_WORD[word] for word in words] + numbers
+    if any(order < 1 or order > 10 for order in orders):
+        raise ValueError("unsupported derivative")
+    unique = set(orders)
+    if len(unique) > 1:
+        raise ValueError("unsupported derivative")
+    if not unique:
+        return 1
+    return next(iter(unique))
 
 
 def _point_variable(text: str, expression: str) -> str:

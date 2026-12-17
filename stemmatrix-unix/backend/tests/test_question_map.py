@@ -40,6 +40,23 @@ def _shown_question(question: str) -> str:
     return text
 
 
+def test_higher_derivative_at_a_point_uses_evaluate():
+    assert math.isclose(
+        float(_shown_question("What is the third derivative of s**5 when s = 2?")),
+        240.0,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        float(_shown_question("Find the 4th derivative of w**4 for w = 1.")),
+        24.0,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
+    assert interpret_question("What is the third derivative of s**5?")["status"] == "needs_clarification"
+    assert interpret_question("What is the partial derivative of s**2 at s = 1?")["status"] == "needs_clarification"
+
+
 def test_when_and_for_read_the_evaluation_point():
     cases = (
         ("What is the derivative of t**3 when t = 2?", 12.0),
