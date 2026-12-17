@@ -141,6 +141,11 @@ class OllamaModelClient:
         try:
             response = self._http.post(f"{self.host}/api/chat", json=payload, timeout=self.timeout)
             response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            body = exc.response.text[:200]
+            raise RuntimeError(
+                f"Ollama request failed: HTTP {exc.response.status_code} {body}"
+            ) from exc
         except httpx.HTTPError as exc:
             raise RuntimeError(f"Ollama request failed: {exc.__class__.__name__}") from exc
         body = response.json()
