@@ -40,6 +40,21 @@ def _shown_question(question: str) -> str:
     return text
 
 
+def test_when_and_for_read_the_evaluation_point():
+    cases = (
+        ("What is the derivative of t**3 when t = 2?", 12.0),
+        ("What is the slope of y = t**2 for t = 4?", 8.0),
+        ("What is the derivative of u**2 at u = 5?", 10.0),
+    )
+    for question, expected in cases:
+        assert math.isclose(float(_shown_question(question)), expected, rel_tol=1e-8, abs_tol=1e-12)
+    assert interpret_question("What is the derivative of t**2 at the corner?")["status"] == "needs_clarification"
+    general = map_question("What is the derivative of t**2?")
+    assert general is not None
+    assert general["solver"] == "differentiate"
+    assert "t" in str(general["expression"])
+
+
 def test_rounding_phrases_use_the_requested_decimals():
     phrases = (
         "What is the integral of exp(t) from 0 to 1? Round to 3 decimal places.",

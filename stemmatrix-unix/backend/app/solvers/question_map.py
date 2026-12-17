@@ -37,7 +37,8 @@ _EIGEN_ONE = re.compile(r"\b(?:larger|largest|biggest|greatest|maximum|dominant)
 _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
 _PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
-_AT = re.compile(r"\bat\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
+_AT = re.compile(r"\b(?:at|when|for)\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
+_POINT_WORD = re.compile(r"\b(?:at|when|for)\b", re.I)
 _DIFF_OF = re.compile(r"d([A-Za-z])/d([A-Za-z])")
 _D_OF = re.compile(r"(?<![A-Za-z])d/d([A-Za-z])\s+of\s+", re.I)
 _CLAUSE_END = r"(?:[?]|(?:\s+round\b)|\.(?=\s|$)|$)"
@@ -214,6 +215,8 @@ def _derivative(text: str) -> dict[str, object]:
     if not expr_text.strip():
         raise ValueError("missing expression")
     point = _point_text(text, variable, function_name)
+    if point is None and _POINT_WORD.search(lowered):
+        raise ValueError("derivative question needs a point")
     expr, parsed_variable = _parsed_expression(expr_text, variable)
     if parsed_variable != variable:
         raise ValueError("expression variable does not match")
@@ -261,12 +264,25 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
     if plain is not None:
         return [("y", "x", _cut_expression(text[plain.end():], "x"))]
     of_expr = re.search(
-        r"(?i)(?:second\s+)?derivative\s+of\s+(.+?)(?:\s+at\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
+        r"(?i)(?:second\s+)?derivative\s+of\s+(.+?)(?:\s+(?:at|when|for)\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
         text,
     )
     if of_expr is not None and not _named_function_call(of_expr.group(1)):
-        return [("y", "x", _cut_expression(of_expr.group(1), "x"))]
+        variable = _point_variable(text, of_expr.group(1))
+        return [("y", variable, _cut_expression(of_expr.group(1), variable))]
     return found
+
+
+def _point_variable(text: str, expression: str) -> str:
+    names = {name.lower() for name, _ in _AT.findall(text)}
+    if len(names) > 1:
+        raise ValueError("more than one evaluation point")
+    if len(names) == 1:
+        return next(iter(names))
+    letters = _variable_letters(expression)
+    if len(letters) == 1:
+        return next(iter(letters))
+    return "x"
 
 
 def _cut_expression(text: str, variable: str) -> str:
