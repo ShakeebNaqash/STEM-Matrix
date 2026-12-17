@@ -202,7 +202,27 @@ def test_ambiguous_question_stays_unmapped():
     assert two["status"] == "needs_clarification"
 
 
-def test_router_skips_a_slope_question_the_mapper_cannot_read():
+def test_a_circle_slope_asks_for_clarification():
     question = _ROWS["p036"]["question"]
-    assert QuestionRouter().route(question).mode == "textbook_qa"
+    assert QuestionRouter().route(question).mode == "problem_solving"
     assert interpret_question(question)["status"] == "needs_clarification"
+
+
+def test_slope_rate_and_derivative_operator_at_a_point():
+    cases = (
+        ("What is the slope of y = t**2 at t = 3?", 6.0),
+        ("What is the rate of change of s = t**2 at t = 4?", 8.0),
+        ("Compute d/dt of t**3 at t = 2.", 12.0),
+        ("What is the slope of the tangent line to y = t**2 at t = 5?", 10.0),
+    )
+    for question, expected in cases:
+        assert QuestionRouter().route(question).mode == "problem_solving"
+        mapped = interpret_question(question)
+        assert mapped.get("status") != "needs_clarification"
+        body = {key: value for key, value in mapped.items() if key != "confidence"}
+        body["request_id"] = "slope"
+        response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+        assert response.numeric_result is not None
+        assert math.isclose(response.numeric_result, expected, rel_tol=1e-8, abs_tol=1e-12)
+    assert interpret_question("What is the slope of y = t**2?")["status"] == "needs_clarification"
+    assert interpret_question("Differentiate t**2 and also integrate it from 0 to 1.")["status"] == "needs_clarification"

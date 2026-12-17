@@ -37,10 +37,16 @@ _DET = re.compile(r"\bdet\b", re.I)
 _PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
 _AT = re.compile(r"\bat\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
 _DIFF_OF = re.compile(r"d([A-Za-z])/d([A-Za-z])")
+_D_OF = re.compile(r"(?<![A-Za-z])d/d([A-Za-z])\s+of\s+", re.I)
+_SLOPE_OF = re.compile(
+    r"(?i)\b(?:slope|rate\s+of\s+change)\s+of\s+(?:the\s+tangent\s+line\s+to\s+)?([A-Za-z])\s*=\s*"
+)
 
 
 def map_question(question: str) -> dict[str, object] | None:
     text = question.strip().rstrip("?").strip()
+    if _mentions_derivative(text) and _mentions_integral(text):
+        raise ValueError("question names more than one operation")
     if _mentions_eigenvalue(text):
         return _eigenvalue(text)
     if _mentions_determinant(text):
@@ -85,11 +91,10 @@ def _mentions_integral(text: str) -> bool:
 def _mentions_derivative(text: str) -> bool:
     lowered = text.lower()
     if any(phrase in lowered for phrase in (
-        "derivative", "differentiate", "its velocity", "changing at", "rate of change",
-        "slope of the tangent line to",
+        "derivative", "differentiate", "its velocity", "changing at", "rate of change", "slope",
     )):
         return True
-    return _PRIME.search(text) is not None or _DIFF_OF.search(text) is not None
+    return _PRIME.search(text) is not None or _DIFF_OF.search(text) is not None or _D_OF.search(text) is not None
 
 
 def _eigenvalue(text: str) -> dict[str, object]:
@@ -229,6 +234,20 @@ def _derivative(text: str) -> dict[str, object]:
 
 
 def _assignments(text: str) -> list[tuple[str, str, str]]:
+    slopes = list(_SLOPE_OF.finditer(text))
+    diffs = list(_D_OF.finditer(text))
+    if len(slopes) + len(diffs) > 1:
+        raise ValueError("derivative question needs one function")
+    if slopes:
+        point_names = {name for name, _ in _AT.findall(text)}
+        if len(point_names) != 1:
+            raise ValueError("derivative question needs a point")
+        variable = next(iter(point_names))
+        name = slopes[0].group(1)
+        return [(name, variable, _cut_expression(text[slopes[0].end():], variable))]
+    if diffs:
+        variable = diffs[0].group(1)
+        return [(variable, variable, _cut_expression(text[diffs[0].end():], variable))]
     found: list[tuple[str, str, str]] = []
     for match in _ASSIGN.finditer(text):
         name, variable = match.group(1), match.group(2)

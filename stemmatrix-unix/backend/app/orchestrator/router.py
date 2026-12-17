@@ -11,7 +11,7 @@ class QuestionRouter:
         "determinant", "rate of change", "area under", "its velocity", "changing at",
         "slope of the tangent line to", "second derivative",
     )
-    _MAPPED_CUE = re.compile(r"[a-z]'\s*\(|d[a-z]/d[a-z]|\bdet\b")
+    _MAPPED_CUE = re.compile(r"[a-z]'\s*\(|d[a-z]/d[a-z]|d/d[a-z]|\bdet\b|\bslope\b")
 
     def route(self, question: str) -> RouteResponse:
         normalized = question.lower().strip()
