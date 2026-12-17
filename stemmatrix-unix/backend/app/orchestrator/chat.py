@@ -21,6 +21,7 @@ from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
 from app.schemas.models import QuestionMode, SolverRequest
 from app.solvers.domain_stem import interpret_question
+from app.solvers.question_map import solver_text
 
 _FINETUNE = Path(__file__).resolve().parents[4] / "finetune"
 if str(_FINETUNE) not in sys.path:
@@ -138,7 +139,7 @@ class ChatPipeline:
             payload["params"] = _attempt_params(request)
             yield ("attempt", payload)
         last_model = result.attempts[-1].model_answer if result.attempts else reasoning
-        exact = result.solver_result.exact_result
+        exact = solver_text(question, result.solver_result) or result.solver_result.exact_result
         segment_id = 1
         if result.status == "verified" and exact:
             yield _segment(f"seg-{segment_id}", exact, "solver", [])

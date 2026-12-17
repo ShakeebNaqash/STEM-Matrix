@@ -1,0 +1,372 @@
+"""Map a few explicit calculus and matrix questions onto a SolverRequest.
+
+The match has to name one expression, one pair of bounds, or one matrix.
+Anything else raises ValueError, and interpret_question turns that into a
+clarification. This module does not guess a formula that the question left out.
+"""
+from __future__ import annotations
+
+import ast
+import math
+import re
+
+import sympy as sp
+
+from app.inputs.notation import NotationError, normalize_expression
+from app.schemas.models import SolverResponse
+from app.solvers.core_math import safe_expr
+
+_ALLOWED_WORDS = frozenset({
+    "sin", "cos", "tan", "sec", "csc", "cot", "sinh", "cosh", "tanh",
+    "ln", "log", "exp", "sqrt", "abs", "pi", "e",
+})
+_FUNC_POWER = re.compile(
+    r"\b(sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|ln|log|exp|sqrt)\s*\^\s*(\d+)\s*\(([^()]*)\)",
+    re.I,
+)
+_DANGLING_POWER = re.compile(
+    r"\b(?:sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|ln|log|exp|sqrt)\s*\^",
+    re.I,
+)
+_ASSIGN = re.compile(r"(?<![A-Za-z])([A-Za-z])\(\s*([A-Za-z])\s*\)\s*=\s*")
+_ROUND = re.compile(r"round to (\d+) decimal places", re.I)
+_PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
+_AT = re.compile(r"\bat\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
+_DIFF_OF = re.compile(r"d([A-Za-z])/d([A-Za-z])")
+
+
+def map_question(question: str) -> dict[str, object] | None:
+    text = question.strip().rstrip("?").strip()
+    if _mentions_eigenvalue(text):
+        return _eigenvalue(text)
+    if _mentions_determinant(text):
+        return _determinant(text)
+    if _mentions_integral(text):
+        return _integral(text)
+    if _mentions_derivative(text):
+        return _derivative(text)
+    return None
+
+
+def solver_text(question: str, response: SolverResponse) -> str | None:
+    """Number to show for a mapped question, including the question's rounding."""
+    if response.status != "success":
+        return None
+    try:
+        number = _selected_number(question, response)
+    except (TypeError, ValueError, KeyError):
+        return response.exact_result
+    if number is None:
+        return response.exact_result
+    digits = _round_digits(question)
+    if digits is not None:
+        return f"{number:.{digits}f}"
+    exact = response.exact_result
+    if exact is not None:
+        try:
+            if math.isclose(float(exact), number, rel_tol=1e-8, abs_tol=1e-12):
+                return exact
+        except ValueError:
+            pass
+    return _plain(number)
+
+
+def _mentions_eigenvalue(text: str) -> bool:
+    return "eigenvalue" in text.lower()
+
+
+def _mentions_determinant(text: str) -> bool:
+    return "determinant" in text.lower()
+
+
+def _mentions_integral(text: str) -> bool:
+    lowered = text.lower()
+    return "integral" in lowered or "integrate" in lowered or "area under" in lowered
+
+
+def _mentions_derivative(text: str) -> bool:
+    lowered = text.lower()
+    if any(phrase in lowered for phrase in (
+        "derivative", "differentiate", "its velocity", "changing at", "rate of change",
+        "slope of the tangent line to",
+    )):
+        return True
+    return _PRIME.search(text) is not None or _DIFF_OF.search(text) is not None
+
+
+def _eigenvalue(text: str) -> dict[str, object]:
+    lowered = text.lower()
+    if "larger" not in lowered and "largest" not in lowered:
+        raise ValueError("eigenvalue question does not say which one")
+    if text.count("[[") != 1:
+        raise ValueError("eigenvalue question needs one matrix")
+    return {
+        "solver": "matrix_eigenvalues",
+        "matrix": _matrix(text),
+        "confidence": "template",
+    }
+
+
+def _determinant(text: str) -> dict[str, object]:
+    if text.count("[[") != 1:
+        raise ValueError("determinant question needs one matrix")
+    return {
+        "solver": "matrix_determinant",
+        "matrix": _matrix(text),
+        "confidence": "template",
+    }
+
+
+def _matrix(text: str) -> list[list[float]]:
+    start = text.find("[[")
+    end = text.find("]]", start)
+    if start < 0 or end < 0:
+        raise ValueError("matrix is missing")
+    try:
+        parsed = ast.literal_eval(text[start:end + 2])
+    except (SyntaxError, ValueError) as exc:
+        raise ValueError("matrix could not be parsed") from exc
+    if not isinstance(parsed, list) or not parsed:
+        raise ValueError("matrix could not be parsed")
+    rows: list[list[float]] = []
+    width: int | None = None
+    for row in parsed:
+        if not isinstance(row, list) or not row:
+            raise ValueError("matrix could not be parsed")
+        if width is None:
+            width = len(row)
+        if len(row) != width:
+            raise ValueError("matrix rows differ")
+        numbers: list[float] = []
+        for value in row:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError("matrix entries must be numbers")
+            if not math.isfinite(float(value)):
+                raise ValueError("matrix entries must be finite")
+            numbers.append(float(value))
+        rows.append(numbers)
+    if width != len(rows):
+        raise ValueError("matrix must be square")
+    return rows
+
+
+def _integral(text: str) -> dict[str, object]:
+    if text.lower().count(" from ") > 1:
+        raise ValueError("more than one interval")
+    match = _integral_match(text)
+    if match is None:
+        raise ValueError("integral wording was not recognised")
+    expr_text, lower_text, upper_text = match
+    expr, variable = _parsed_expression(expr_text)
+    lower = _bound(lower_text)
+    upper = _bound(upper_text)
+    return {
+        "solver": "definite_integral",
+        "expression": sp.sstr(expr),
+        "variable": variable,
+        "lower_bound": lower,
+        "upper_bound": upper,
+        "confidence": "template",
+    }
+
+
+def _integral_match(text: str) -> tuple[str, str, str] | None:
+    patterns = (
+        r"(?i)integral\s+of\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+dx)?\s*(?:\.|$)",
+        r"(?i)integral\s+from\s+(.+?)\s+to\s+(.+?)\s+of\s+(.+?)(?:\s+dx)?\s*(?:\.|$)",
+        r"(?i)integrate\s+(.+?)\s+over\s+the\s+interval\s+\[([^,\]]+)\s*,\s*([^\]]+)\]",
+        r"(?i)area\s+under\s+y\s*=\s*(.+?)\s+between\s+x\s*=\s*(.+?)\s+and\s+x\s*=\s*(.+?)(?:\.|$)",
+        r"(?i)area\s+under\s+y\s*=\s*(.+?)\s+from\s+x\s*=\s*(.+?)\s+to\s+x\s*=\s*(.+?)(?:\.|$)",
+    )
+    order = (
+        ("expr", "lower", "upper"),
+        ("lower", "upper", "expr"),
+        ("expr", "lower", "upper"),
+        ("expr", "lower", "upper"),
+        ("expr", "lower", "upper"),
+    )
+    for pattern, keys in zip(patterns, order, strict=True):
+        found = re.search(pattern, text)
+        if found is None:
+            continue
+        parts = {name: found.group(index + 1).strip() for index, name in enumerate(keys)}
+        return parts["expr"], parts["lower"], parts["upper"]
+    return None
+
+
+def _derivative(text: str) -> dict[str, object]:
+    lowered = text.lower()
+    if "partial derivative" in lowered or "third derivative" in lowered:
+        raise ValueError("unsupported derivative")
+    order = 2 if "second derivative" in lowered else 1
+    found = _assignments(text)
+    if len(found) != 1:
+        raise ValueError("derivative question needs one function")
+    function_name, variable, expr_text = found[0]
+    if not expr_text.strip():
+        raise ValueError("missing expression")
+    point = _point_text(text, variable, function_name)
+    expr, parsed_variable = _parsed_expression(expr_text, variable)
+    if parsed_variable != variable:
+        raise ValueError("expression variable does not match")
+    symbol = sp.Symbol(variable)
+    deriv = sp.diff(expr, symbol, order)
+    if point is None:
+        return {
+            "solver": "differentiate",
+            "expression": sp.sstr(expr),
+            "variable": variable,
+            "confidence": "template",
+        }
+    point_value = _bound(point)
+    return {
+        "solver": "evaluate",
+        "expression": sp.sstr(deriv),
+        "variable": variable,
+        "extra_params": {"substitutions": {variable: point_value}},
+        "confidence": "template",
+    }
+
+
+def _assignments(text: str) -> list[tuple[str, str, str]]:
+    found: list[tuple[str, str, str]] = []
+    for match in _ASSIGN.finditer(text):
+        name, variable = match.group(1), match.group(2)
+        found.append((name, variable, _cut_expression(text[match.end():], variable)))
+    if found:
+        return found
+    plain = re.search(r"(?i)(?:derivative\s+of|differentiate)\s+y\s*=\s*", text)
+    if plain is not None:
+        return [("y", "x", _cut_expression(text[plain.end():], "x"))]
+    of_expr = re.search(
+        r"(?i)(?:second\s+)?derivative\s+of\s+(.+?)(?:\s+at\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
+        text,
+    )
+    if of_expr is not None and "(" not in of_expr.group(1)[:3]:
+        return [("y", "x", _cut_expression(of_expr.group(1), "x"))]
+    return found
+
+
+def _cut_expression(text: str, variable: str) -> str:
+    allowed = _ALLOWED_WORDS | {variable.lower()}
+    for match in re.finditer(r"[A-Za-z]+", text):
+        if match.group().lower() not in allowed:
+            return text[:match.start()].rstrip(" ,.;")
+    return text.strip().rstrip(" ,.;")
+
+
+def _point_text(text: str, variable: str, function_name: str) -> str | None:
+    points: list[str] = []
+    for name, inside in _PRIME.findall(text):
+        if name.lower() not in {function_name.lower(), variable.lower()}:
+            raise ValueError("derivative name does not match the function")
+        points.append(inside.strip())
+    for name, inside in _AT.findall(text):
+        if name.lower() != variable.lower():
+            raise ValueError("point uses a different variable")
+        points.append(inside.strip().rstrip("."))
+    diff = _DIFF_OF.search(text)
+    if diff is not None and diff.group(2).lower() != variable.lower():
+        raise ValueError("derivative variable does not match")
+    unique = list(dict.fromkeys(points))
+    if len(unique) > 1:
+        raise ValueError("more than one evaluation point")
+    if not unique:
+        return None
+    return unique[0]
+
+
+def _parsed_expression(expr_text: str, variable: str | None = None):
+    rewritten = _rewrite_function_powers(expr_text.strip())
+    if not rewritten:
+        raise ValueError("missing expression")
+    if variable is None:
+        letters = set(re.findall(r"\b([A-Za-z])\b", rewritten)) - {"e", "E"}
+        if len(letters) != 1:
+            raise ValueError("expression needs one variable")
+        variable = next(iter(letters))
+    declared = [variable]
+    try:
+        normalised = normalize_expression(rewritten, declared)
+        expr = safe_expr(normalised, declared)
+    except (NotationError, ValueError) as exc:
+        raise ValueError("expression could not be parsed") from exc
+    symbols = list(expr.free_symbols)
+    if variable is None:
+        if len(symbols) != 1:
+            raise ValueError("expression needs one variable")
+        variable = str(symbols[0])
+    elif symbols and any(str(symbol) != variable for symbol in symbols):
+        raise ValueError("unexpected variable")
+    return expr, variable
+
+
+def _rewrite_function_powers(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        return f"({match.group(1)}({match.group(3)}))**{match.group(2)}"
+
+    rewritten = _FUNC_POWER.sub(replace, text)
+    if _DANGLING_POWER.search(rewritten):
+        raise ValueError("function power could not be parsed")
+    return rewritten
+
+
+def _bound(text: str) -> float:
+    cleaned = text.strip().rstrip(".").strip()
+    cleaned = re.sub(r"^[A-Za-z]\s*=\s*", "", cleaned)
+    cleaned = re.sub(r"\s*dx$", "", cleaned, flags=re.I).strip()
+    if not cleaned:
+        raise ValueError("missing bound")
+    try:
+        value = safe_expr(normalize_expression(cleaned, []), [])
+    except (NotationError, ValueError) as exc:
+        raise ValueError("bound could not be parsed") from exc
+    if value.free_symbols:
+        raise ValueError("bound is not a number")
+    number = float(sp.N(value))
+    if not math.isfinite(number):
+        raise ValueError("bound is not finite")
+    return number
+
+
+def _selected_number(question: str, response: SolverResponse) -> float | None:
+    if response.solver == "matrix_eigenvalues":
+        return _largest_real(response.result)
+    if response.numeric_result is None:
+        return None
+    number = float(response.numeric_result)
+    if not math.isfinite(number):
+        return None
+    return number
+
+
+def _largest_real(result: object) -> float:
+    if not isinstance(result, list) or not result:
+        raise ValueError("eigenvalues are missing")
+    values: list[float] = []
+    for item in result:
+        if not isinstance(item, dict):
+            raise ValueError("eigenvalue entry is not a number")
+        real = float(item["real"])
+        imag = float(item["imaginary"])
+        if not math.isfinite(real) or not math.isfinite(imag) or abs(imag) > 1e-8:
+            raise ValueError("eigenvalue is not real")
+        values.append(real)
+    return max(values)
+
+
+def _round_digits(question: str) -> int | None:
+    match = _ROUND.search(question)
+    if match is None:
+        return None
+    digits = int(match.group(1))
+    if digits > 12:
+        raise ValueError("rounding request is too fine")
+    return digits
+
+
+def _plain(number: float) -> str:
+    nearest = round(number)
+    if abs(number - nearest) <= 1e-9:
+        return str(int(nearest))
+    return f"{number:.12f}".rstrip("0").rstrip(".")
