@@ -74,3 +74,13 @@ def test_parse_numeric_answer_reads_the_trained_final_answer_line():
     prose = "Use Newton's second law, F = m a. Final answer: 6 N"
     assert parse_numeric_answer(prose, "N") == 6
     assert parse_numeric_answer("Final answer: 9") == 9
+
+
+def test_parse_numeric_answer_on_the_five_question_samples():
+    assert parse_numeric_answer("Final answer: -5") == -5
+    assert parse_numeric_answer("the answer is -5.0") is None
+    assert parse_numeric_answer("-0.500") == -0.5
+    assert parse_numeric_answer("Final answer: 8.155 (rounded)") == 8.155
+    assert parse_numeric_answer("x = 0.8.") is None
+    assert parse_numeric_answer("−5") == -5
+    assert parse_numeric_answer("9 N") is None

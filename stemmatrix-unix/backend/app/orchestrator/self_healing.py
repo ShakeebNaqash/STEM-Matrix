@@ -1,4 +1,5 @@
 import math
+import re
 
 import sympy as sp
 
@@ -31,6 +32,8 @@ def parse_numeric_answer(answer: str | None, expected_unit: str | None = None) -
         value, rest = split_number_prefix(text)
         if not rest:
             return value if math.isfinite(value) else None
+        if _trailing_note(rest):
+            return value if math.isfinite(value) else None
         if rest[:1] in "/+-*^(" or rest[:2] == "**":           # an expression such as 1/3 or 2*pi
             raise NotationError("expression")
         if expected_unit is None:
@@ -47,6 +50,14 @@ def parse_numeric_answer(answer: str | None, expected_unit: str | None = None) -
         return number if math.isfinite(number) else None
     except (ValueError, TypeError, OverflowError, ArithmeticError):
         return None
+
+
+def _trailing_note(rest: str) -> bool:
+    """A period or a worded parenthesis is not a unit and not an expression."""
+    text = rest.strip()
+    if re.fullmatch(r"[.。,;:]+", text):
+        return True
+    return re.fullmatch(r"\([^()]*\)[.。,;:]*", text) is not None and re.search(r"\d|[+\-*/^=]", text) is None
 
 
 def answers_match(model_answer: str | None, solver_value: float, tolerance: float = 1e-8,
