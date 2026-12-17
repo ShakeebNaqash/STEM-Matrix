@@ -12,14 +12,14 @@ import re
 
 import sympy as sp
 
-from app.inputs.notation import NotationError, normalize_expression
+from app.inputs.notation import FUNCTION_ALIASES, FUNCTION_ARITY, NotationError, normalize_expression
 from app.schemas.models import SolverResponse
 from app.solvers.core_math import safe_expr
 
 _ALLOWED_WORDS = frozenset({
     "sin", "cos", "tan", "sec", "csc", "cot", "sinh", "cosh", "tanh",
     "ln", "log", "exp", "sqrt", "abs", "pi", "e",
-})
+}) | frozenset(FUNCTION_ARITY) | frozenset(FUNCTION_ALIASES)
 _FUNC_POWER = re.compile(
     r"\b(sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|ln|log|exp|sqrt)\s*\^\s*(\d+)\s*\(([^()]*)\)",
     re.I,
@@ -33,10 +33,30 @@ _ROUND = re.compile(
     r"(?i)(?:(?:round\s+to|correct\s+to|to)\s+(\d+)\s+decimal\s+places|(?<!\d)(\d+)\s*d\.?p\.?(?!\w))"
 )
 _ALL = re.compile(r"\ball\b")
-_EIGEN_ONE = re.compile(r"\b(?:larger|largest|biggest|greatest|maximum|dominant)\b", re.I)
+_EIGEN_ONE = re.compile(
+    r"\b(?:larger|largest|biggest|greatest|greater|bigger|higher|maximum|max|dominant|top)\b",
+    re.I,
+)
 _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
 _OF_TWO = re.compile(r"\bof\s+the\s+two\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
+_ORDER_LABEL = {
+    1: "derivative",
+    2: "second derivative",
+    3: "third derivative",
+    4: "fourth derivative",
+    5: "fifth derivative",
+    6: "sixth derivative",
+    7: "seventh derivative",
+    8: "eighth derivative",
+    9: "ninth derivative",
+    10: "tenth derivative",
+}
+_LEADING_ASSIGN = re.compile(r"^(?:[A-Za-z]\(\s*[A-Za-z]\s*\)|[A-Za-z])\s*=\s*")
+_ROW_PHRASE = re.compile(r"(?i)\brows\s+(\[[^\[\]]+\](?:\s*,\s*\[[^\[\]]+\])*)")
+_BARE_ROWS = re.compile(r"^\s*(\[[^\[\]]+\](?:\s*,\s*\[[^\[\]]+\])*)\s*$")
+_DOUBLE_BRACKET = re.compile(r"\[\[[\s\S]*?\]\]")
+_BARE_EQUAL = re.compile(r"(?<![A-Za-z])([A-Za-z])\s*=\s*")
 _ORDER_WORD = {
     "second": 2,
     "third": 3,
@@ -65,7 +85,21 @@ _SLOPE_OF = re.compile(
 
 
 def map_question(question: str) -> dict[str, object] | None:
-    text = question.strip().rstrip("?").strip()
+    body, _reading = _map_parts(question)
+    return body
+
+
+def question_reading(question: str) -> str | None:
+    """Sentence for a question the mapper accepts, built from the parsed pieces."""
+    try:
+        _body, reading = _map_parts(question)
+    except (TypeError, ValueError):
+        return None
+    return reading
+
+
+def _map_parts(question: str) -> tuple[dict[str, object] | None, str | None]:
+    text = question.strip().rstrip("?.").strip()
     if _mentions_derivative(text) and _mentions_integral(text):
         raise ValueError("question names more than one operation")
     if _mentions_eigenvalue(text):
@@ -76,7 +110,7 @@ def map_question(question: str) -> dict[str, object] | None:
         return _integral(text)
     if _mentions_derivative(text):
         return _derivative(text)
-    return None
+    return None, None
 
 
 def solver_text(question: str, response: SolverResponse) -> str | None:
@@ -118,9 +152,8 @@ def _mentions_derivative(text: str) -> bool:
     return _PRIME.search(text) is not None or _DIFF_OF.search(text) is not None or _D_OF.search(text) is not None
 
 
-def _eigenvalue(text: str) -> dict[str, object]:
-    if text.count("[[") != 1:
-        raise ValueError("eigenvalue question needs one matrix")
+def _eigenvalue(text: str) -> tuple[dict[str, object], str]:
+    matrix = _named_matrix(text, "eigenvalue question needs one matrix")
     lowered = text.lower()
     plural = "eigenvalues" in lowered
     of_two = _OF_TWO.search(lowered) is not None
@@ -133,31 +166,39 @@ def _eigenvalue(text: str) -> dict[str, object]:
         raise ValueError("eigenvalue question does not say which one")
     body: dict[str, object] = {
         "solver": "matrix_eigenvalues",
-        "matrix": _matrix(text),
+        "matrix": matrix,
         "confidence": "template",
     }
+    shown = _matrix_text(matrix)
     if wants_largest:
         body["extra_params"] = {"select": "largest"}
-    return body
+        return body, f"largest eigenvalue of {shown}"
+    return body, f"eigenvalues of {shown}"
 
 
-def _determinant(text: str) -> dict[str, object]:
-    if text.count("[[") != 1:
-        raise ValueError("determinant question needs one matrix")
-    return {
+def _determinant(text: str) -> tuple[dict[str, object], str]:
+    matrix = _named_matrix(text, "determinant question needs one matrix")
+    body = {
         "solver": "matrix_determinant",
-        "matrix": _matrix(text),
+        "matrix": matrix,
         "confidence": "template",
     }
+    return body, f"determinant of {_matrix_text(matrix)}"
+
+
+def _named_matrix(text: str, missing: str) -> list[list[float]]:
+    try:
+        return _matrix(text)
+    except ValueError as exc:
+        if str(exc) in {"matrix is missing", "more than one matrix"}:
+            raise ValueError(missing) from exc
+        raise
 
 
 def _matrix(text: str) -> list[list[float]]:
-    start = text.find("[[")
-    end = text.find("]]", start)
-    if start < 0 or end < 0:
-        raise ValueError("matrix is missing")
+    literal = _matrix_literal(text)
     try:
-        parsed = ast.literal_eval(text[start:end + 2])
+        parsed = ast.literal_eval(literal)
     except (SyntaxError, ValueError) as exc:
         raise ValueError("matrix could not be parsed") from exc
     if not isinstance(parsed, list) or not parsed:
@@ -184,7 +225,27 @@ def _matrix(text: str) -> list[list[float]]:
     return rows
 
 
-def _integral(text: str) -> dict[str, object]:
+def _matrix_literal(text: str) -> str:
+    doubles = [match.group(0) for match in _DOUBLE_BRACKET.finditer(text)]
+    phrases = [match.group(1) for match in _ROW_PHRASE.finditer(text)]
+    if len(doubles) == 1 and not phrases:
+        return doubles[0]
+    if len(phrases) == 1 and not doubles:
+        return f"[{phrases[0]}]"
+    bare = _BARE_ROWS.fullmatch(text.strip())
+    if bare is not None and not doubles and not phrases:
+        return f"[{bare.group(1)}]"
+    if not doubles and not phrases and bare is None:
+        raise ValueError("matrix is missing")
+    raise ValueError("more than one matrix")
+
+
+def _matrix_text(rows: list[list[float]]) -> str:
+    rendered = ", ".join("[" + ", ".join(_plain(value) for value in row) + "]" for row in rows)
+    return f"[{rendered}]"
+
+
+def _integral(text: str) -> tuple[dict[str, object], str]:
     lowered = text.lower()
     if lowered.count(" from ") > 1 or len(re.findall(r"over\s+(?:the\s+interval\s+)?\[", lowered)) > 1:
         raise ValueError("more than one interval")
@@ -195,7 +256,7 @@ def _integral(text: str) -> dict[str, object]:
     expr, variable = _parsed_expression(expr_text)
     lower = _bound(lower_text)
     upper = _bound(upper_text)
-    return {
+    body = {
         "solver": "definite_integral",
         "expression": sp.sstr(expr),
         "variable": variable,
@@ -203,6 +264,7 @@ def _integral(text: str) -> dict[str, object]:
         "upper_bound": upper,
         "confidence": "template",
     }
+    return body, f"integral of {sp.sstr(expr)} from {_plain(lower)} to {_plain(upper)}"
 
 
 def _integral_match(text: str) -> tuple[str, str, str] | None:
@@ -223,7 +285,7 @@ def _integral_match(text: str) -> tuple[str, str, str] | None:
     return None
 
 
-def _derivative(text: str) -> dict[str, object]:
+def _derivative(text: str) -> tuple[dict[str, object], str]:
     lowered = text.lower()
     if "partial derivative" in lowered:
         raise ValueError("unsupported derivative")
@@ -242,24 +304,27 @@ def _derivative(text: str) -> dict[str, object]:
         raise ValueError("expression variable does not match")
     symbol = sp.Symbol(variable)
     deriv = sp.diff(expr, symbol, order)
+    shown = sp.sstr(expr)
     if point is None:
         # The differentiate solver has no order argument. It always returns the first derivative.
         if order != 1:
             raise ValueError("unsupported derivative")
-        return {
+        body = {
             "solver": "differentiate",
-            "expression": sp.sstr(expr),
+            "expression": shown,
             "variable": variable,
             "confidence": "template",
         }
+        return body, f"derivative of {shown}"
     point_value = _bound(point)
-    return {
+    body = {
         "solver": "evaluate",
         "expression": sp.sstr(deriv),
         "variable": variable,
         "extra_params": {"substitutions": {variable: point_value}},
         "confidence": "template",
     }
+    return body, f"{_ORDER_LABEL[order]} of {shown} at {variable} = {_plain(point_value)}"
 
 
 def _assignments(text: str) -> list[tuple[str, str, str]]:
@@ -268,7 +333,7 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
     if len(slopes) + len(diffs) > 1:
         raise ValueError("derivative question needs one function")
     if slopes:
-        point_names = {name for name, _ in _AT.findall(text)}
+        point_names = {name for name, _ in _numeric_points(text)}
         if len(point_names) != 1:
             raise ValueError("derivative question needs a point")
         variable = next(iter(point_names))
@@ -285,7 +350,9 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
         return found
     plain = re.search(r"(?i)(?:derivative\s+of|differentiate)\s+y\s*=\s*", text)
     if plain is not None:
-        return [("y", "x", _cut_expression(text[plain.end():], "x"))]
+        rhs = text[plain.end():]
+        variable = _point_variable(text, rhs)
+        return [("y", variable, _cut_expression(rhs, variable))]
     of_expr = re.search(
         r"(?i)(?:second\s+)?derivative\s+of\s+(.+?)(?:\s+(?:at|when|for)\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
         text,
@@ -293,7 +360,49 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
     if of_expr is not None and not _named_function_call(of_expr.group(1)):
         variable = _point_variable(text, of_expr.group(1))
         return [("y", variable, _cut_expression(of_expr.group(1), variable))]
+    bare = _bare_assignments(text)
+    if bare:
+        return bare
     return found
+
+
+def _bare_assignments(text: str) -> list[tuple[str, str, str]]:
+    """A single `y = expr` that is not the evaluation point."""
+    spans = _point_spans(text)
+    found: list[tuple[str, str, str]] = []
+    for match in _BARE_EQUAL.finditer(text):
+        if any(start <= match.start() < end for start, end in spans):
+            continue
+        rhs = text[match.end():]
+        variable = _point_variable(text, rhs)
+        expr = _cut_expression(rhs, variable)
+        if not expr.strip():
+            continue
+        found.append((match.group(1), variable, expr))
+    return found
+
+
+def _point_spans(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    for match in _AT.finditer(text):
+        try:
+            _bound(match.group(2))
+        except ValueError:
+            continue
+        spans.append((match.start(), match.end()))
+    return spans
+
+
+def _numeric_points(text: str) -> list[tuple[str, str]]:
+    return [(match.group(1), match.group(2).strip().rstrip(".")) for match in _AT.finditer(text) if _is_bound(match.group(2))]
+
+
+def _is_bound(text: str) -> bool:
+    try:
+        _bound(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _derivative_order(lowered: str) -> int:
@@ -311,7 +420,7 @@ def _derivative_order(lowered: str) -> int:
 
 
 def _point_variable(text: str, expression: str) -> str:
-    names = {name.lower() for name, _ in _AT.findall(text)}
+    names = {name.lower() for name, _ in _numeric_points(text)}
     if len(names) > 1:
         raise ValueError("more than one evaluation point")
     if len(names) == 1:
@@ -326,8 +435,8 @@ def _cut_expression(text: str, variable: str) -> str:
     allowed = _ALLOWED_WORDS | {variable.lower()}
     for match in re.finditer(r"[A-Za-z]+", text):
         if match.group().lower() not in allowed:
-            return text[:match.start()].rstrip(" ,.;")
-    return text.strip().rstrip(" ,.;")
+            return text[:match.start()].rstrip(" ,.;?")
+    return text.strip().rstrip(" ,.;?")
 
 
 def _point_text(text: str, variable: str, function_name: str) -> str | None:
@@ -336,10 +445,10 @@ def _point_text(text: str, variable: str, function_name: str) -> str | None:
         if name.lower() not in {function_name.lower(), variable.lower()}:
             raise ValueError("derivative name does not match the function")
         points.append(inside.strip())
-    for name, inside in _AT.findall(text):
+    for name, inside in _numeric_points(text):
         if name.lower() != variable.lower():
             raise ValueError("point uses a different variable")
-        points.append(inside.strip().rstrip("."))
+        points.append(inside)
     diff = _DIFF_OF.search(text)
     if diff is not None and diff.group(2).lower() != variable.lower():
         raise ValueError("derivative variable does not match")
@@ -351,8 +460,15 @@ def _point_text(text: str, variable: str, function_name: str) -> str | None:
     return unique[0]
 
 
+def _expression_text(text: str) -> str:
+    """Drop a copied `y =` or `f(x) =`, and a trailing question mark or full stop."""
+    cleaned = text.strip().rstrip("?.")
+    cleaned = _LEADING_ASSIGN.sub("", cleaned, count=1).strip()
+    return cleaned.rstrip("?.")
+
+
 def _parsed_expression(expr_text: str, variable: str | None = None):
-    rewritten = _rewrite_function_powers(expr_text.strip())
+    rewritten = _rewrite_function_powers(_expression_text(expr_text))
     if not rewritten:
         raise ValueError("missing expression")
     if variable is None:

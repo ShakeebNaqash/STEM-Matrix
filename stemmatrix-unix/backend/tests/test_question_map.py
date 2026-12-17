@@ -8,7 +8,7 @@ from app.orchestrator.router import QuestionRouter
 from app.schemas.models import SolverRequest, SolverResponse
 from app.solvers.dispatcher import SolverDispatcher
 from app.solvers.domain_stem import interpret_question
-from app.solvers.question_map import map_question, solver_text
+from app.solvers.question_map import map_question, question_reading, solver_text
 
 _PROBLEMS = Path(__file__).resolve().parents[3] / "eval" / "data" / "problems.jsonl"
 _ROWS = {
@@ -328,3 +328,45 @@ def test_slope_rate_and_derivative_operator_at_a_point():
         assert math.isclose(response.numeric_result, expected, rel_tol=1e-8, abs_tol=1e-12)
     assert interpret_question("What is the slope of y = t**2?")["status"] == "needs_clarification"
     assert interpret_question("Differentiate t**2 and also integrate it from 0 to 1.")["status"] == "needs_clarification"
+
+
+def test_an_assignment_uses_the_right_hand_side_and_ignores_trailing_punctuation():
+    pointed = "Find dy/dx for y = x**2 when x = 3."
+    assert question_reading(pointed) == "derivative of x**2 at x = 3"
+    assert math.isclose(float(_shown_question(pointed)), 6.0, rel_tol=1e-8, abs_tol=1e-12)
+    primed = "What is g'(1) when g(x) = x^2 + x?"
+    assert question_reading(primed) == "derivative of x**2 + x at x = 1"
+    assert math.isclose(float(_shown_question(primed)), 3.0, rel_tol=1e-8, abs_tol=1e-12)
+    stopped = "What is the derivative of y = w**2."
+    assert question_reading(stopped) == "derivative of w**2"
+    assert map_question(stopped)["expression"] == "w**2"
+
+
+def test_a_matrix_written_as_rows_must_be_square_and_numeric():
+    determinant = "Find the determinant of the matrix with rows [2, 0], [1, 4]."
+    assert question_reading(determinant) == "determinant of [[2, 0], [1, 4]]"
+    assert math.isclose(float(_shown_question(determinant)), 8.0, rel_tol=1e-8, abs_tol=1e-12)
+    eigenvalue = "What is the greater eigenvalue of the matrix with rows [6, 0], [0, 1]?"
+    assert question_reading(eigenvalue) == "largest eigenvalue of [[6, 0], [0, 1]]"
+    assert math.isclose(float(_shown_question(eigenvalue)), 6.0, rel_tol=1e-8, abs_tol=1e-12)
+    with pytest.raises(ValueError, match="matrix must be square"):
+        map_question("Find the determinant of the matrix with rows [1, 2, 3], [4, 5, 6].")
+    with pytest.raises(ValueError, match="matrix rows differ"):
+        map_question("Find the determinant of the matrix with rows [1, 2, 3], [4, 5].")
+    with pytest.raises(ValueError, match="matrix could not be parsed"):
+        map_question("Find the determinant of the matrix with rows [1, a], [0, 2].")
+
+
+def test_largest_eigenvalue_words_include_the_extra_superlatives():
+    words = ("greater", "bigger", "higher", "top", "maximum", "max", "dominant")
+    for word in words:
+        question = f"What is the {word} eigenvalue of [[4, 0], [0, 1]]?"
+        assert math.isclose(float(_shown_question(question)), 4.0, rel_tol=1e-8, abs_tol=1e-12), word
+    refused = (
+        "What is the second eigenvalue of [[4, 0], [0, 1]]?",
+        "What is the smallest eigenvalue of [[4, 0], [0, 1]]?",
+        "What is the minimum eigenvalue of [[4, 0], [0, 1]]?",
+        "What is the eigenvalue of [[4, 0], [0, 1]]?",
+    )
+    for question in refused:
+        assert interpret_question(question)["status"] == "needs_clarification", question
