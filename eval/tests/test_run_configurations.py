@@ -1,15 +1,32 @@
 import json
 from pathlib import Path
 
-from run_configurations import load_problems, main, model_listed, readiness, score_rows
+import pytest
+
+from run_configurations import (
+    CONFIGURATIONS,
+    load_checkpoint,
+    load_problems,
+    main,
+    model_listed,
+    readiness,
+    score_rows,
+    take_rows,
+)
 
 
-def test_missing_dataset_says_not_run(tmp_path: Path, capsys) -> None:
+def test_missing_dataset_says_not_run(tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("OLLAMA_TIMEOUT", raising=False)
+    monkeypatch.delenv("OLLAMA_NUM_PREDICT", raising=False)
     missing = tmp_path / "problems.jsonl"
     code = main(["--problems", str(missing), "--out-dir", str(tmp_path / "out")])
     captured = capsys.readouterr()
     assert code == 2
-    assert captured.out.splitlines()[0] == "not run"
+    lines = captured.out.splitlines()
+    assert lines[0].startswith("settings ")
+    assert "timeout_s=180" in lines[0]
+    assert "num_predict=512" in lines[0]
+    assert "not run" in lines
     assert "missing" in captured.out
     assert not (tmp_path / "out" / "configurations.json").exists()
 
@@ -60,8 +77,29 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
     assert report["rows"]["base"][0]["prediction"] == "8"
     assert report["rows"]["base"][1]["prediction"] == "9"
     base_topics = {row["topic"]: row for row in report["by_topic"] if row["name"] == "base"}
-    assert base_topics["calculus"] == {"name": "base", "topic": "calculus", "correct": 0, "questions": 1}
-    assert base_topics["algebra"] == {"name": "base", "topic": "algebra", "correct": 1, "questions": 1}
+    assert base_topics["calculus"] == {
+        "name": "base",
+        "topic": "calculus",
+        "correct": 0,
+        "lenient": 0,
+        "wrong": 1,
+        "timeouts": 0,
+        "errors": 0,
+        "questions": 1,
+    }
+    assert base_topics["algebra"] == {
+        "name": "base",
+        "topic": "algebra",
+        "correct": 1,
+        "lenient": 1,
+        "wrong": 0,
+        "timeouts": 0,
+        "errors": 0,
+        "questions": 1,
+    }
+    assert by_name["base"]["timeouts"] == 0
+    assert by_name["base"]["errors"] == 0
+    assert by_name["base"]["wrong"] == 1
 
 
 def test_numeric_answer_and_topic_are_kept(tmp_path: Path) -> None:
@@ -69,6 +107,131 @@ def test_numeric_answer_and_topic_are_kept(tmp_path: Path) -> None:
     assert load_problems(path) == [
         {"id": "p001", "topic": "calculus", "question": "Velocity at t = 3?", "answer": "-5.0"}
     ]
+
+
+def test_timeout_is_incorrect_and_the_next_question_still_runs() -> None:
+    rows = [
+        {"id": "a", "topic": "calculus", "question": "first", "answer": "9"},
+        {"id": "b", "topic": "calculus", "question": "second", "answer": "9"},
+    ]
+    seen: list[str] = []
+
+    def base(question: str) -> tuple[str, int | None]:
+        seen.append(question)
+        if question == "first":
+            raise RuntimeError("Ollama request failed: ReadTimeout")
+        return "9", None
+
+    report = score_rows(rows, _runners(base), base_model="qwen2.5:1.5b", tuned_model="stemmatrix", configs=("base",))
+    first, second = report["rows"]["base"]
+    assert seen == ["first", "second"]
+    assert first["status"] == "timeout"
+    assert first["correct"] is False
+    assert first["lenient"] is False
+    assert second["status"] == "ok"
+    assert second["correct"] is True
+    summary = report["configurations"][0]
+    assert summary["correct"] == 1
+    assert summary["wrong"] == 0
+    assert summary["timeouts"] == 1
+    assert summary["errors"] == 0
+
+
+def test_lenient_score_reads_the_last_number() -> None:
+    rows = [
+        {"id": "a", "topic": "calculus", "question": "one", "answer": "9"},
+        {"id": "b", "topic": "calculus", "question": "two", "answer": "9"},
+    ]
+    runners = _runners(lambda question: ("the answer is 9" if question == "one" else "Final answer: 4", None))
+    report = score_rows(rows, runners, base_model="base", tuned_model="tuned", configs=("base",))
+    first, second = report["rows"]["base"]
+    assert first["correct"] is False
+    assert first["lenient"] is True
+    assert second["correct"] is False
+    assert second["lenient"] is False
+    summary = report["configurations"][0]
+    assert summary["correct"] == 0
+    assert summary["lenient"] == 1
+    assert summary["wrong"] == 2
+    assert summary["timeouts"] == 0
+    assert summary["errors"] == 0
+
+
+def test_connection_failure_is_an_error_and_does_not_stop_the_run() -> None:
+    rows = [
+        {"id": "a", "topic": "physics", "question": "first", "answer": "9"},
+        {"id": "b", "topic": "physics", "question": "second", "answer": "9"},
+    ]
+
+    def base(question: str) -> tuple[str, int | None]:
+        if question == "first":
+            raise RuntimeError("Ollama request failed: ConnectError")
+        return "8", None
+
+    report = score_rows(rows, _runners(base), base_model="base", tuned_model="tuned", configs=("base",))
+    assert report["rows"]["base"][0]["status"] == "error"
+    assert report["rows"]["base"][1]["status"] == "ok"
+    assert report["configurations"][0]["errors"] == 1
+    assert report["configurations"][0]["wrong"] == 1
+    assert report["by_topic"][0]["errors"] == 1
+
+
+def test_resume_skips_a_finished_pair(tmp_path: Path) -> None:
+    rows = [
+        {"id": "a", "topic": "algebra", "question": "first", "answer": "9"},
+        {"id": "b", "topic": "algebra", "question": "second", "answer": "9"},
+    ]
+    checkpoint = tmp_path / "configurations.partial.jsonl"
+    finished = {
+        "configuration": "base",
+        "id": "a",
+        "topic": "algebra",
+        "question": "first",
+        "answer": "9",
+        "prediction": "9",
+        "status": "ok",
+        "correct": True,
+        "latency_ms": 12.0,
+        "repair_attempts": None,
+    }
+    checkpoint.write_text(json.dumps(finished) + "\n", encoding="utf-8")
+    seen: list[str] = []
+
+    def base(question: str) -> tuple[str, int | None]:
+        seen.append(question)
+        return "8", None
+
+    report = score_rows(
+        rows,
+        _runners(base),
+        base_model="base",
+        tuned_model="tuned",
+        configs=("base",),
+        checkpoint=checkpoint,
+        prior=load_checkpoint(checkpoint),
+    )
+    assert seen == ["second"]
+    assert report["rows"]["base"][0]["prediction"] == "9"
+    assert report["rows"]["base"][1]["prediction"] == "8"
+    lines = [json.loads(line) for line in checkpoint.read_text(encoding="utf-8").splitlines()]
+    assert [line["id"] for line in lines] == ["a", "b"]
+
+
+def test_limit_keeps_the_first_problems() -> None:
+    rows = [{"id": str(number), "question": "q", "answer": "1"} for number in range(4)]
+    assert [row["id"] for row in take_rows(rows, 2)] == ["0", "1"]
+    assert take_rows(rows, None) == rows
+    assert CONFIGURATIONS[0] == "base"
+
+
+def _runners(base):
+    def idle(question: str) -> tuple[str, int | None]:
+        del question
+        return "0", None
+
+    runners = {name: idle for name in CONFIGURATIONS}
+    runners["base"] = base
+    return runners
 
 
 def _write(directory: Path, rows: list[dict[str, str]]) -> Path:
