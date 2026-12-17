@@ -40,6 +40,18 @@ def _shown_question(question: str) -> str:
     return text
 
 
+def test_plural_eigenvalue_with_of_the_two_picks_the_largest():
+    question = "What is the bigger of the two eigenvalues of [[6, 0], [0, 1]]?"
+    assert math.isclose(float(_shown_question(question)), 6.0, rel_tol=1e-8, abs_tol=1e-12)
+    listed = map_question("What are the eigenvalues of [[6, 0], [0, 1]]?")
+    assert listed is not None
+    assert "extra_params" not in listed
+    assert interpret_question("What is the eigenvalue of [[6, 0], [0, 1]]?")["status"] == "needs_clarification"
+    assert interpret_question(
+        "What is the maximum and minimum eigenvalue of [[6, 0], [0, 1]]?"
+    )["status"] == "needs_clarification"
+
+
 def test_higher_derivative_at_a_point_uses_evaluate():
     assert math.isclose(
         float(_shown_question("What is the third derivative of s**5 when s = 2?")),

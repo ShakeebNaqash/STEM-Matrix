@@ -35,6 +35,7 @@ _ROUND = re.compile(
 _ALL = re.compile(r"\ball\b")
 _EIGEN_ONE = re.compile(r"\b(?:larger|largest|biggest|greatest|maximum|dominant)\b", re.I)
 _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
+_OF_TWO = re.compile(r"\bof\s+the\s+two\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
 _ORDER_WORD = {
     "second": 2,
@@ -121,10 +122,13 @@ def _eigenvalue(text: str) -> dict[str, object]:
     if text.count("[[") != 1:
         raise ValueError("eigenvalue question needs one matrix")
     lowered = text.lower()
-    wants_largest = _EIGEN_ONE.search(lowered) is not None
-    wants_all = "eigenvalues" in lowered or _ALL.search(lowered) is not None
-    if wants_largest and _EIGEN_OTHER.search(lowered) is not None:
+    plural = "eigenvalues" in lowered
+    of_two = _OF_TWO.search(lowered) is not None
+    superlative = _EIGEN_ONE.search(lowered) is not None
+    if _EIGEN_OTHER.search(lowered) is not None:
         raise ValueError("eigenvalue question does not say which one")
+    wants_largest = superlative or (plural and of_two)
+    wants_all = (plural or _ALL.search(lowered) is not None) and not wants_largest
     if not wants_largest and not wants_all:
         raise ValueError("eigenvalue question does not say which one")
     body: dict[str, object] = {
