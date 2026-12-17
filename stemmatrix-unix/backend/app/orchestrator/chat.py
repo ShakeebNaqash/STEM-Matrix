@@ -20,6 +20,7 @@ from app.orchestrator.model_client import ModelClient, model_is_configured
 from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
 from app.schemas.models import QuestionMode, SolverRequest
+from app.solvers.core_math import COMPLEX_EIGENVALUES
 from app.solvers.domain_stem import interpret_question
 from app.solvers.question_map import solver_text
 
@@ -133,6 +134,18 @@ class ChatPipeline:
             yield _done(None)
             return
         result = self.healer.solve(request, initial_model_answer=reasoning, question=question)
+        if result.status == "failed" and result.solver_result.error == COMPLEX_EIGENVALUES:
+            if isinstance(reasoning, str) and reasoning.strip():
+                yield _segment("seg-1", reasoning, "model", [])
+            yield (
+                "clarification",
+                {
+                    "message": "These eigenvalues are complex, so I can't pick a single largest real value.",
+                    "supported_patterns": ["the full list of eigenvalues"],
+                },
+            )
+            yield _done(None)
+            return
         for attempt in result.attempts:
             payload = attempt.model_dump()
             payload["solver"] = request.solver

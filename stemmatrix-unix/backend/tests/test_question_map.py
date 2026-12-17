@@ -47,6 +47,45 @@ def test_determinant_and_eigenvalue_questions_from_the_problem_file():
         _matches(problem_id)
 
 
+def test_largest_eigenvalue_is_numeric_and_the_list_is_kept():
+    expected = {"p076": 5.0, "p082": 11.0}
+    for problem_id, gold in expected.items():
+        question = _ROWS[problem_id]["question"]
+        mapped = interpret_question(question)
+        assert mapped["extra_params"] == {"select": "largest"}
+        body = {key: value for key, value in mapped.items() if key != "confidence"}
+        body["request_id"] = problem_id
+        response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+        assert response.status == "success"
+        assert response.numeric_result is not None
+        assert math.isclose(response.numeric_result, gold, rel_tol=1e-8, abs_tol=1e-12)
+        assert isinstance(response.result, list)
+        assert len(response.result) >= 2
+
+
+def test_all_eigenvalues_keep_the_list_without_a_single_number():
+    question = "Find the eigenvalues of the matrix [[4, 1], [2, 3]]."
+    mapped = interpret_question(question)
+    assert "extra_params" not in mapped
+    body = {key: value for key, value in mapped.items() if key != "confidence"}
+    body["request_id"] = "all-eigen"
+    response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+    assert response.status == "success"
+    assert response.numeric_result is None
+    assert isinstance(response.result, list)
+    assert len(response.result) == 2
+
+
+def test_complex_eigenvalues_are_rejected():
+    question = "What is the largest eigenvalue of the matrix [[0, -1], [1, 0]]?"
+    mapped = interpret_question(question)
+    body = {key: value for key, value in mapped.items() if key != "confidence"}
+    body["request_id"] = "complex-eigen"
+    response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+    assert response.status == "failed"
+    assert response.error == "Eigenvalues are complex"
+
+
 def test_ambiguous_question_stays_unmapped():
     mapped = interpret_question("Find the derivative of the curve and the line.")
     assert mapped["status"] == "needs_clarification"

@@ -188,6 +188,18 @@ def test_problem_path_accepts_a_solver_request_from_the_model() -> None:
     assert _by_name(events, "solver_result")[0]["status"] == "verified"
 
 
+def test_complex_eigenvalues_ask_for_clarification() -> None:
+    pipeline, _, calls = _pipeline(["maybe 4"])
+    question = "What is the largest eigenvalue of the matrix [[0, -1], [1, 0]]?"
+    events = list(pipeline.events(question))
+    assert calls == []
+    assert _by_name(events, "attempt") == []
+    assert _by_name(events, "segment")[0]["text"] == "maybe 4"
+    clarification = _by_name(events, "clarification")[0]
+    assert clarification["message"] == "These eigenvalues are complex, so I can't pick a single largest real value."
+    assert "solver" not in [item["source_type"] for item in _by_name(events, "segment")]
+
+
 def test_unmapped_problem_is_model_and_asks_for_clarification() -> None:
     pipeline, _, calls = _pipeline(["maybe 4"])
     events = list(pipeline.events("Calculate the eigenvalue of a matrix"))

@@ -19,6 +19,8 @@ from app.inputs.notation import FUNCTION_ARITY, NotationError, normalize_express
 from app.inputs.notation import split_equation as _split_equation
 from app.schemas.models import SolverRequest, SolverResponse, VerificationResult
 
+COMPLEX_EIGENVALUES = "Eigenvalues are complex"
+
 _BINOPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
            ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod}
 _UNOPS = {ast.UAdd: operator.pos, ast.USub: operator.neg}
@@ -457,6 +459,10 @@ class CoreMathSolver:
             elif op == "matrix_eigenvalues":
                 if A.shape[0] != A.shape[1]: raise ValueError("Eigenvalues require a square matrix")
                 result = [{"real": float(v.real), "imaginary": float(v.imag)} for v in np.linalg.eigvals(A)]
+                if r.extra_params.get("select") == "largest":
+                    if any(abs(item["imaginary"]) > 1e-8 for item in result):
+                        raise ValueError(COMPLEX_EIGENVALUES)
+                    numeric = max(item["real"] for item in result)
             elif op == "matrix_add":
                 B = np.asarray(r.extra_params.get("matrix_b"), dtype=float)
                 if B.shape != A.shape: raise ValueError("Matrices must have matching dimensions")

@@ -30,6 +30,7 @@ _DANGLING_POWER = re.compile(
 )
 _ASSIGN = re.compile(r"(?<![A-Za-z])([A-Za-z])\(\s*([A-Za-z])\s*\)\s*=\s*")
 _ROUND = re.compile(r"round to (\d+) decimal places", re.I)
+_ALL = re.compile(r"\ball\b")
 _PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
 _AT = re.compile(r"\bat\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
 _DIFF_OF = re.compile(r"d([A-Za-z])/d([A-Za-z])")
@@ -95,16 +96,21 @@ def _mentions_derivative(text: str) -> bool:
 
 
 def _eigenvalue(text: str) -> dict[str, object]:
-    lowered = text.lower()
-    if "larger" not in lowered and "largest" not in lowered:
-        raise ValueError("eigenvalue question does not say which one")
     if text.count("[[") != 1:
         raise ValueError("eigenvalue question needs one matrix")
-    return {
+    lowered = text.lower()
+    wants_largest = "larger" in lowered or "largest" in lowered
+    wants_all = "eigenvalues" in lowered or _ALL.search(lowered) is not None
+    if not wants_largest and not wants_all:
+        raise ValueError("eigenvalue question does not say which one")
+    body: dict[str, object] = {
         "solver": "matrix_eigenvalues",
         "matrix": _matrix(text),
         "confidence": "template",
     }
+    if wants_largest:
+        body["extra_params"] = {"select": "largest"}
+    return body
 
 
 def _determinant(text: str) -> dict[str, object]:
@@ -330,29 +336,12 @@ def _bound(text: str) -> float:
 
 
 def _selected_number(question: str, response: SolverResponse) -> float | None:
-    if response.solver == "matrix_eigenvalues":
-        return _largest_real(response.result)
     if response.numeric_result is None:
         return None
     number = float(response.numeric_result)
     if not math.isfinite(number):
         return None
     return number
-
-
-def _largest_real(result: object) -> float:
-    if not isinstance(result, list) or not result:
-        raise ValueError("eigenvalues are missing")
-    values: list[float] = []
-    for item in result:
-        if not isinstance(item, dict):
-            raise ValueError("eigenvalue entry is not a number")
-        real = float(item["real"])
-        imag = float(item["imaginary"])
-        if not math.isfinite(real) or not math.isfinite(imag) or abs(imag) > 1e-8:
-            raise ValueError("eigenvalue is not real")
-        values.append(real)
-    return max(values)
 
 
 def _round_digits(question: str) -> int | None:
