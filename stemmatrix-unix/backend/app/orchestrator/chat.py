@@ -14,8 +14,6 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Never
 
-from pydantic import ValidationError
-
 from app.orchestrator.model_client import ModelClient, model_is_configured
 from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
@@ -23,6 +21,7 @@ from app.schemas.models import QuestionMode, SolverRequest
 from app.solvers.core_math import COMPLEX_EIGENVALUES
 from app.solvers.domain_stem import interpret_question
 from app.solvers.question_map import solver_text
+from app.solvers.request_fallback import PreparedCalculation, RequestModel, prepare_model, prepare_regex, question_can_fallback
 
 _FINETUNE = Path(__file__).resolve().parents[4] / "finetune"
 if str(_FINETUNE) not in sys.path:
@@ -48,11 +47,13 @@ class ChatPipeline:
         search: SearchFn,
         model: ModelClient | None,
         healer: SelfHealingSolver,
+        request_model: RequestModel | None = None,
     ) -> None:
         self.router = router
         self.search = search
         self.model = model
         self.healer = healer
+        self.request_model = request_model
 
     def events(
         self,
@@ -67,14 +68,30 @@ class ChatPipeline:
         if mode == "out_of_scope":
             yield from _out_of_scope(message_id)
             return
+        prepared = self._calculation(question)
+        if prepared is not None:
+            yield from self._solve(message_id, question, prepared)
+            return
         if mode == "textbook_qa":
             yield from self._textbook(message_id, question, book_id=book_id, subject=subject)
             return
         if mode == "problem_solving":
-            yield from self._problem(message_id, question)
+            yield from self._unmapped(message_id, question)
             return
         unexpected: Never = mode
         raise RuntimeError(unexpected)
+
+    def _calculation(self, question: str) -> PreparedCalculation | None:
+        """Regex mapper first. The copy model runs only when that returns nothing."""
+        prepared = prepare_regex(question)
+        if prepared is not None:
+            return prepared
+        if self.request_model is None or not question_can_fallback(question):
+            return None
+        payload = self.request_model.ask(question)
+        if payload is None:
+            return None
+        return prepare_model(question, payload)
 
     def _textbook(
         self,
@@ -112,7 +129,19 @@ class ChatPipeline:
         yield _segment("seg-1", answer, source_type, citations)
         yield _done(None)
 
-    def _problem(self, message_id: str, question: str) -> Iterator[ChatEvent]:
+    def _unmapped(self, message_id: str, question: str) -> Iterator[ChatEvent]:
+        mapped = interpret_question(question)
+        yield _meta(message_id, "problem_solving")
+        yield (
+            "clarification",
+            {
+                "message": str(mapped.get("message", "")),
+                "supported_patterns": list(mapped.get("supported_patterns") or []),
+            },
+        )
+        yield _done(None)
+
+    def _solve(self, message_id: str, question: str, prepared: PreparedCalculation) -> Iterator[ChatEvent]:
         yield _meta(message_id, "problem_solving")
         reasoning: str | None = None
         if model_is_configured(self.model):
@@ -120,18 +149,7 @@ class ChatPipeline:
                 reasoning = self._ask(question, context="")
             except RuntimeError:
                 reasoning = None
-        request = _solver_request(question, reasoning)
-        if request is None:
-            mapped = interpret_question(question)
-            yield (
-                "clarification",
-                {
-                    "message": str(mapped.get("message", "")),
-                    "supported_patterns": list(mapped.get("supported_patterns") or []),
-                },
-            )
-            yield _done(None)
-            return
+        request = prepared.request
         result = self.healer.solve(request, initial_model_answer=reasoning, question=question)
         if result.status == "failed" and result.solver_result.error == COMPLEX_EIGENVALUES:
             yield (
@@ -152,12 +170,26 @@ class ChatPipeline:
         exact = solver_text(question, result.solver_result) or result.solver_result.exact_result
         segment_id = 1
         if result.status == "verified" and exact:
-            yield _segment(f"seg-{segment_id}", exact, "solver", [])
+            yield _segment(
+                f"seg-{segment_id}",
+                exact,
+                "solver",
+                [],
+                interpretation=prepared.reading,
+                request_source=prepared.source,
+            )
         elif result.status == "solver_result_unmatched" and exact:
             if isinstance(last_model, str) and last_model.strip():
                 yield _segment(f"seg-{segment_id}", last_model, "model", [])
                 segment_id += 1
-            yield _segment(f"seg-{segment_id}", exact, "solver", [])
+            yield _segment(
+                f"seg-{segment_id}",
+                exact,
+                "solver",
+                [],
+                interpretation=prepared.reading,
+                request_source=prepared.source,
+            )
         outcome: dict[str, Any] = {
             "status": result.status,
             "solver_result": result.solver_result.model_dump(mode="json"),
@@ -198,16 +230,21 @@ def _segment(
     text: str,
     source_type: str,
     citations: list[dict[str, Any]],
+    *,
+    interpretation: str | None = None,
+    request_source: str | None = None,
 ) -> ChatEvent:
-    return (
-        "segment",
-        {
-            "id": segment_id,
-            "text": text,
-            "source_type": source_type,
-            "citations": citations,
-        },
-    )
+    payload: dict[str, Any] = {
+        "id": segment_id,
+        "text": text,
+        "source_type": source_type,
+        "citations": citations,
+    }
+    if interpretation:
+        payload["interpretation"] = interpretation
+    if request_source:
+        payload["request_source"] = request_source
+    return ("segment", payload)
 
 
 def _done(note: str | None) -> ChatEvent:
@@ -275,33 +312,6 @@ def _citation_check(answer: str, hits: list[dict[str, object]]) -> tuple[str, li
             }
         )
     return "textbook", citations
-
-
-def _solver_request(question: str, reasoning: str | None) -> SolverRequest | None:
-    parsed = _request_from_json(reasoning)
-    if parsed is not None:
-        return parsed
-    mapped = interpret_question(question)
-    if mapped.get("status") == "needs_clarification":
-        return None
-    body = {key: value for key, value in mapped.items() if key != "confidence"}
-    body.setdefault("request_id", uuid.uuid4().hex)
-    try:
-        return SolverRequest.model_validate(body)
-    except ValidationError:
-        return None
-
-
-def _request_from_json(reasoning: str | None) -> SolverRequest | None:
-    if reasoning is None:
-        return None
-    text = reasoning.strip()
-    if not text.startswith("{"):
-        return None
-    try:
-        return SolverRequest.model_validate_json(text)
-    except (ValidationError, json.JSONDecodeError, ValueError):
-        return None
 
 
 def _attempt_params(request: SolverRequest) -> dict[str, str | int | float | bool]:

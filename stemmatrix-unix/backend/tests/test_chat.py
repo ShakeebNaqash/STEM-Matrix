@@ -27,7 +27,24 @@ HIT = {
 }
 
 
-def _pipeline(answers: list[str], hits: list[dict[str, object]] | None = None, max_attempts: int = 2):
+class RecordingRequestModel:
+    def __init__(self, payloads: list[dict[str, str] | None] | None = None) -> None:
+        self.questions: list[str] = []
+        self.payloads = list(payloads or [])
+
+    def ask(self, question: str) -> dict[str, str] | None:
+        self.questions.append(question)
+        if not self.payloads:
+            return None
+        return self.payloads.pop(0)
+
+
+def _pipeline(
+    answers: list[str],
+    hits: list[dict[str, object]] | None = None,
+    max_attempts: int = 2,
+    request_payloads: list[dict[str, str] | None] | None = None,
+):
     calls: list[dict[str, object]] = []
 
     def search(query: str, **kwargs: object) -> list[dict[str, object]]:
@@ -35,8 +52,10 @@ def _pipeline(answers: list[str], hits: list[dict[str, object]] | None = None, m
         return list(hits or [])
 
     mock = ScriptedMockModelClient(answers)
+    reader = RecordingRequestModel(request_payloads)
     healer = SelfHealingSolver(SolverDispatcher(), model_client=mock, max_attempts=max_attempts)
-    return ChatPipeline(QuestionRouter(), search, mock, healer), mock, calls
+    pipeline = ChatPipeline(QuestionRouter(), search, mock, healer, request_model=reader)
+    return pipeline, mock, calls
 
 
 def _by_name(events: list[tuple[str, dict]], name: str) -> list[dict]:
@@ -148,6 +167,8 @@ def test_problem_path_verifies_on_retry_and_feeds_the_solver_result_back() -> No
         "text": "6",
         "source_type": "solver",
         "citations": [],
+        "interpretation": "force from mass 2 kg and acceleration 3 m/s^2",
+        "request_source": "regex",
     }]
     assert _by_name(events, "solver_result")[0]["status"] == "verified"
     assert events[0][1]["mode"] == "problem_solving"
@@ -279,6 +300,78 @@ def test_live_model_chat_skips_when_unavailable() -> None:
     assert "No SLM client is configured" not in text
     assert not text.startswith("Ollama")
     assert segments[0]["source_type"] in {"textbook", "model"}
+
+
+def test_regex_shows_the_interpreted_request_and_skips_the_copy_model() -> None:
+    pipeline, _, calls = _pipeline(["8"])
+    question = "What is the derivative of n**2 at n = 4?"
+    events = list(pipeline.events(question))
+    assert calls == []
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"] == "8"
+    assert segment["interpretation"] == "derivative of n**2 at n = 4"
+    assert segment["request_source"] == "regex"
+    assert "Request read by the model" not in str(events)
+
+
+def test_the_copy_model_runs_when_the_router_has_no_cue() -> None:
+    question = "A particle has position p(t) = 5*t**2 - t. Find its speed at t = 2."
+    assert QuestionRouter().route(question).mode == "textbook_qa"
+    payload = {
+        "operation": "derivative",
+        "expression": "5*t**2 - t",
+        "variable": "t",
+        "lower": "",
+        "upper": "",
+        "point": "2",
+        "matrix": "",
+        "rounding": "",
+        "select": "",
+    }
+    pipeline, _, calls = _pipeline(["19"], request_payloads=[payload])
+    events = list(pipeline.events(question))
+    assert calls == []
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == [question]
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"] == "19"
+    assert segment["source_type"] == "solver"
+    assert segment["interpretation"] == "derivative of 5*t**2 - t at t = 2"
+    assert segment["request_source"] == "model"
+
+
+def test_conceptual_questions_produce_no_solver_number() -> None:
+    questions = (
+        "What is the chain rule?",
+        "Explain what a determinant means.",
+        "What does an eigenvalue represent?",
+        "Describe the idea of a limit.",
+        "What is integration by parts?",
+        "Explain the mean value theorem.",
+        "What is a partial derivative in words?",
+        "How should a student think about a matrix inverse?",
+        "What does divergence mean for a vector field?",
+        "Explain what a basis of a vector space is.",
+        "What is the difference between speed and velocity?",
+        "Describe continuity in plain language.",
+        "What does a gradient point toward?",
+        "Explain why a definite integral can measure area.",
+        "What is the fundamental theorem of calculus?",
+    )
+    pipeline, _, calls = _pipeline(["It is a definition from the textbook."] * len(questions))
+    for question in questions:
+        events = list(pipeline.events(question))
+        solver_segments = [item for item in _by_name(events, "segment") if item["source_type"] == "solver"]
+        assert solver_segments == [], question
+        assert _by_name(events, "solver_result") == [], question
+    assert all(item["mode"] == "hybrid" for item in calls)
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == []
 
 
 def _parse_sse(text: str) -> list[tuple[str, dict]]:
