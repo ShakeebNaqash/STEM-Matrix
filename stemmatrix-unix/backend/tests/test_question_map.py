@@ -6,7 +6,7 @@ from app.orchestrator.router import QuestionRouter
 from app.schemas.models import SolverRequest, SolverResponse
 from app.solvers.dispatcher import SolverDispatcher
 from app.solvers.domain_stem import interpret_question
-from app.solvers.question_map import solver_text
+from app.solvers.question_map import map_question, solver_text
 
 _PROBLEMS = Path(__file__).resolve().parents[3] / "eval" / "data" / "problems.jsonl"
 _ROWS = {
@@ -105,6 +105,32 @@ def test_solver_text_shows_at_most_12_significant_digits():
     )
     assert solver_text("Evaluate the integral of x from 0 to 1.", one) == "1"
     assert one.exact_result == "1.00000000000000"
+
+
+def test_det_and_largest_eigenvalue_synonyms():
+    det = "Compute the det of [[6, 1], [2, 4]]."
+    assert QuestionRouter().route(det).mode == "problem_solving"
+    mapped = interpret_question(det)
+    assert mapped.get("solver") == "matrix_determinant"
+    body = {key: value for key, value in mapped.items() if key != "confidence"}
+    body["request_id"] = "det-word"
+    response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+    assert response.numeric_result is not None
+    assert math.isclose(response.numeric_result, 22.0, rel_tol=1e-8, abs_tol=1e-12)
+    for word in ("biggest", "greatest", "maximum", "dominant"):
+        question = f"What is the {word} eigenvalue of [[5, 0], [0, 2]]?"
+        mapped = interpret_question(question)
+        assert mapped.get("extra_params") == {"select": "largest"}
+        body = {key: value for key, value in mapped.items() if key != "confidence"}
+        body["request_id"] = word
+        response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+        assert response.numeric_result is not None
+        assert math.isclose(response.numeric_result, 5.0, rel_tol=1e-8, abs_tol=1e-12)
+    bars = "What is |A| for A = [[2, 1], [3, 5]]?"
+    assert map_question(bars) is None
+    assert QuestionRouter().route(bars).mode == "textbook_qa"
+    both = "What is the maximum and minimum eigenvalue of [[5, 0], [0, 2]]?"
+    assert interpret_question(both)["status"] == "needs_clarification"
 
 
 def test_constant_expressions_work_as_integral_bounds():

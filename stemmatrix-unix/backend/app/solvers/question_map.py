@@ -31,6 +31,9 @@ _DANGLING_POWER = re.compile(
 _ASSIGN = re.compile(r"(?<![A-Za-z])([A-Za-z])\(\s*([A-Za-z])\s*\)\s*=\s*")
 _ROUND = re.compile(r"round to (\d+) decimal places", re.I)
 _ALL = re.compile(r"\ball\b")
+_EIGEN_ONE = re.compile(r"\b(?:larger|largest|biggest|greatest|maximum|dominant)\b", re.I)
+_EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
+_DET = re.compile(r"\bdet\b", re.I)
 _PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
 _AT = re.compile(r"\bat\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
 _DIFF_OF = re.compile(r"d([A-Za-z])/d([A-Za-z])")
@@ -70,7 +73,8 @@ def _mentions_eigenvalue(text: str) -> bool:
 
 
 def _mentions_determinant(text: str) -> bool:
-    return "determinant" in text.lower()
+    lowered = text.lower()
+    return "determinant" in lowered or _DET.search(lowered) is not None
 
 
 def _mentions_integral(text: str) -> bool:
@@ -92,8 +96,10 @@ def _eigenvalue(text: str) -> dict[str, object]:
     if text.count("[[") != 1:
         raise ValueError("eigenvalue question needs one matrix")
     lowered = text.lower()
-    wants_largest = "larger" in lowered or "largest" in lowered
+    wants_largest = _EIGEN_ONE.search(lowered) is not None
     wants_all = "eigenvalues" in lowered or _ALL.search(lowered) is not None
+    if wants_largest and _EIGEN_OTHER.search(lowered) is not None:
+        raise ValueError("eigenvalue question does not say which one")
     if not wants_largest and not wants_all:
         raise ValueError("eigenvalue question does not say which one")
     body: dict[str, object] = {
