@@ -1,4 +1,4 @@
-import type { ResultDisplay } from "@/lib/types";
+import type { AnswerSegment, ChatMessage, ResultDisplay } from "@/lib/types";
 
 const CLARIFICATION_FALLBACK =
   "I couldn't turn that into a calculation I can check. Include the values and their units.";
@@ -22,6 +22,14 @@ export function toResultDisplay(
   const fromObject = asObject(value);
   if (fromObject) return fromObject;
   return { kind: "text", value: compactJson(value) };
+}
+
+export function answerSegments(
+  message: Pick<ChatMessage, "segments" | "clarification" | "outcome">,
+): AnswerSegment[] {
+  if (message.clarification) return [];
+  if (message.outcome?.status === "failed") return [];
+  return message.segments;
 }
 
 export function explainSolverError(error: string): string {

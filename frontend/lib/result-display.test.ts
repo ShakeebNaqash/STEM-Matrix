@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toResultDisplay } from "@/lib/result-display";
+import { answerSegments, toResultDisplay } from "@/lib/result-display";
+import type { AnswerSegment, SolverOutcome } from "@/lib/types";
 
 const forceDetails = {
   unit: "N",
@@ -10,6 +11,14 @@ const forceDetails = {
     ],
   },
 };
+
+function segment(sourceType: AnswerSegment["sourceType"], text: string): AnswerSegment {
+  return { id: sourceType, text, sourceType, citations: [] };
+}
+
+function outcome(status: SolverOutcome["status"], error?: string): SolverOutcome {
+  return { status, solver: "evaluate", display: null, ...(error ? { error } : {}) };
+}
 
 describe("toResultDisplay", () => {
   it("formats a number with its unit and keeps integers exact", () => {
@@ -126,6 +135,15 @@ describe("toResultDisplay", () => {
       kind: "number",
       value: "1.23457 × 10^8",
     });
+  });
+
+  it("hides model text when the question is unclear or the solver fails", () => {
+    const model = segment("model", "Final answer: 4");
+    const solver = segment("solver", "6");
+    expect(answerSegments({ segments: [model], clarification: { message: "Need the function.", patterns: [] } })).toEqual([]);
+    expect(answerSegments({ segments: [model, solver], outcome: outcome("failed", "division by zero") })).toEqual([]);
+    expect(answerSegments({ segments: [model, solver], outcome: outcome("unmatched") })).toEqual([model, solver]);
+    expect(answerSegments({ segments: [solver], outcome: outcome("verified") })).toEqual([solver]);
   });
 
   it("falls back to compact JSON for an unknown shape", () => {
