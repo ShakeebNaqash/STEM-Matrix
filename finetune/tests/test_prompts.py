@@ -1,4 +1,6 @@
 from prompts import build_messages
+from prompts import MODEL_CONTEXT_TOKENS
+from prompts import PROMPT_TOKEN_LIMIT
 from prompts import fit_passages
 from prompts import completion_label_mask
 from prompts import examples_over_max_length
@@ -131,10 +133,12 @@ def test_long_retrieval_stays_under_the_context_limit():
         for index in range(1, 6)
     ]
     question = "What do the limit laws say?"
-    assert len(_words(render_prompt(question, passages))) >= 4096
-    fitted = fit_passages(question, passages, _words, context_limit=4096)
+    assert MODEL_CONTEXT_TOKENS - PROMPT_TOKEN_LIMIT >= 700
+    assert len(_words(render_prompt(question, passages))) >= MODEL_CONTEXT_TOKENS
+    fitted = fit_passages(question, passages, _words)
     rendered = render_prompt(question, fitted)
-    assert len(_words(rendered)) < 4096
+    assert len(_words(rendered)) <= PROMPT_TOKEN_LIMIT
+    assert len(_words(rendered)) <= MODEL_CONTEXT_TOKENS - 700
     assert fitted
     joined = " ".join(str(item.get("text") or "") for item in fitted)
     original = " ".join(str(item["text"]) for item in passages)

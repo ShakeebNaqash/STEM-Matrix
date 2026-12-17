@@ -38,8 +38,8 @@ ABSTAIN_TEXT = "The provided books do not cover this."
 DEFAULT_K = 5
 CHUNK_TOKEN_BUDGET = 300
 MODEL_CONTEXT_TOKENS = 4096
-# Stay under the model context after Ollama applies its chat template.
-PROMPT_TOKEN_LIMIT = MODEL_CONTEXT_TOKENS - 32
+# The context holds the prompt and the reply. Leave at least 700 tokens for the reply.
+PROMPT_TOKEN_LIMIT = MODEL_CONTEXT_TOKENS - 700
 Encode = Callable[[str], list]
 
 
