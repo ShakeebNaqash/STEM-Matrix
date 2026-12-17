@@ -28,10 +28,10 @@ DEFAULT_PROBLEMS = ROOT / "eval" / "data" / "problems.jsonl"
 TOPICS = ("calculus", "physics", "algebra", "statistics")
 
 
-def load_problems(path: Path) -> list[dict[str, Any]]:
+def load_problems(path: Path, *, expect_count: int | None = None) -> list[dict[str, Any]]:
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if len(rows) != 89:
-        raise SystemExit(f"expected 89 problems, found {len(rows)}")
+    if expect_count is not None and len(rows) != expect_count:
+        raise SystemExit(f"expected {expect_count} problems, found {len(rows)}")
     return rows
 
 
@@ -86,7 +86,8 @@ def _by_topic(items: list[dict[str, Any]]) -> Counter[str]:
 
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PROBLEMS
-    buckets = classify(load_problems(path))
+    expect_count = 89 if len(sys.argv) <= 1 else None
+    buckets = classify(load_problems(path, expect_count=expect_count))
     print("topic\trouted_mapped\tmatch\tdiffer\tunmapped")
     mapped = _by_topic(buckets["routed_mapped"])
     match = _by_topic(buckets["match"])
@@ -104,6 +105,11 @@ def main() -> int:
     for item in buckets["differ"]:
         print(f"{item['id']}\t{item['topic']}\tgold={item['gold']}\tsolver={item['shown']}\traw={item['numeric']}")
     if not buckets["differ"]:
+        print("none")
+    print("unmapped")
+    for item in buckets["unmapped"]:
+        print(f"{item['id']}\t{item['topic']}\tgold={item['gold']}\tsolver={item['shown']}")
+    if not buckets["unmapped"]:
         print("none")
     return 0
 
