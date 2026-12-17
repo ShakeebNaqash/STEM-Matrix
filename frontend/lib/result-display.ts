@@ -24,6 +24,18 @@ export function toResultDisplay(
   return { kind: "text", value: compactJson(value) };
 }
 
+export const MODEL_REQUEST_LABEL = "Request read by the model, number calculated by the solver";
+
+export function solverPreface(
+  segment: Pick<AnswerSegment, "interpretation" | "requestSource">,
+): string[] {
+  const reading = segment.interpretation?.trim();
+  if (!reading) return [];
+  const lines = [`Interpreted as: ${reading}`];
+  if (segment.requestSource === "model") lines.push(MODEL_REQUEST_LABEL);
+  return lines;
+}
+
 export function answerSegments(
   message: Pick<ChatMessage, "segments" | "clarification" | "outcome">,
 ): AnswerSegment[] {

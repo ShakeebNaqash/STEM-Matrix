@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerSegments, toResultDisplay } from "@/lib/result-display";
+import { MODEL_REQUEST_LABEL, answerSegments, solverPreface, toResultDisplay } from "@/lib/result-display";
 import type { AnswerSegment, SolverOutcome } from "@/lib/types";
 
 const forceDetails = {
@@ -135,6 +135,17 @@ describe("toResultDisplay", () => {
       kind: "number",
       value: "1.23457 × 10^8",
     });
+  });
+
+  it("shows the interpreted request, and the model label only on the model path", () => {
+    expect(solverPreface({ interpretation: "derivative of n**2 at n = 4", requestSource: "regex" })).toEqual([
+      "Interpreted as: derivative of n**2 at n = 4",
+    ]);
+    expect(solverPreface({ interpretation: "derivative of 5*t**2 - t at t = 2", requestSource: "model" })).toEqual([
+      "Interpreted as: derivative of 5*t**2 - t at t = 2",
+      MODEL_REQUEST_LABEL,
+    ]);
+    expect(solverPreface({ interpretation: "  ", requestSource: "model" })).toEqual([]);
   });
 
   it("hides model text when the question is unclear or the solver fails", () => {

@@ -240,6 +240,12 @@ function adaptSegment(data: unknown): ChatStreamEvent | null {
   }
   const segment: AnswerSegment = { id: data.id, text: data.text, sourceType, citations };
   if (typeof data.display_math === "string") segment.displayMath = data.display_math;
+  if (typeof data.interpretation === "string" && data.interpretation.trim()) {
+    segment.interpretation = data.interpretation.trim();
+  }
+  if (data.request_source === "regex" || data.request_source === "model") {
+    segment.requestSource = data.request_source;
+  }
   return { event: "segment", data: segment };
 }
 

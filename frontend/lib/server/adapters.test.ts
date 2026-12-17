@@ -112,6 +112,28 @@ describe("live sources", () => {
       text: "A vertical asymptote is a line.",
     });
   });
+
+  it("keeps the interpreted request on a solver segment", () => {
+    const event = adaptChatMessage(message("segment", {
+      id: "seg-1",
+      text: "19",
+      source_type: "solver",
+      citations: [],
+      interpretation: "derivative of 5*t**2 - t at t = 2",
+      request_source: "model",
+    }));
+    expect(event).toEqual({
+      event: "segment",
+      data: {
+        id: "seg-1",
+        text: "19",
+        sourceType: "solver",
+        citations: [],
+        interpretation: "derivative of 5*t**2 - t at t = 2",
+        requestSource: "model",
+      },
+    });
+  });
 });
 
 describe("indexed book menu", () => {

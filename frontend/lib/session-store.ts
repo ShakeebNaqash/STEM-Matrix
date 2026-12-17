@@ -260,6 +260,12 @@ function readSegment(value: unknown): AnswerSegment | null {
   const citations = collect(value.citations, readCitation);
   const segment: AnswerSegment = { id: value.id, text: value.text, sourceType, citations };
   if (typeof value.displayMath === "string") segment.displayMath = value.displayMath;
+  if (typeof value.interpretation === "string" && value.interpretation.trim()) {
+    segment.interpretation = value.interpretation.trim();
+  }
+  if (value.requestSource === "regex" || value.requestSource === "model") {
+    segment.requestSource = value.requestSource;
+  }
   return segment;
 }
 

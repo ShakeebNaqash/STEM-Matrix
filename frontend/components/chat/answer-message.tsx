@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { modeLabel, sourceBorder } from "@/lib/format";
-import { answerSegments } from "@/lib/result-display";
+import { answerSegments, solverPreface } from "@/lib/result-display";
 import type { AnswerSegment, ChatMessage, Citation } from "@/lib/types";
 import { cn } from "cn";
 
@@ -265,6 +265,11 @@ function SegmentBlock({
   return (
     <section className={cn("border-l-2 pl-4", hideSolver ? "border-border" : sourceBorder(segment.sourceType))}>
       {hideSolver ? null : <SourceBadge source={segment.sourceType} />}
+      {solverPreface(segment).map((line) => (
+        <p key={line} className="mt-2 text-sm leading-6 text-muted-foreground">
+          {line}
+        </p>
+      ))}
       <MathText text={segment.text} className="font-reading mt-2 text-[1.05rem] leading-7" />
       {segment.displayMath ? <MathText text={`$$${segment.displayMath}$$`} className="font-reading" /> : null}
       {segment.citations.length > 0 ? (
