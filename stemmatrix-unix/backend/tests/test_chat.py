@@ -194,23 +194,34 @@ def test_complex_eigenvalues_ask_for_clarification() -> None:
     events = list(pipeline.events(question))
     assert calls == []
     assert _by_name(events, "attempt") == []
-    assert _by_name(events, "segment")[0]["text"] == "maybe 4"
+    assert _by_name(events, "segment") == []
     clarification = _by_name(events, "clarification")[0]
     assert clarification["message"] == "These eigenvalues are complex, so I can't pick a single largest real value."
     assert "solver" not in [item["source_type"] for item in _by_name(events, "segment")]
 
 
-def test_unmapped_problem_is_model_and_asks_for_clarification() -> None:
+def test_unmapped_problem_asks_for_clarification_without_the_model_text() -> None:
     pipeline, _, calls = _pipeline(["maybe 4"])
     events = list(pipeline.events("Calculate the eigenvalue of a matrix"))
     assert calls == []
     assert _by_name(events, "attempt") == []
-    segment = _by_name(events, "segment")[0]
-    assert segment["source_type"] == "model"
-    assert segment["text"] == "maybe 4"
+    assert _by_name(events, "segment") == []
     clarification = _by_name(events, "clarification")[0]
     assert clarification["message"]
     assert clarification["supported_patterns"]
+    assert "maybe 4" not in str(events)
+
+
+def test_failed_solver_shows_the_failure_and_not_the_model_number() -> None:
+    pipeline, _, calls = _pipeline(["Final answer: 0"])
+    events = list(pipeline.events("What is the integral of 1/t from -2 to 2?"))
+    assert calls == []
+    assert _by_name(events, "segment") == []
+    outcome = _by_name(events, "solver_result")[0]
+    assert outcome["status"] == "failed"
+    assert outcome["note"] == "Solver did not produce a usable result; it is not labelled verified."
+    assert "Final answer: 0" not in str(events)
+    assert _by_name(events, "done")[0]["note"] == outcome["note"]
 
 
 def test_chat_route_streams_the_textbook_events(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -122,8 +122,6 @@ class ChatPipeline:
                 reasoning = None
         request = _solver_request(question, reasoning)
         if request is None:
-            if reasoning:
-                yield _segment("seg-1", reasoning, "model", [])
             mapped = interpret_question(question)
             yield (
                 "clarification",
@@ -136,8 +134,6 @@ class ChatPipeline:
             return
         result = self.healer.solve(request, initial_model_answer=reasoning, question=question)
         if result.status == "failed" and result.solver_result.error == COMPLEX_EIGENVALUES:
-            if isinstance(reasoning, str) and reasoning.strip():
-                yield _segment("seg-1", reasoning, "model", [])
             yield (
                 "clarification",
                 {
@@ -162,8 +158,6 @@ class ChatPipeline:
                 yield _segment(f"seg-{segment_id}", last_model, "model", [])
                 segment_id += 1
             yield _segment(f"seg-{segment_id}", exact, "solver", [])
-        elif isinstance(last_model, str) and last_model.strip():
-            yield _segment(f"seg-{segment_id}", last_model, "model", [])
         outcome: dict[str, Any] = {
             "status": result.status,
             "solver_result": result.solver_result.model_dump(mode="json"),
