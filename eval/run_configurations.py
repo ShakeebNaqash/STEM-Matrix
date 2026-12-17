@@ -1,8 +1,7 @@
 """Run the four answer configurations on a held-out problem set.
 
 The set is JSONL with question and answer on each row. answer is the gold
-final value, such as 9 or -63.4. This file is not in the repo. The training
-JSONL files are not a substitute.
+final value, such as 9 or -63.4. The training JSONL files are not a substitute.
 
     stemmatrix-unix/backend/.venv/bin/python eval/run_configurations.py
 
@@ -11,8 +10,9 @@ model, the fine-tuned model, or the retrieval index is missing. It does not
 write scores in that case.
 
 A finished run writes eval/results/configurations.json and
-eval/results/configurations.md. Accuracy counts a prediction only when
-parse_numeric_answer reads both the gold value and the model text.
+eval/results/configurations.md. Strict accuracy counts a prediction only when
+parse_numeric_answer reads both the gold value and the model text. Lenient
+accuracy uses the last number in the reply. Timeouts and errors stay separate.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import os
+import re
 import statistics
 import sys
 import time
@@ -47,6 +48,9 @@ from prompts import passage_input  # noqa: E402
 CONFIGURATIONS = ("base", "base_retrieval", "finetuned_retrieval", "stemmatrix")
 DEFAULT_PROBLEMS = ROOT / "eval" / "data" / "problems.jsonl"
 DEFAULT_RESULTS = ROOT / "eval" / "results"
+DEFAULT_TIMEOUT_S = 180.0
+DEFAULT_NUM_PREDICT = 512
+PARTIAL_NAME = "configurations.partial.jsonl"
 AnswerFn = Callable[[str], tuple[str, int | None]]
 
 
@@ -57,7 +61,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base-model", default=os.environ.get("STEMMATRIX_BASE_MODEL", "qwen2.5:1.5b"))
     parser.add_argument("--tuned-model", default=os.environ.get("OLLAMA_MODEL", "stemmatrix"))
     parser.add_argument("--host", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
+    parser.add_argument("--limit", type=_positive_int, default=None)
+    parser.add_argument("--config", choices=CONFIGURATIONS, default=None)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
+
+    timeout_s = _env_float("OLLAMA_TIMEOUT", DEFAULT_TIMEOUT_S)
+    num_predict = _env_int("OLLAMA_NUM_PREDICT", DEFAULT_NUM_PREDICT)
+    temperature = _env_float("OLLAMA_TEMPERATURE", 0.2)
+    configs = (args.config,) if args.config else CONFIGURATIONS
+    print(
+        "settings "
+        f"timeout_s={timeout_s:g} num_predict={num_predict} temperature={temperature:g} "
+        f"base_model={args.base_model} tuned_model={args.tuned_model} "
+        f"limit={args.limit if args.limit is not None else 'all'} "
+        f"configurations={','.join(configs)}"
+    )
 
     reason = readiness(
         problems=args.problems,
@@ -70,16 +89,36 @@ def main(argv: list[str] | None = None) -> int:
         print(reason)
         return 2
 
-    rows = load_problems(args.problems)
+    rows = take_rows(load_problems(args.problems), args.limit)
+    partial = args.out_dir / PARTIAL_NAME
+    if args.resume:
+        try:
+            prior = load_checkpoint(partial)
+        except ValueError as exc:
+            print("not run")
+            print(str(exc))
+            return 2
+    else:
+        prior = {}
+        if partial.is_file():
+            partial.unlink()
     report = run_configurations(
         rows,
         host=args.host.rstrip("/"),
         base_model=args.base_model,
         tuned_model=args.tuned_model,
+        timeout_s=timeout_s,
+        num_predict=num_predict,
+        temperature=temperature,
+        configs=configs,
+        checkpoint=partial,
+        prior=prior,
     )
     write_report(report, args.out_dir)
+    print(markdown_table(report), end="")
     print(f"Wrote {args.out_dir / 'configurations.json'}")
     print(f"Wrote {args.out_dir / 'configurations.md'}")
+    print(f"Wrote {partial}")
     return 0
 
 
@@ -159,17 +198,39 @@ def model_listed(names: list[str], wanted: str) -> bool:
     return any(name in accepted for name in names)
 
 
+def take_rows(rows: list[dict[str, str]], limit: int | None) -> list[dict[str, str]]:
+    if limit is None:
+        return rows
+    return rows[:limit]
+
+
 def run_configurations(
     rows: list[dict[str, str]],
     *,
     host: str,
     base_model: str,
     tuned_model: str,
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+    num_predict: int = DEFAULT_NUM_PREDICT,
+    temperature: float = 0.2,
+    configs: tuple[str, ...] = CONFIGURATIONS,
+    checkpoint: Path | None = None,
+    prior: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    timeout = _env_float("OLLAMA_TIMEOUT", 60.0)
-    temperature = _env_float("OLLAMA_TEMPERATURE", 0.2)
-    base = OllamaModelClient(host=host, model=base_model, timeout=timeout, temperature=temperature)
-    tuned = OllamaModelClient(host=host, model=tuned_model, timeout=timeout, temperature=temperature)
+    base = OllamaModelClient(
+        host=host,
+        model=base_model,
+        timeout=timeout_s,
+        temperature=temperature,
+        num_predict=num_predict,
+    )
+    tuned = OllamaModelClient(
+        host=host,
+        model=tuned_model,
+        timeout=timeout_s,
+        temperature=temperature,
+        num_predict=num_predict,
+    )
     pipeline = ChatPipeline(
         QuestionRouter(),
         search,
@@ -182,7 +243,15 @@ def run_configurations(
         "finetuned_retrieval": lambda question: (tuned.complete(question, context=retrieved_context(question)), None),
         "stemmatrix": lambda question: stemmatrix_answer(pipeline, question),
     }
-    return score_rows(rows, runners, base_model=base_model, tuned_model=tuned_model)
+    return score_rows(
+        rows,
+        runners,
+        base_model=base_model,
+        tuned_model=tuned_model,
+        configs=configs,
+        checkpoint=checkpoint,
+        prior=prior,
+    )
 
 
 def score_rows(
@@ -191,47 +260,58 @@ def score_rows(
     *,
     base_model: str,
     tuned_model: str,
+    configs: tuple[str, ...] = CONFIGURATIONS,
+    checkpoint: Path | None = None,
+    prior: dict[tuple[str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    per_config: dict[str, list[dict[str, Any]]] = {name: [] for name in CONFIGURATIONS}
+    saved = prior or {}
+    per_config: dict[str, list[dict[str, Any]]] = {name: [] for name in configs}
     for row in rows:
         gold = parse_numeric_answer(row["answer"])
-        for name in CONFIGURATIONS:
+        question_id = row.get("id", "")
+        for name in configs:
+            cached = saved.get((name, question_id))
+            if cached is not None:
+                per_config[name].append(cached)
+                continue
             started = time.perf_counter()
-            prediction, repairs = runners[name](row["question"])
+            status = "ok"
+            failure = ""
+            try:
+                prediction, repairs = runners[name](row["question"])
+            except Exception as exc:
+                prediction, repairs = "", None
+                status = "timeout" if _is_timeout(exc) else "error"
+                failure = str(exc)
             elapsed_ms = (time.perf_counter() - started) * 1000
-            predicted = parse_numeric_answer(prediction)
-            correct = (
-                gold is not None
-                and predicted is not None
-                and math.isclose(predicted, gold, rel_tol=1e-8, abs_tol=1e-12)
-            )
-            per_config[name].append(
-                {
-                    "id": row.get("id", ""),
-                    "topic": row.get("topic", ""),
-                    "question": row["question"],
-                    "answer": row["answer"],
-                    "prediction": prediction,
-                    "correct": correct,
-                    "latency_ms": elapsed_ms,
-                    "repair_attempts": repairs,
-                }
-            )
-    configurations = []
-    for name in CONFIGURATIONS:
-        items = per_config[name]
-        repairs = [item["repair_attempts"] for item in items if isinstance(item["repair_attempts"], int)]
-        configurations.append(
-            {
-                "name": name,
-                "model": tuned_model if name in {"finetuned_retrieval", "stemmatrix"} else base_model,
-                "correct": sum(1 for item in items if item["correct"]),
-                "questions": len(items),
-                "median_latency_ms": statistics.median(item["latency_ms"] for item in items) if items else None,
-                "mean_repair_attempts": statistics.fmean(repairs) if repairs else None,
+            predicted = parse_numeric_answer(prediction) if status == "ok" else None
+            lenient_value = last_number(prediction) if status == "ok" else None
+            correct = _close(status, gold, predicted)
+            lenient = _close(status, gold, lenient_value)
+            record = {
+                "configuration": name,
+                "id": question_id,
+                "topic": row.get("topic", ""),
+                "question": row["question"],
+                "answer": row["answer"],
+                "prediction": prediction,
+                "status": status,
+                "correct": correct,
+                "lenient": lenient,
+                "latency_ms": elapsed_ms,
+                "repair_attempts": repairs,
             }
-        )
-    return {"configurations": configurations, "by_topic": topic_scores(per_config), "rows": per_config}
+            if failure:
+                record["error"] = failure
+            per_config[name].append(record)
+            if checkpoint is not None:
+                append_checkpoint(checkpoint, record)
+            print(f"{name} {question_id} {status} {elapsed_ms / 1000:.1f}s", flush=True)
+    return {
+        "configurations": [_summary(name, per_config[name], base_model, tuned_model) for name in configs],
+        "by_topic": topic_scores(per_config),
+        "rows": per_config,
+    }
 
 
 def retrieved_context(question: str) -> str:
@@ -269,17 +349,21 @@ def write_report(report: dict[str, Any], out_dir: Path) -> None:
 def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     topics = sorted({str(item.get("topic") or "") for items in per_config.values() for item in items})
     rows: list[dict[str, Any]] = []
-    for name in CONFIGURATIONS:
-        items = per_config[name]
+    for name, items in per_config.items():
         for topic in topics:
             group = [item for item in items if str(item.get("topic") or "") == topic]
             if not group:
                 continue
+            correct, wrong, timeouts, errors = _outcome_counts(group)
             rows.append(
                 {
                     "name": name,
                     "topic": topic,
-                    "correct": sum(1 for item in group if item["correct"]),
+                    "correct": correct,
+                    "lenient": _lenient_count(group),
+                    "wrong": wrong,
+                    "timeouts": timeouts,
+                    "errors": errors,
                     "questions": len(group),
                 }
             )
@@ -288,8 +372,8 @@ def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, 
 
 def markdown_table(report: dict[str, Any]) -> str:
     lines = [
-        "| configuration | correct | questions | median latency ms | mean repair attempts |",
-        "| --- | --- | --- | --- | --- |",
+        "| configuration | strict | lenient | wrong | timeouts | errors | questions | avg seconds | median latency ms | mean repair attempts |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in report["configurations"]:
         latency = row["median_latency_ms"]
@@ -297,16 +381,122 @@ def markdown_table(report: dict[str, Any]) -> str:
         latency_text = "" if latency is None else f"{float(latency):.1f}"
         repair_text = "" if repairs is None else f"{float(repairs):.2f}"
         lines.append(
-            f"| {row['name']} | {row['correct']} | {row['questions']} | {latency_text} | {repair_text} |"
+            "| {name} | {strict} | {lenient} | {wrong} | {timeouts} | {errors} | {questions} | {avg:.1f} | {latency} | {repairs} |".format(
+                name=row["name"],
+                strict=row["correct"],
+                lenient=row["lenient"],
+                wrong=row["wrong"],
+                timeouts=row["timeouts"],
+                errors=row["errors"],
+                questions=row["questions"],
+                avg=float(row["avg_seconds"]),
+                latency=latency_text,
+                repairs=repair_text,
+            )
         )
     lines.append("")
-    lines.append("| configuration | topic | correct | questions |")
-    lines.append("| --- | --- | --- | --- |")
+    lines.append("| configuration | topic | strict | lenient | wrong | timeouts | errors | questions |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for row in report["by_topic"]:
         topic = row["topic"] if row["topic"] else "unspecified"
-        lines.append(f"| {row['name']} | {topic} | {row['correct']} | {row['questions']} |")
+        lines.append(
+            f"| {row['name']} | {topic} | {row['correct']} | {row['lenient']} | {row['wrong']} | {row['timeouts']} | {row['errors']} | {row['questions']} |"
+        )
     lines.append("")
     return "\n".join(lines)
+
+
+def load_checkpoint(path: Path) -> dict[tuple[str, str], dict[str, Any]]:
+    if not path.is_file():
+        return {}
+    found: dict[tuple[str, str], dict[str, Any]] = {}
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            raw = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Checkpoint line {line_number} is not JSON.") from exc
+        if not isinstance(raw, dict) or not isinstance(raw.get("configuration"), str):
+            raise ValueError(f"Checkpoint line {line_number} is missing a configuration.")
+        found[(raw["configuration"], str(raw.get("id", "")))] = raw
+    return found
+
+
+def append_checkpoint(path: Path, record: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+        handle.flush()
+
+
+def _summary(name: str, items: list[dict[str, Any]], base_model: str, tuned_model: str) -> dict[str, Any]:
+    correct, wrong, timeouts, errors = _outcome_counts(items)
+    repairs = [item["repair_attempts"] for item in items if isinstance(item.get("repair_attempts"), int)]
+    latencies = [float(item["latency_ms"]) for item in items if isinstance(item.get("latency_ms"), (int, float))]
+    return {
+        "name": name,
+        "model": tuned_model if name in {"finetuned_retrieval", "stemmatrix"} else base_model,
+        "correct": correct,
+        "lenient": _lenient_count(items),
+        "wrong": wrong,
+        "timeouts": timeouts,
+        "errors": errors,
+        "questions": len(items),
+        "avg_seconds": (statistics.fmean(latencies) / 1000) if latencies else 0.0,
+        "median_latency_ms": statistics.median(latencies) if latencies else None,
+        "mean_repair_attempts": statistics.fmean(repairs) if repairs else None,
+    }
+
+
+def last_number(text: str) -> float | None:
+    """The last number in a reply. Strict scoring still requires the final-answer line."""
+    if not text:
+        return None
+    found = list(re.finditer(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?", text.replace("−", "-")))
+    if not found:
+        return None
+    try:
+        number = float(found[-1].group())
+    except ValueError:
+        return None
+    if not math.isfinite(number):
+        return None
+    return number
+
+
+def _close(status: str, gold: float | None, value: float | None) -> bool:
+    return (
+        status == "ok"
+        and gold is not None
+        and value is not None
+        and math.isclose(value, gold, rel_tol=1e-8, abs_tol=1e-12)
+    )
+
+
+def _lenient_count(items: list[dict[str, Any]]) -> int:
+    return sum(1 for item in items if item.get("lenient") is True)
+
+
+def _outcome_counts(items: list[dict[str, Any]]) -> tuple[int, int, int, int]:
+    timeouts = sum(1 for item in items if item.get("status") == "timeout")
+    errors = sum(1 for item in items if item.get("status") == "error")
+    correct = sum(1 for item in items if item.get("correct") is True)
+    wrong = len(items) - correct - timeouts - errors
+    return correct, wrong, timeouts, errors
+
+
+def _is_timeout(exc: BaseException) -> bool:
+    seen: set[int] = set()
+    current: BaseException | None = exc
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, TimeoutError):
+            return True
+        if "timeout" in type(current).__name__.lower() or "timeout" in str(current).lower():
+            return True
+        current = current.__cause__
+    return False
 
 
 def _answer_text(answer: object) -> str | None:
@@ -323,11 +513,28 @@ def _answer_text(answer: object) -> str | None:
     return None
 
 
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("limit must be at least 1")
+    return number
+
+
 def _env_float(name: str, default: float) -> float:
     raw = os.environ.get(name)
     if raw is None or not raw.strip():
         return default
     return float(raw)
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    number = int(raw)
+    if number < 1:
+        raise ValueError(f"{name} must be at least 1")
+    return number
 
 
 if __name__ == "__main__":

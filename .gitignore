@@ -14,3 +14,6 @@ corpus/books/*.pdf
 stemmatrix-unix/backend/models/
 stemmatrix-unix/backend/var/
 finetune/data/teacher_cache/
+eval/results/configurations.json
+eval/results/configurations.md
+eval/results/configurations.partial.jsonl

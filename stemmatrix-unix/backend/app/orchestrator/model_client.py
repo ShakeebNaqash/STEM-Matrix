@@ -94,12 +94,14 @@ class OllamaModelClient:
         model: str,
         timeout: float,
         temperature: float,
+        num_predict: int | None = None,
         http: httpx.Client | None = None,
     ) -> None:
         self.host = host.rstrip("/")
         self.model = model
         self.timeout = timeout
         self.temperature = temperature
+        self.num_predict = num_predict
         self._http = http if http is not None else httpx.Client(timeout=timeout)
 
     @classmethod
@@ -134,7 +136,7 @@ class OllamaModelClient:
                 {"role": "user", "content": user},
             ],
             "stream": False,
-            "options": {"temperature": self.temperature},
+            "options": self._options(),
         }
         try:
             response = self._http.post(f"{self.host}/api/chat", json=payload, timeout=self.timeout)
@@ -147,6 +149,12 @@ class OllamaModelClient:
         if not isinstance(content, str) or not content.strip():
             raise RuntimeError("Ollama returned an empty answer")
         return content.strip()
+
+    def _options(self) -> dict[str, float | int]:
+        options: dict[str, float | int] = {"temperature": self.temperature}
+        if self.num_predict is not None:
+            options["num_predict"] = self.num_predict
+        return options
 
 
 def build_model_client(env: Mapping[str, str] | None = None) -> tuple[str, ModelClient | None, str]:
