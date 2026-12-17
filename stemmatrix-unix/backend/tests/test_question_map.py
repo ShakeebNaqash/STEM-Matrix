@@ -118,6 +118,27 @@ def _integral_value(question: str) -> float:
     return float(response.numeric_result)
 
 
+def test_logs_powers_and_implicit_products():
+    cases = (
+        ("What is the derivative of ln(x**2 + 1) at x = 1?", 1.0),
+        ("What is the rate of change of y = 2^t at t = 3?", 8 * math.log(2)),
+        ("Find d/dx of sin(x) cos(2x) at x = 0.", 1.0),
+        ("What is the integral of cos(2t) from 0 to pi/4?", 0.5),
+        ("Integrate 3t^2 - 4t over [1, 3].", 10.0),
+        ("What is the integral of ln(t) from 1 to e?", 1.0),
+    )
+    for question, expected in cases:
+        mapped = interpret_question(question)
+        assert mapped.get("status") != "needs_clarification", question
+        body = {key: value for key, value in mapped.items() if key != "confidence"}
+        body["request_id"] = "expr"
+        response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+        assert response.status == "success", question
+        assert response.numeric_result is not None
+        assert math.isclose(response.numeric_result, expected, rel_tol=1e-8, abs_tol=1e-12), question
+    assert interpret_question("What is the integral of cos(2t) + sin(2s) from 0 to 1?")["status"] == "needs_clarification"
+
+
 def test_integral_phrases_name_one_interval():
     assert math.isclose(_integral_value("Integrate 2*t over [1, 3]."), 8.0, rel_tol=1e-8, abs_tol=1e-12)
     assert math.isclose(

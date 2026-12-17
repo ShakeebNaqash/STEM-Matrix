@@ -261,7 +261,7 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
         r"(?i)(?:second\s+)?derivative\s+of\s+(.+?)(?:\s+at\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
         text,
     )
-    if of_expr is not None and "(" not in of_expr.group(1)[:3]:
+    if of_expr is not None and not _named_function_call(of_expr.group(1)):
         return [("y", "x", _cut_expression(of_expr.group(1), "x"))]
     return found
 
@@ -300,7 +300,7 @@ def _parsed_expression(expr_text: str, variable: str | None = None):
     if not rewritten:
         raise ValueError("missing expression")
     if variable is None:
-        letters = set(re.findall(r"\b([A-Za-z])\b", rewritten)) - {"e", "E"}
+        letters = _variable_letters(rewritten)
         if len(letters) != 1:
             raise ValueError("expression needs one variable")
         variable = next(iter(letters))
@@ -318,6 +318,22 @@ def _parsed_expression(expr_text: str, variable: str | None = None):
     elif symbols and any(str(symbol) != variable for symbol in symbols):
         raise ValueError("unexpected variable")
     return expr, variable
+
+
+def _named_function_call(text: str) -> bool:
+    """True for f(x), false for ln(x) or sin(x) cos(x)."""
+    match = re.match(r"\s*([A-Za-z]+)\s*\(", text)
+    if match is None:
+        return False
+    return match.group(1).lower() not in _ALLOWED_WORDS
+
+
+def _variable_letters(text: str) -> set[str]:
+    """Letters that name a variable, including a letter written against a number."""
+    masked = text
+    for word in sorted(_ALLOWED_WORDS, key=len, reverse=True):
+        masked = re.sub(rf"\b{word}\b", " ", masked, flags=re.I)
+    return {letter.lower() for letter in re.findall(r"[A-Za-z]", masked) if letter.lower() != "e"}
 
 
 def _rewrite_function_powers(text: str) -> str:
