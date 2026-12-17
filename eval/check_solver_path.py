@@ -39,6 +39,7 @@ def classify(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     router = QuestionRouter()
     dispatcher = SolverDispatcher()
     buckets: dict[str, list[dict[str, Any]]] = {
+        "rows": [],
         "routed_mapped": [],
         "match": [],
         "differ": [],
@@ -46,7 +47,8 @@ def classify(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     }
     for row in rows:
         question = str(row["question"])
-        gold = parse_numeric_answer(str(row["answer"]))
+        report_only = "answer" not in row
+        gold = None if report_only else parse_numeric_answer(str(row["answer"]))
         topic = str(row.get("topic") or "")
         route = router.route(question)
         record = {
@@ -55,12 +57,19 @@ def classify(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
             "gold": gold,
             "shown": None,
             "numeric": None,
+            "route": route.mode,
+            "outcome": "unmapped",
+            "error": None,
+            "detail": route.reason,
         }
+        buckets["rows"].append(record)
         if route.mode != "problem_solving":
             buckets["unmapped"].append(record)
             continue
         mapped = interpret_question(question)
         if mapped.get("status") == "needs_clarification":
+            record["outcome"] = "clarification"
+            record["detail"] = str(mapped.get("message") or "")
             buckets["unmapped"].append(record)
             continue
         body = {key: value for key, value in mapped.items() if key != "confidence"}
@@ -70,7 +79,12 @@ def classify(rows: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
         shown = parse_numeric_answer(shown_text)
         record["shown"] = shown
         record["numeric"] = response.numeric_result
+        record["outcome"] = response.status
+        record["error"] = response.error
+        record["detail"] = shown_text
         buckets["routed_mapped"].append(record)
+        if report_only:
+            continue
         same = (
             gold is not None
             and shown is not None
@@ -84,10 +98,24 @@ def _by_topic(items: list[dict[str, Any]]) -> Counter[str]:
     return Counter(str(item["topic"]) for item in items)
 
 
+def _print_report_only(buckets: dict[str, list[dict[str, Any]]]) -> None:
+    print("id\toutcome\troute\tshown\terror\tdetail")
+    for item in buckets["rows"]:
+        print(
+            f"{item['id']}\t{item['outcome']}\troute={item['route']}\t"
+            f"shown={item['shown']}\terror={item['error']}\tdetail={item['detail']}"
+        )
+    print(f"total\tmapped={len(buckets['routed_mapped'])}\tunmapped={len(buckets['unmapped'])}")
+
+
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PROBLEMS
     expect_count = 89 if len(sys.argv) <= 1 else None
-    buckets = classify(load_problems(path, expect_count=expect_count))
+    rows = load_problems(path, expect_count=expect_count)
+    buckets = classify(rows)
+    if rows and all("answer" not in row for row in rows):
+        _print_report_only(buckets)
+        return 0
     print("topic\trouted_mapped\tmatch\tdiffer\tunmapped")
     mapped = _by_topic(buckets["routed_mapped"])
     match = _by_topic(buckets["match"])
