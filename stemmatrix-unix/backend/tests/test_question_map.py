@@ -107,6 +107,25 @@ def test_solver_text_shows_at_most_12_significant_digits():
     assert one.exact_result == "1.00000000000000"
 
 
+def test_constant_expressions_work_as_integral_bounds():
+    cases = (
+        ("What is the integral of t**2 from 0 to pi?", math.pi ** 3 / 3),
+        ("Find the integral of t from 0 to pi/4.", (math.pi / 4) ** 2 / 2),
+        ("Evaluate the integral of sin(t) from 0 to 2*pi.", 0.0),
+        ("What is the integral of t from 1 to e?", (math.e ** 2 - 1) / 2),
+        ("What is the integral of t from 0 to sqrt(2)?", 1.0),
+    )
+    for question, expected in cases:
+        mapped = interpret_question(question)
+        assert mapped.get("status") != "needs_clarification"
+        body = {key: value for key, value in mapped.items() if key != "confidence"}
+        body["request_id"] = "bound"
+        response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+        assert response.status == "success"
+        assert response.numeric_result is not None
+        assert math.isclose(response.numeric_result, expected, rel_tol=1e-8, abs_tol=1e-12)
+
+
 def test_ambiguous_question_stays_unmapped():
     mapped = interpret_question("Find the derivative of the curve and the line.")
     assert mapped["status"] == "needs_clarification"
