@@ -354,7 +354,7 @@ def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, 
             group = [item for item in items if str(item.get("topic") or "") == topic]
             if not group:
                 continue
-            correct, wrong, timeouts, errors = _outcome_counts(group)
+            correct, wrong, no_answer, timeouts, errors = _outcome_counts(group)
             rows.append(
                 {
                     "name": name,
@@ -362,6 +362,7 @@ def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, 
                     "correct": correct,
                     "lenient": _lenient_count(group),
                     "wrong": wrong,
+                    "no_answer": no_answer,
                     "timeouts": timeouts,
                     "errors": errors,
                     "questions": len(group),
@@ -372,8 +373,8 @@ def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, 
 
 def markdown_table(report: dict[str, Any]) -> str:
     lines = [
-        "| configuration | strict | lenient | wrong | timeouts | errors | questions | avg seconds | median latency ms | mean repair attempts |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| configuration | strict | lenient | wrong | no answer | timeouts | errors | questions | avg seconds | median latency ms | mean repair attempts |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in report["configurations"]:
         latency = row["median_latency_ms"]
@@ -381,11 +382,12 @@ def markdown_table(report: dict[str, Any]) -> str:
         latency_text = "" if latency is None else f"{float(latency):.1f}"
         repair_text = "" if repairs is None else f"{float(repairs):.2f}"
         lines.append(
-            "| {name} | {strict} | {lenient} | {wrong} | {timeouts} | {errors} | {questions} | {avg:.1f} | {latency} | {repairs} |".format(
+            "| {name} | {strict} | {lenient} | {wrong} | {no_answer} | {timeouts} | {errors} | {questions} | {avg:.1f} | {latency} | {repairs} |".format(
                 name=row["name"],
                 strict=row["correct"],
                 lenient=row["lenient"],
                 wrong=row["wrong"],
+                no_answer=row["no_answer"],
                 timeouts=row["timeouts"],
                 errors=row["errors"],
                 questions=row["questions"],
@@ -395,12 +397,12 @@ def markdown_table(report: dict[str, Any]) -> str:
             )
         )
     lines.append("")
-    lines.append("| configuration | topic | strict | lenient | wrong | timeouts | errors | questions |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| configuration | topic | strict | lenient | wrong | no answer | timeouts | errors | questions |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for row in report["by_topic"]:
         topic = row["topic"] if row["topic"] else "unspecified"
         lines.append(
-            f"| {row['name']} | {topic} | {row['correct']} | {row['lenient']} | {row['wrong']} | {row['timeouts']} | {row['errors']} | {row['questions']} |"
+            f"| {row['name']} | {topic} | {row['correct']} | {row['lenient']} | {row['wrong']} | {row['no_answer']} | {row['timeouts']} | {row['errors']} | {row['questions']} |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -431,7 +433,7 @@ def append_checkpoint(path: Path, record: dict[str, Any]) -> None:
 
 
 def _summary(name: str, items: list[dict[str, Any]], base_model: str, tuned_model: str) -> dict[str, Any]:
-    correct, wrong, timeouts, errors = _outcome_counts(items)
+    correct, wrong, no_answer, timeouts, errors = _outcome_counts(items)
     repairs = [item["repair_attempts"] for item in items if isinstance(item.get("repair_attempts"), int)]
     latencies = [float(item["latency_ms"]) for item in items if isinstance(item.get("latency_ms"), (int, float))]
     return {
@@ -440,6 +442,7 @@ def _summary(name: str, items: list[dict[str, Any]], base_model: str, tuned_mode
         "correct": correct,
         "lenient": _lenient_count(items),
         "wrong": wrong,
+        "no_answer": no_answer,
         "timeouts": timeouts,
         "errors": errors,
         "questions": len(items),
@@ -478,12 +481,19 @@ def _lenient_count(items: list[dict[str, Any]]) -> int:
     return sum(1 for item in items if item.get("lenient") is True)
 
 
-def _outcome_counts(items: list[dict[str, Any]]) -> tuple[int, int, int, int]:
+def _outcome_counts(items: list[dict[str, Any]]) -> tuple[int, int, int, int, int]:
     timeouts = sum(1 for item in items if item.get("status") == "timeout")
     errors = sum(1 for item in items if item.get("status") == "error")
     correct = sum(1 for item in items if item.get("correct") is True)
-    wrong = len(items) - correct - timeouts - errors
-    return correct, wrong, timeouts, errors
+    no_answer = sum(1 for item in items if _no_number(item))
+    wrong = len(items) - correct - no_answer - timeouts - errors
+    return correct, wrong, no_answer, timeouts, errors
+
+
+def _no_number(item: dict[str, Any]) -> bool:
+    if item.get("status") != "ok":
+        return False
+    return last_number(str(item.get("prediction") or "")) is None
 
 
 def _is_timeout(exc: BaseException) -> bool:

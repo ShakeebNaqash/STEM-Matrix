@@ -8,6 +8,7 @@ from run_configurations import (
     load_checkpoint,
     load_problems,
     main,
+    markdown_table,
     model_listed,
     readiness,
     score_rows,
@@ -71,6 +72,8 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
     assert by_name["base"]["questions"] == 2
     assert by_name["base_retrieval"]["correct"] == 2
     assert by_name["finetuned_retrieval"]["correct"] == 0
+    assert by_name["finetuned_retrieval"]["wrong"] == 0
+    assert by_name["finetuned_retrieval"]["no_answer"] == 2
     assert by_name["stemmatrix"]["correct"] == 2
     assert by_name["stemmatrix"]["mean_repair_attempts"] == 1
     assert by_name["base"]["mean_repair_attempts"] is None
@@ -83,6 +86,7 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
         "correct": 0,
         "lenient": 0,
         "wrong": 1,
+        "no_answer": 0,
         "timeouts": 0,
         "errors": 0,
         "questions": 1,
@@ -93,6 +97,7 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
         "correct": 1,
         "lenient": 1,
         "wrong": 0,
+        "no_answer": 0,
         "timeouts": 0,
         "errors": 0,
         "questions": 1,
@@ -100,6 +105,10 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
     assert by_name["base"]["timeouts"] == 0
     assert by_name["base"]["errors"] == 0
     assert by_name["base"]["wrong"] == 1
+    assert by_name["base"]["no_answer"] == 0
+    table = markdown_table(report)
+    assert "| strict | lenient | wrong | no answer | timeouts | errors | questions |" in table
+    assert "| configuration | topic | strict | lenient | wrong | no answer | timeouts | errors | questions |" in table
 
 
 def test_numeric_answer_and_topic_are_kept(tmp_path: Path) -> None:
@@ -133,6 +142,7 @@ def test_timeout_is_incorrect_and_the_next_question_still_runs() -> None:
     summary = report["configurations"][0]
     assert summary["correct"] == 1
     assert summary["wrong"] == 0
+    assert summary["no_answer"] == 0
     assert summary["timeouts"] == 1
     assert summary["errors"] == 0
 
@@ -153,6 +163,7 @@ def test_lenient_score_reads_the_last_number() -> None:
     assert summary["correct"] == 0
     assert summary["lenient"] == 1
     assert summary["wrong"] == 2
+    assert summary["no_answer"] == 0
     assert summary["timeouts"] == 0
     assert summary["errors"] == 0
 
@@ -173,6 +184,7 @@ def test_connection_failure_is_an_error_and_does_not_stop_the_run() -> None:
     assert report["rows"]["base"][1]["status"] == "ok"
     assert report["configurations"][0]["errors"] == 1
     assert report["configurations"][0]["wrong"] == 1
+    assert report["configurations"][0]["no_answer"] == 0
     assert report["by_topic"][0]["errors"] == 1
 
 
