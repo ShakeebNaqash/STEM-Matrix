@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 
 from app.orchestrator.router import QuestionRouter
-from app.schemas.models import SolverRequest
+from app.schemas.models import SolverRequest, SolverResponse
 from app.solvers.dispatcher import SolverDispatcher
 from app.solvers.domain_stem import interpret_question
 from app.solvers.question_map import solver_text
@@ -84,6 +84,27 @@ def test_complex_eigenvalues_are_rejected():
     response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
     assert response.status == "failed"
     assert response.error == "Eigenvalues are complex"
+
+
+def test_solver_text_shows_at_most_12_significant_digits():
+    noisy = SolverResponse(
+        request_id="det",
+        status="success",
+        solver="matrix_determinant",
+        exact_result="-1.0000000000000013",
+        numeric_result=-1.0000000000000013,
+    )
+    assert solver_text("Find the determinant of [[2, 3], [1, 4]].", noisy) == "-1"
+    assert noisy.numeric_result == -1.0000000000000013
+    one = SolverResponse(
+        request_id="one",
+        status="success",
+        solver="definite_integral",
+        exact_result="1.00000000000000",
+        numeric_result=1.00000000000000,
+    )
+    assert solver_text("Evaluate the integral of x from 0 to 1.", one) == "1"
+    assert one.exact_result == "1.00000000000000"
 
 
 def test_ambiguous_question_stays_unmapped():

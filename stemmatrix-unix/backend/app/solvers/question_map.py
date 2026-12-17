@@ -62,13 +62,6 @@ def solver_text(question: str, response: SolverResponse) -> str | None:
     digits = _round_digits(question)
     if digits is not None:
         return f"{number:.{digits}f}"
-    exact = response.exact_result
-    if exact is not None:
-        try:
-            if math.isclose(float(exact), number, rel_tol=1e-8, abs_tol=1e-12):
-                return exact
-        except ValueError:
-            pass
     return _plain(number)
 
 
@@ -355,7 +348,8 @@ def _round_digits(question: str) -> int | None:
 
 
 def _plain(number: float) -> str:
-    nearest = round(number)
-    if abs(number - nearest) <= 1e-9:
-        return str(int(nearest))
-    return f"{number:.12f}".rstrip("0").rstrip(".")
+    """At most 12 significant digits, with no trailing zeros."""
+    text = format(number, ".12g")
+    if text in {"-0", "-0.0"}:
+        return "0"
+    return text

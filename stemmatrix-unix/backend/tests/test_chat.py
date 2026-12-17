@@ -145,7 +145,7 @@ def test_problem_path_verifies_on_retry_and_feeds_the_solver_result_back() -> No
     segments = _by_name(events, "segment")
     assert segments == [{
         "id": "seg-1",
-        "text": "6.0",
+        "text": "6",
         "source_type": "solver",
         "citations": [],
     }]
@@ -163,7 +163,7 @@ def test_problem_path_stops_when_attempts_are_used_up() -> None:
     segments = _by_name(events, "segment")
     assert [item["source_type"] for item in segments] == ["model", "solver"]
     assert segments[0]["text"] == "2"
-    assert segments[1]["text"] == "6.0"
+    assert segments[1]["text"] == "6"
     assert _by_name(events, "solver_result")[0]["status"] == "solver_result_unmatched"
     assert _by_name(events, "done")[0]["note"]
 
