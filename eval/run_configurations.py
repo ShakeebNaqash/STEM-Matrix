@@ -43,7 +43,7 @@ from app.orchestrator.router import QuestionRouter  # noqa: E402
 from app.orchestrator.self_healing import SelfHealingSolver, parse_numeric_answer  # noqa: E402
 from app.retrieval.index import load_index, search  # noqa: E402
 from app.solvers.dispatcher import SolverDispatcher  # noqa: E402
-from prompts import passage_input  # noqa: E402
+from prompts import estimate_tokens, fit_passages, passage_input  # noqa: E402
 
 CONFIGURATIONS = ("base", "base_retrieval", "finetuned_retrieval", "stemmatrix")
 DEFAULT_PROBLEMS = ROOT / "eval" / "data" / "problems.jsonl"
@@ -325,7 +325,7 @@ def retrieved_context(question: str) -> str:
         }
         for hit in hits
     ]
-    return passage_input(passages)
+    return passage_input(fit_passages(question, passages, estimate_tokens))
 
 
 def stemmatrix_answer(pipeline: ChatPipeline, question: str) -> tuple[str, int | None]:

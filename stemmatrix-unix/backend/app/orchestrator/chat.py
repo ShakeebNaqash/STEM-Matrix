@@ -28,7 +28,7 @@ _FINETUNE = Path(__file__).resolve().parents[4] / "finetune"
 if str(_FINETUNE) not in sys.path:
     sys.path.insert(0, str(_FINETUNE))
 
-from prompts import passage_input
+from prompts import estimate_tokens, fit_passages, passage_input
 
 # Same sentence as finetune/generate_textbook_data.py OUT_OF_SCOPE_ANSWER.
 OUT_OF_SCOPE_ANSWER = (
@@ -100,7 +100,8 @@ class ChatPipeline:
             return
         note = f"Retrieved {len(hits)} passages."
         try:
-            answer = self._ask(question, context=passage_input(_passages(hits)))
+            fitted = fit_passages(question, _passages(hits), estimate_tokens)
+            answer = self._ask(question, context=passage_input(fitted))
         except RuntimeError as exc:
             yield _meta(message_id, "textbook_qa", retrieval_note=note)
             yield _segment("seg-1", str(exc), "model", [])
