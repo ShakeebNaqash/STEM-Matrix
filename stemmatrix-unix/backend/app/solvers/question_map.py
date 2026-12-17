@@ -29,7 +29,9 @@ _DANGLING_POWER = re.compile(
     re.I,
 )
 _ASSIGN = re.compile(r"(?<![A-Za-z])([A-Za-z])\(\s*([A-Za-z])\s*\)\s*=\s*")
-_ROUND = re.compile(r"round to (\d+) decimal places", re.I)
+_ROUND = re.compile(
+    r"(?i)(?:(?:round\s+to|correct\s+to|to)\s+(\d+)\s+decimal\s+places|(?<!\d)(\d+)\s*d\.?p\.?(?!\w))"
+)
 _ALL = re.compile(r"\ball\b")
 _EIGEN_ONE = re.compile(r"\b(?:larger|largest|biggest|greatest|maximum|dominant)\b", re.I)
 _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
@@ -375,10 +377,12 @@ def _selected_number(question: str, response: SolverResponse) -> float | None:
 
 
 def _round_digits(question: str) -> int | None:
-    match = _ROUND.search(question)
-    if match is None:
+    found = [int(match.group(1) or match.group(2)) for match in _ROUND.finditer(question)]
+    if not found:
         return None
-    digits = int(match.group(1))
+    if any(item != found[0] for item in found):
+        raise ValueError("rounding requests disagree")
+    digits = found[0]
     if digits > 12:
         raise ValueError("rounding request is too fine")
     return digits

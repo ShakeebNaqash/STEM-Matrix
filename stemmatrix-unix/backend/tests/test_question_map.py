@@ -2,6 +2,8 @@ import json
 import math
 from pathlib import Path
 
+import pytest
+
 from app.orchestrator.router import QuestionRouter
 from app.schemas.models import SolverRequest, SolverResponse
 from app.solvers.dispatcher import SolverDispatcher
@@ -25,6 +27,35 @@ def _shown(problem_id: str) -> float:
     text = solver_text(question, response)
     assert text is not None
     return float(text)
+
+
+def _shown_question(question: str) -> str:
+    mapped = interpret_question(question)
+    assert mapped.get("status") != "needs_clarification", question
+    body = {key: value for key, value in mapped.items() if key != "confidence"}
+    body["request_id"] = "shown"
+    response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+    text = solver_text(question, response)
+    assert text is not None, question
+    return text
+
+
+def test_rounding_phrases_use_the_requested_decimals():
+    phrases = (
+        "What is the integral of exp(t) from 0 to 1? Round to 3 decimal places.",
+        "What is the integral of exp(t) from 0 to 1. Give it to 3 decimal places.",
+        "What is the integral of exp(t) from 0 to 1. Give the value correct to 3 decimal places.",
+        "What is the integral of exp(t) from 0 to 1. 3 d.p.",
+        "What is the integral of exp(t) from 0 to 1. 3 dp",
+    )
+    for question in phrases:
+        assert _shown_question(question) == "1.718"
+    mapped = interpret_question("What is the integral of exp(t) from 0 to 1?")
+    body = {key: value for key, value in mapped.items() if key != "confidence"}
+    body["request_id"] = "round-conflict"
+    response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+    with pytest.raises(ValueError, match="rounding requests disagree"):
+        solver_text("Round to 2 decimal places and to 4 decimal places.", response)
 
 
 def _matches(problem_id: str) -> None:
