@@ -156,7 +156,8 @@ def _matrix(text: str) -> list[list[float]]:
 
 
 def _integral(text: str) -> dict[str, object]:
-    if text.lower().count(" from ") > 1:
+    lowered = text.lower()
+    if lowered.count(" from ") > 1 or len(re.findall(r"over\s+(?:the\s+interval\s+)?\[", lowered)) > 1:
         raise ValueError("more than one interval")
     match = _integral_match(text)
     if match is None:
@@ -176,26 +177,20 @@ def _integral(text: str) -> dict[str, object]:
 
 
 def _integral_match(text: str) -> tuple[str, str, str] | None:
-    patterns = (
-        r"(?i)integral\s+of\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+dx)?\s*(?:\.|$)",
-        r"(?i)integral\s+from\s+(.+?)\s+to\s+(.+?)\s+of\s+(.+?)(?:\s+dx)?\s*(?:\.|$)",
-        r"(?i)integrate\s+(.+?)\s+over\s+the\s+interval\s+\[([^,\]]+)\s*,\s*([^\]]+)\]",
-        r"(?i)area\s+under\s+y\s*=\s*(.+?)\s+between\s+x\s*=\s*(.+?)\s+and\s+x\s*=\s*(.+?)(?:\.|$)",
-        r"(?i)area\s+under\s+y\s*=\s*(.+?)\s+from\s+x\s*=\s*(.+?)\s+to\s+x\s*=\s*(.+?)(?:\.|$)",
+    numbered = (
+        (re.compile(r"(?i)integral\s+of\s+(.+?)\s+between\s+([A-Za-z])\s*=\s*(.+?)\s+and\s+\2\s*=\s*(.+?)(?:\.|$)"), (1, 3, 4)),
+        (re.compile(r"(?i)area\s+under\s+(?:the\s+curve\s+)?y\s*=\s*(.+?)\s+between\s+([A-Za-z])\s*=\s*(.+?)\s+and\s+\2\s*=\s*(.+?)(?:\.|$)"), (1, 3, 4)),
+        (re.compile(r"(?i)area\s+under\s+(?:the\s+curve\s+)?y\s*=\s*(.+?)\s+from\s+([A-Za-z])\s*=\s*(.+?)\s+to\s+\2\s*=\s*(.+?)(?:\.|$)"), (1, 3, 4)),
+        (re.compile(r"(?i)integral\s+of\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+d[a-z])?\s*(?:\.|$)"), (1, 2, 3)),
+        (re.compile(r"(?i)integrate\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+d[a-z])?\s*(?:\.|$)"), (1, 2, 3)),
+        (re.compile(r"(?i)integral\s+from\s+(.+?)\s+to\s+(.+?)\s+of\s+(.+?)(?:\s+d[a-z])?\s*(?:\.|$)"), (3, 1, 2)),
+        (re.compile(r"(?i)integrate\s+(.+?)\s+over\s+(?:the\s+interval\s+)?\[([^,\]]+)\s*,\s*([^\]]+)\]"), (1, 2, 3)),
     )
-    order = (
-        ("expr", "lower", "upper"),
-        ("lower", "upper", "expr"),
-        ("expr", "lower", "upper"),
-        ("expr", "lower", "upper"),
-        ("expr", "lower", "upper"),
-    )
-    for pattern, keys in zip(patterns, order, strict=True):
-        found = re.search(pattern, text)
+    for pattern, indexes in numbered:
+        found = pattern.search(text)
         if found is None:
             continue
-        parts = {name: found.group(index + 1).strip() for index, name in enumerate(keys)}
-        return parts["expr"], parts["lower"], parts["upper"]
+        return tuple(found.group(index).strip() for index in indexes)
     return None
 
 

@@ -107,6 +107,47 @@ def test_solver_text_shows_at_most_12_significant_digits():
     assert one.exact_result == "1.00000000000000"
 
 
+def _integral_value(question: str) -> float:
+    mapped = interpret_question(question)
+    assert mapped.get("status") != "needs_clarification"
+    body = {key: value for key, value in mapped.items() if key != "confidence"}
+    body["request_id"] = "phrase"
+    response = SolverDispatcher().dispatch(SolverRequest.model_validate(body))
+    assert response.status == "success"
+    assert response.numeric_result is not None
+    return float(response.numeric_result)
+
+
+def test_integral_phrases_name_one_interval():
+    assert math.isclose(_integral_value("Integrate 2*t over [1, 3]."), 8.0, rel_tol=1e-8, abs_tol=1e-12)
+    assert math.isclose(
+        _integral_value("Integrate t**2 over the interval [0, 2]."),
+        8 / 3,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        _integral_value("What is the integral of t**2 between t = 1 and t = 3?"),
+        26 / 3,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        _integral_value("Find the area under the curve y = t from t = 0 to t = 4."),
+        8.0,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
+    assert math.isclose(
+        _integral_value("Find the area under the curve y = t between t = 1 and t = 3."),
+        4.0,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
+    assert interpret_question("Integrate t**2 over [0, 1] and over [2, 3].")["status"] == "needs_clarification"
+    assert interpret_question("What is the integral of t between t = 0 and x = 1?")["status"] == "needs_clarification"
+
+
 def test_det_and_largest_eigenvalue_synonyms():
     det = "Compute the det of [[6, 1], [2, 4]]."
     assert QuestionRouter().route(det).mode == "problem_solving"
