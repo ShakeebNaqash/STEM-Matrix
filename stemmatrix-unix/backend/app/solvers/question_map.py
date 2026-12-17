@@ -38,6 +38,7 @@ _PRIME = re.compile(r"([A-Za-z])'\s*\(\s*([^)]+?)\s*\)")
 _AT = re.compile(r"\bat\s+([A-Za-z])\s*=\s*([A-Za-z0-9.+*/^()\-]+)", re.I)
 _DIFF_OF = re.compile(r"d([A-Za-z])/d([A-Za-z])")
 _D_OF = re.compile(r"(?<![A-Za-z])d/d([A-Za-z])\s+of\s+", re.I)
+_CLAUSE_END = r"(?:[?]|(?:\s+round\b)|\.(?=\s|$)|$)"
 _SLOPE_OF = re.compile(
     r"(?i)\b(?:slope|rate\s+of\s+change)\s+of\s+(?:the\s+tangent\s+line\s+to\s+)?([A-Za-z])\s*=\s*"
 )
@@ -183,12 +184,12 @@ def _integral(text: str) -> dict[str, object]:
 
 def _integral_match(text: str) -> tuple[str, str, str] | None:
     numbered = (
-        (re.compile(r"(?i)integral\s+of\s+(.+?)\s+between\s+([A-Za-z])\s*=\s*(.+?)\s+and\s+\2\s*=\s*(.+?)(?:\.|$)"), (1, 3, 4)),
-        (re.compile(r"(?i)area\s+under\s+(?:the\s+curve\s+)?y\s*=\s*(.+?)\s+between\s+([A-Za-z])\s*=\s*(.+?)\s+and\s+\2\s*=\s*(.+?)(?:\.|$)"), (1, 3, 4)),
-        (re.compile(r"(?i)area\s+under\s+(?:the\s+curve\s+)?y\s*=\s*(.+?)\s+from\s+([A-Za-z])\s*=\s*(.+?)\s+to\s+\2\s*=\s*(.+?)(?:\.|$)"), (1, 3, 4)),
-        (re.compile(r"(?i)integral\s+of\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+d[a-z])?\s*(?:\.|$)"), (1, 2, 3)),
-        (re.compile(r"(?i)integrate\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+d[a-z])?\s*(?:\.|$)"), (1, 2, 3)),
-        (re.compile(r"(?i)integral\s+from\s+(.+?)\s+to\s+(.+?)\s+of\s+(.+?)(?:\s+d[a-z])?\s*(?:\.|$)"), (3, 1, 2)),
+        (re.compile(r"(?i)integral\s+of\s+(.+?)\s+between\s+([A-Za-z])\s*=\s*(.+?)\s+and\s+\2\s*=\s*(.+?)" + _CLAUSE_END), (1, 3, 4)),
+        (re.compile(r"(?i)area\s+under\s+(?:the\s+curve\s+)?y\s*=\s*(.+?)\s+between\s+([A-Za-z])\s*=\s*(.+?)\s+and\s+\2\s*=\s*(.+?)" + _CLAUSE_END), (1, 3, 4)),
+        (re.compile(r"(?i)area\s+under\s+(?:the\s+curve\s+)?y\s*=\s*(.+?)\s+from\s+([A-Za-z])\s*=\s*(.+?)\s+to\s+\2\s*=\s*(.+?)" + _CLAUSE_END), (1, 3, 4)),
+        (re.compile(r"(?i)integral\s+of\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+d[a-z])?\s*" + _CLAUSE_END), (1, 2, 3)),
+        (re.compile(r"(?i)integrate\s+(.+?)\s+from\s+(.+?)\s+to\s+(.+?)(?:\s+d[a-z])?\s*" + _CLAUSE_END), (1, 2, 3)),
+        (re.compile(r"(?i)integral\s+from\s+(.+?)\s+to\s+(.+?)\s+of\s+(.+?)(?:\s+d[a-z])?\s*" + _CLAUSE_END), (3, 1, 2)),
         (re.compile(r"(?i)integrate\s+(.+?)\s+over\s+(?:the\s+interval\s+)?\[([^,\]]+)\s*,\s*([^\]]+)\]"), (1, 2, 3)),
     )
     for pattern, indexes in numbered:

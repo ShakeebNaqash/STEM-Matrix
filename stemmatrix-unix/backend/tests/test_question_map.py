@@ -165,6 +165,12 @@ def test_integral_phrases_name_one_interval():
         rel_tol=1e-8,
         abs_tol=1e-12,
     )
+    assert math.isclose(
+        _integral_value("What is the integral of t between t = 0 and t = 1? Round to 2 decimal places."),
+        0.5,
+        rel_tol=1e-8,
+        abs_tol=1e-12,
+    )
     assert interpret_question("Integrate t**2 over [0, 1] and over [2, 3].")["status"] == "needs_clarification"
     assert interpret_question("What is the integral of t between t = 0 and x = 1?")["status"] == "needs_clarification"
 
