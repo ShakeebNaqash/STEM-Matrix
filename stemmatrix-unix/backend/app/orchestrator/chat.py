@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Never
 
+from app.orchestrator.estimate import ESTIMATE_NOTICE, EstimateModel, display_estimate
 from app.orchestrator.model_client import ModelClient, model_is_configured
 from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
@@ -48,12 +49,14 @@ class ChatPipeline:
         model: ModelClient | None,
         healer: SelfHealingSolver,
         request_model: RequestModel | None = None,
+        estimate_model: EstimateModel | None = None,
     ) -> None:
         self.router = router
         self.search = search
         self.model = model
         self.healer = healer
         self.request_model = request_model
+        self.estimate_model = estimate_model
 
     def events(
         self,
@@ -70,12 +73,15 @@ class ChatPipeline:
             return
         prepared = self._calculation(question)
         if prepared is not None:
-            yield from self._solve(message_id, question, prepared)
+            yield from self._solve(message_id, question, prepared, mode)
             return
         if mode == "textbook_qa":
             yield from self._textbook(message_id, question, book_id=book_id, subject=subject)
             return
         if mode == "problem_solving":
+            if self.estimate_model is not None:
+                yield from self._estimate(message_id, question, meta_sent=False)
+                return
             yield from self._unmapped(message_id, question)
             return
         unexpected: Never = mode
@@ -141,7 +147,29 @@ class ChatPipeline:
         )
         yield _done(None)
 
-    def _solve(self, message_id: str, question: str, prepared: PreparedCalculation) -> Iterator[ChatEvent]:
+    def _estimate(self, message_id: str, question: str, *, meta_sent: bool) -> Iterator[ChatEvent]:
+        """Base-model working for a problem-solving question with no solver result."""
+        if not meta_sent:
+            yield _meta(message_id, "problem_solving")
+        model = self.estimate_model
+        text = ""
+        if model is not None:
+            try:
+                text = display_estimate(model.complete(question))
+            except Exception:
+                text = ""
+        if not text:
+            text = ESTIMATE_NOTICE
+        yield _segment("seg-1", text, "model", [], unverified=True)
+        yield _done(None)
+
+    def _solve(
+        self,
+        message_id: str,
+        question: str,
+        prepared: PreparedCalculation,
+        mode: QuestionMode,
+    ) -> Iterator[ChatEvent]:
         yield _meta(message_id, "problem_solving")
         reasoning: str | None = None
         if model_is_configured(self.model):
@@ -151,6 +179,9 @@ class ChatPipeline:
                 reasoning = None
         request = prepared.request
         result = self.healer.solve(request, initial_model_answer=reasoning, question=question)
+        if result.status == "failed" and mode == "problem_solving" and self.estimate_model is not None:
+            yield from self._estimate(message_id, question, meta_sent=True)
+            return
         if result.status == "failed" and result.solver_result.error == COMPLEX_EIGENVALUES:
             yield (
                 "clarification",
@@ -233,6 +264,7 @@ def _segment(
     *,
     interpretation: str | None = None,
     request_source: str | None = None,
+    unverified: bool = False,
 ) -> ChatEvent:
     payload: dict[str, Any] = {
         "id": segment_id,
@@ -244,6 +276,8 @@ def _segment(
         payload["interpretation"] = interpretation
     if request_source:
         payload["request_source"] = request_source
+    if unverified:
+        payload["unverified"] = True
     return ("segment", payload)
 
 

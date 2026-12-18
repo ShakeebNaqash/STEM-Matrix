@@ -38,6 +38,7 @@ for path in (BACKEND, FINETUNE):
         sys.path.insert(0, text)
 
 from app.orchestrator.chat import ChatPipeline  # noqa: E402
+from app.orchestrator.estimate import OllamaEstimateModel  # noqa: E402
 from app.orchestrator.model_client import OllamaModelClient  # noqa: E402
 from app.orchestrator.router import QuestionRouter  # noqa: E402
 from app.orchestrator.self_healing import SelfHealingSolver, parse_numeric_answer  # noqa: E402
@@ -236,6 +237,7 @@ def run_configurations(
         search,
         tuned,
         SelfHealingSolver(SolverDispatcher(), model_client=tuned, max_attempts=2),
+        estimate_model=OllamaEstimateModel.from_env(),
     )
     runners: dict[str, AnswerFn] = {
         "base": lambda question: (base.complete(question, context=""), None),
