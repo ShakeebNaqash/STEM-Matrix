@@ -16,6 +16,7 @@ from app.orchestrator.model_client import model_is_configured
 from app.practice.service import PracticeService
 from app.solvers.dispatcher import SolverDispatcher
 from app.solvers.domain_stem import interpret_question
+from app.solvers.request_fallback import OllamaRequestModel
 
 app = FastAPI(title="StemMatrix Person B API", version="0.4.0")
 
@@ -35,7 +36,13 @@ dispatcher = SolverDispatcher()
 model_mode, model_client, model_note = build_model_client()
 
 healing_solver = SelfHealingSolver(dispatcher=dispatcher, model_client=model_client, max_attempts=2)
-chat_pipeline = ChatPipeline(router=router, search=search, model=model_client, healer=healing_solver)
+chat_pipeline = ChatPipeline(
+    router=router,
+    search=search,
+    model=model_client,
+    healer=healing_solver,
+    request_model=OllamaRequestModel.from_env(),
+)
 practice_service = PracticeService(dispatcher)
 
 

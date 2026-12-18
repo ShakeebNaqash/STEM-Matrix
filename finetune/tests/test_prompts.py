@@ -1,4 +1,7 @@
 from prompts import build_messages
+from prompts import MODEL_CONTEXT_TOKENS
+from prompts import PROMPT_TOKEN_LIMIT
+from prompts import fit_passages
 from prompts import completion_label_mask
 from prompts import examples_over_max_length
 from prompts import math_delimiters_balanced
@@ -116,6 +119,30 @@ def test_truncation_drops_a_formula_that_does_not_fit():
     assert result == ""
     assert truncated
     assert math_delimiters_balanced(result)
+
+
+def test_long_retrieval_stays_under_the_context_limit():
+    sentence = "The retrieved passage explains the limit laws in plain language."
+    passages = [
+        {
+            "book": "Calculus",
+            "section": str(index),
+            "section_title": "Limits",
+            "text": " ".join([sentence] * 400),
+        }
+        for index in range(1, 6)
+    ]
+    question = "What do the limit laws say?"
+    assert MODEL_CONTEXT_TOKENS - PROMPT_TOKEN_LIMIT >= 700
+    assert len(_words(render_prompt(question, passages))) >= MODEL_CONTEXT_TOKENS
+    fitted = fit_passages(question, passages, _words)
+    rendered = render_prompt(question, fitted)
+    assert len(_words(rendered)) <= PROMPT_TOKEN_LIMIT
+    assert len(_words(rendered)) <= MODEL_CONTEXT_TOKENS - 700
+    assert fitted
+    joined = " ".join(str(item.get("text") or "") for item in fitted)
+    original = " ".join(str(item["text"]) for item in passages)
+    assert len(joined) < len(original)
 
 
 def test_label_mask_trains_on_the_response_only():

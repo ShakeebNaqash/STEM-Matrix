@@ -1,0 +1,6 @@
+{"id": "u001", "question": "Find the derivative of x^2 at x = 1 and at x = 2."}
+{"id": "u002", "question": "Integrate x^2 from a to b."}
+{"id": "u003", "question": "Evaluate the integral of 1/x^2 from -1 to 1."}
+{"id": "u004", "question": "What is the determinant of the identity matrix?"}
+{"id": "u005", "question": "Find the second eigenvalue of [[2, 0], [0, 3]]."}
+{"id": "u006", "question": "Compute the derivative of sqrt(x) at x = -4."}

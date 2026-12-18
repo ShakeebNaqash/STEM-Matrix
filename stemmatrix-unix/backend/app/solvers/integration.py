@@ -84,6 +84,13 @@ def parse_expression(expression: str, variable: str):
     return visit(tree)
 
 
+def _exact_bound(value: float) -> sp.Expr:
+    """Keep an integer-valued limit in the rationals."""
+    if math.isfinite(value) and float(value).is_integer():
+        return sp.Integer(int(value))
+    return sp.Float(value)
+
+
 class DefiniteIntegralSolver:
     name = "definite_integral"
 
@@ -98,7 +105,9 @@ class DefiniteIntegralSolver:
 
             x = sp.Symbol(request.variable)
             expression = parse_expression(request.expression, request.variable)
-            result = sp.integrate(expression, (x, request.lower_bound, request.upper_bound))
+            lower = _exact_bound(request.lower_bound)
+            upper = _exact_bound(request.upper_bound)
+            result = sp.integrate(expression, (x, lower, upper))
             if result.has(sp.Integral) or result.is_finite is not True:
                 raise ValueError("Could not obtain a finite exact result")
 
@@ -108,11 +117,11 @@ class DefiniteIntegralSolver:
 
             # This consistency check uses SymPy's antiderivative too; it is a
             # useful sanity check, not an independent proof of correctness.
+            # Integer-valued bounds stay exact. A float bound such as -1.0
+            # makes both sides Floats that can differ by a single rounding error,
+            # so simplify(difference) == 0 fails for a result that is exactly 8/3.
             antiderivative = sp.integrate(expression, x)
-            endpoint_result = (
-                antiderivative.subs(x, request.upper_bound)
-                - antiderivative.subs(x, request.lower_bound)
-            )
+            endpoint_result = antiderivative.subs(x, upper) - antiderivative.subs(x, lower)
             passed = sp.simplify(endpoint_result - result) == 0
 
             return SolverResponse(

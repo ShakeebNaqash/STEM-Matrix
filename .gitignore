@@ -14,3 +14,9 @@ corpus/books/*.pdf
 stemmatrix-unix/backend/models/
 stemmatrix-unix/backend/var/
 finetune/data/teacher_cache/
+# Live eval output only. Snapshots under eval/results/runs/ stay tracked.
+eval/results/configurations.json
+eval/results/configurations.md
+eval/results/configurations.partial.jsonl
+!eval/results/runs/
+!eval/results/runs/**

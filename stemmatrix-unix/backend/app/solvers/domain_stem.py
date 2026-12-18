@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import sympy as sp
 from app.schemas.models import SolverRequest, SolverResponse, VerificationResult
+from app.solvers.question_map import map_question
 
 ATOMIC_WEIGHTS = {
 'H':1.008,'He':4.002602,'Li':6.94,'Be':9.0121831,'B':10.81,'C':12.011,'N':14.007,'O':15.999,'F':18.998403,'Ne':20.1797,
@@ -255,6 +256,9 @@ def _clarify():
 def _interpret(question: str) -> dict[str,Any]:
     from app.inputs.notation import clean_numeric_text
     q=question.strip().replace('→','->'); q=clean_numeric_text(q) if any(c in q for c in '−×⁻') else q
+    mapped = map_question(q)
+    if mapped is not None:
+        return mapped
     m=re.search(_NUM+r'\s*('+_UNITP+r')\s+(?i:to|into)\s+('+_UNITP+')',q)
     if m: return {'solver':'unit_convert','extra_params':{'value':float(m.group(1)),'from_unit':m.group(2).strip(),'to_unit':m.group(3).strip()},'confidence':'template'}
     m=re.search(r'(?:force|newton(?:.?s)? second law).*?mass\s*(?:of\s*)?'+_NUM+r'\s*'+_UNIT+r'?.*?acceleration\s*(?:of\s*)?'+_NUM+r'\s*'+_UNIT+'?',q,re.I|re.S)

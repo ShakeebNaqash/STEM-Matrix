@@ -1,0 +1,30 @@
+{"id": "h001", "topic": "calculus", "question": "Find f'(2) for f(x) = x^3 e^x. Round to 3 decimal places.", "answer": 147.781}
+{"id": "h002", "topic": "calculus", "question": "What is the slope of the tangent line to y = ln(x^2 + 1) at x = 3? Round to 4 decimal places.", "answer": 0.6}
+{"id": "h003", "topic": "calculus", "question": "A particle's position is s(t) = t^4 - 5t^2 + 3t. What is its velocity at t = 2?", "answer": 15}
+{"id": "h004", "topic": "calculus", "question": "Compute d/dx of sin(x) cos(2x) at x = 0.5. Round to 3 decimal places.", "answer": -0.333}
+{"id": "h005", "topic": "calculus", "question": "How fast is Q(t) = 5 e^(-0.3t) changing at t = 4? Round to 3 decimal places.", "answer": -0.452}
+{"id": "h006", "topic": "calculus", "question": "Find the second derivative of g(x) = x^5 - 2x^3 at x = 1.", "answer": 8}
+{"id": "h007", "topic": "calculus", "question": "Evaluate the derivative of h(u) = sqrt(3u + 1) at u = 5. Round to 3 decimal places.", "answer": 0.375}
+{"id": "h008", "topic": "calculus", "question": "Differentiate y = x/(x^2 + 4) and give dy/dx at x = 1. Round to 4 decimal places.", "answer": 0.12}
+{"id": "h009", "topic": "calculus", "question": "If f(x) = tan(x), find f'(pi/4).", "answer": 2}
+{"id": "h010", "topic": "calculus", "question": "What is the rate of change of y = 2^x at x = 3? Round to 3 decimal places.", "answer": 5.545}
+{"id": "h011", "topic": "calculus", "question": "Find the area under y = x^2 + 1 from x = 0 to x = 3.", "answer": 12}
+{"id": "h012", "topic": "calculus", "question": "Evaluate the definite integral of 1/x from 1 to 5. Round to 3 decimal places.", "answer": 1.609}
+{"id": "h013", "topic": "calculus", "question": "Compute the integral of e^(-x) from x = 0 to x = 2. Round to 4 decimal places.", "answer": 0.8647}
+{"id": "h014", "topic": "calculus", "question": "What is the integral of x sin(x) between x = 0 and x = pi? Round to 3 decimal places.", "answer": 3.142}
+{"id": "h015", "topic": "calculus", "question": "Integrate 3x^2 - 4x over [1, 4].", "answer": 33}
+{"id": "h016", "topic": "calculus", "question": "Evaluate the integral from -1 to 2 of (x^3 + x) dx.", "answer": 5.25}
+{"id": "h017", "topic": "calculus", "question": "Find the area under the curve y = sqrt(x) from x = 1 to x = 9. Round to 3 decimal places.", "answer": 17.333}
+{"id": "h018", "topic": "calculus", "question": "Compute the definite integral of cos(2x) from 0 to pi/4.", "answer": 0.5}
+{"id": "h019", "topic": "calculus", "question": "Evaluate the integral of 1/(x^2 + 9) from x = 0 to x = 3. Round to 4 decimal places.", "answer": 0.2618}
+{"id": "h020", "topic": "calculus", "question": "Find the integral of x e^x from 0 to 1.", "answer": 1}
+{"id": "h021", "topic": "algebra", "question": "What is the determinant of [[1, 2], [3, 4]]?", "answer": -2}
+{"id": "h022", "topic": "algebra", "question": "Compute det of the matrix [[5, -2], [3, 7]].", "answer": 41}
+{"id": "h023", "topic": "algebra", "question": "Find the determinant of the 3x3 matrix [[2, 0, 1], [1, 3, 2], [0, 5, 4]].", "answer": 9}
+{"id": "h024", "topic": "algebra", "question": "Calculate the determinant of the following matrix: [[1, 2, 3], [4, 5, 6], [7, 8, 10]].", "answer": -3}
+{"id": "h025", "topic": "algebra", "question": "What is |A| for A = [[2, 1], [3, 5]]?", "answer": 7}
+{"id": "h026", "topic": "algebra", "question": "Find the largest eigenvalue of [[2, 1], [1, 3]]. Round to 3 decimal places.", "answer": 3.618}
+{"id": "h027", "topic": "algebra", "question": "What is the larger eigenvalue of the matrix [[6, 2], [2, 3]]?", "answer": 7}
+{"id": "h028", "topic": "algebra", "question": "Compute the largest eigenvalue of the 3x3 matrix [[4, 1, 0], [1, 3, 1], [0, 1, 2]]. Round to 3 decimal places.", "answer": 4.732}
+{"id": "h029", "topic": "algebra", "question": "What is the biggest eigenvalue of [[1, 4], [4, 1]]?", "answer": 5}
+{"id": "h030", "topic": "algebra", "question": "Find the maximum eigenvalue of the matrix [[3, 0], [0, 7]].", "answer": 7}

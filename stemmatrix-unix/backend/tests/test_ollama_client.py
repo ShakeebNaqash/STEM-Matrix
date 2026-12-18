@@ -100,6 +100,22 @@ def test_completion_flags_distinguish_solver_json_and_citations():
     assert completion_flags("Final answer: 9") == (False, False)
 
 
+def test_http_status_error_includes_status_and_body_prefix():
+    body = "model runner crashed " + ("x" * 300)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text=body)
+
+    try:
+        _client(handler).complete("Integrate x squared from 0 to 3.")
+    except RuntimeError as exc:
+        message = str(exc)
+    else:
+        raise AssertionError("HTTP 500 should fail")
+    assert message == f"Ollama request failed: HTTP 500 {body[:200]}"
+    assert len(body[:200]) == 200
+
+
 def test_empty_ollama_answer_raises():
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"message": {"content": "  "}})

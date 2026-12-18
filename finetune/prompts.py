@@ -37,7 +37,21 @@ DEFAULT_SYSTEM_PROMPT = (
 ABSTAIN_TEXT = "The provided books do not cover this."
 DEFAULT_K = 5
 CHUNK_TOKEN_BUDGET = 300
+MODEL_CONTEXT_TOKENS = 4096
+# The context holds the prompt and the reply. Leave at least 700 tokens for the reply.
+PROMPT_TOKEN_LIMIT = MODEL_CONTEXT_TOKENS - 700
 Encode = Callable[[str], list]
+
+
+def estimate_tokens(text: str) -> list[int]:
+    """A count that stays above the Qwen token count seen on these prompts.
+
+    The failed calls were about three characters per token. Counting one token
+    per two characters leaves room for denser math.
+    """
+    if not text:
+        return []
+    return [0] * max(len(text) // 2, len(text.split()))
 
 
 def number_passages(passages: list[Passage]) -> str:
@@ -50,6 +64,80 @@ def number_passages(passages: list[Passage]) -> str:
         label = f"{book} > {heading}" if heading else book
         blocks.append(f"[{index}] {label}\n{passage.get('text', '')}")
     return "\n\n".join(blocks)
+
+
+def fit_passages(
+    question: str,
+    passages: list[Passage],
+    encode: Encode,
+    context_limit: int = PROMPT_TOKEN_LIMIT,
+) -> list[Passage]:
+    """Keep the highest-ranked passages whose full prompt stays under the context."""
+    limit = context_limit if context_limit < MODEL_CONTEXT_TOKENS else MODEL_CONTEXT_TOKENS - 1
+    chosen: list[Passage] = []
+    for passage in passages:
+        trial = chosen + [passage]
+        if _prompt_fits(question, trial, encode, limit):
+            chosen = trial
+            continue
+        trimmed = _trim_passage(question, chosen, passage, encode, limit)
+        if trimmed is not None:
+            chosen.append(trimmed)
+        break
+    return chosen
+
+
+def _prompt_fits(question: str, passages: list[Passage], encode: Encode, limit: int) -> bool:
+    return len(encode(render_prompt(question, passages))) <= limit
+
+
+def _trim_passage(
+    question: str,
+    chosen: list[Passage],
+    passage: Passage,
+    encode: Encode,
+    limit: int,
+) -> Passage | None:
+    text = str(passage.get("text") or "")
+    if not text.strip():
+        return None
+    lo = 1
+    hi = max(1, len(encode(text)))
+    best: str | None = None
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        shortened = _prefix_within(text, encode, mid)
+        if not shortened:
+            lo = mid + 1
+            continue
+        trial = chosen + [_with_text(passage, shortened)]
+        if _prompt_fits(question, trial, encode, limit):
+            best = shortened
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    if best is None:
+        return None
+    return _with_text(passage, best)
+
+
+def _prefix_within(text: str, encode: Encode, max_tokens: int) -> str:
+    shortened, _was_truncated = truncate_text(text, encode, max_tokens)
+    if shortened:
+        return shortened
+    kept: list[str] = []
+    for word in text.split():
+        trial = " ".join(kept + [word])
+        if len(encode(trial)) > max_tokens or not math_delimiters_balanced(trial):
+            break
+        kept.append(word)
+    return " ".join(kept)
+
+
+def _with_text(passage: Passage, text: str) -> Passage:
+    item = dict(passage)
+    item["text"] = text
+    return item
 
 
 def passage_input(passages: list[Passage]) -> str:

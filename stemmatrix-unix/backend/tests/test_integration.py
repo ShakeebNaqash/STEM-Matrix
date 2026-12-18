@@ -21,6 +21,16 @@ def test_integrates_constant():
     assert result.exact_result == "10"
 
 
+def test_integer_float_bounds_keep_the_exact_fraction():
+    result = DefiniteIntegralSolver().solve(request("x**2 + x**5 + 1", -1.0, 1.0))
+    assert result.status == "success"
+    assert result.exact_result == "8/3"
+    assert result.numeric_result == pytest.approx(8 / 3)
+    assert result.verification is not None
+    assert result.verification.passed
+    assert result.verification.message == "Symbolic consistency check passed"
+
+
 def test_integrates_sine():
     result = DefiniteIntegralSolver().solve(request("sin(x)", 0, 1))
     assert result.status == "success"

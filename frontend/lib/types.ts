@@ -4,6 +4,8 @@ export type Subject = (typeof SUBJECTS)[number];
 
 export type SourceType = "textbook" | "solver" | "model";
 
+export type RequestSource = "regex" | "model";
+
 export type ChatMode = "textbook" | "problem" | "out_of_scope";
 
 export type PracticeQuestionType = "mcq" | "msq" | "nat" | "short";
@@ -22,6 +24,8 @@ export type AnswerSegment = {
   sourceType: SourceType;
   citations: Citation[];
   displayMath?: string;
+  interpretation?: string;
+  requestSource?: RequestSource;
 };
 
 export type SolverParams = Record<string, string | number | boolean>;

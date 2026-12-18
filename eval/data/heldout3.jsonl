@@ -1,0 +1,30 @@
+{"id": "m001", "topic": "calculus", "question": "Differentiate f(x) = 5x^3 - 2x and evaluate it at x = 2.", "answer": 58}
+{"id": "m002", "topic": "calculus", "question": "If s(t) = 3t^2 - 4t + 1 is a position in metres, find the speed when t = 5.", "answer": 26}
+{"id": "m003", "topic": "calculus", "question": "What is f'(3) when f(x) = x^2 ln(x)? Give your answer to 3 decimal places.", "answer": 9.592}
+{"id": "m004", "topic": "calculus", "question": "Find the slope of y = cos(3x) at x = 0.4 to 4 d.p.", "answer": -2.7961}
+{"id": "m005", "topic": "calculus", "question": "The temperature is T(t) = 100 e^(-0.05t). Determine the rate at which it is changing when t = 10. Round to 3 decimal places.", "answer": -3.033}
+{"id": "m006", "topic": "calculus", "question": "Find the 2nd derivative of y = x^3 e^(-x) at x = 1. Round to 3 decimal places.", "answer": 0.368}
+{"id": "m007", "topic": "calculus", "question": "Compute the derivative of (3x + 2)/(x - 1) at x = 3.", "answer": -1.25}
+{"id": "m008", "topic": "calculus", "question": "At x = 1, how steep is the curve y = x^2 + 1/x?", "answer": 1}
+{"id": "m009", "topic": "calculus", "question": "Differentiate g(t) = t sin(t) and find its value at t = pi/2.", "answer": 1}
+{"id": "m010", "topic": "calculus", "question": "Find dy/dx for y = arctan(x) when x = 2. Round to 4 decimal places.", "answer": 0.2}
+{"id": "m011", "topic": "calculus", "question": "Evaluate the integral of x^2 e^x from 0 to 1. Round to 4 decimal places.", "answer": 0.7183}
+{"id": "m012", "topic": "calculus", "question": "What is the area enclosed by y = x^2 and the x-axis between x = 1 and x = 4?", "answer": 21}
+{"id": "m013", "topic": "calculus", "question": "Calculate the integral of 1/(2x + 1) for x from 0 to 2. Round to 3 decimal places.", "answer": 0.805}
+{"id": "m014", "topic": "calculus", "question": "Integrate sqrt(x) + x from x = 0 to x = 4. Round to 3 decimal places.", "answer": 13.333}
+{"id": "m015", "topic": "calculus", "question": "Find the definite integral of 4/(x^2) from 1 to 2.", "answer": 2}
+{"id": "m016", "topic": "calculus", "question": "Compute the area under y = sin(x) + cos(x) from 0 to pi/2. Round to 3 decimal places.", "answer": 2}
+{"id": "m017", "topic": "calculus", "question": "Evaluate the integral of e^(3x) from 0 to 1. Round to 3 decimal places.", "answer": 6.362}
+{"id": "m018", "topic": "calculus", "question": "A car's velocity is v(t) = 2t + 3 m/s. How far does it travel from t = 1 to t = 4?", "answer": 24}
+{"id": "m019", "topic": "calculus", "question": "Integrate x/(x^2 + 1) between 0 and 3. Round to 3 decimal places.", "answer": 1.151}
+{"id": "m020", "topic": "calculus", "question": "Find the integral of (x - 1)^3 from 0 to 3.", "answer": 3.75}
+{"id": "m021", "topic": "algebra", "question": "What does the determinant of [[7, 2], [1, 3]] equal?", "answer": 19}
+{"id": "m022", "topic": "algebra", "question": "Calculate det A where A = [[1, 4], [2, 9]].", "answer": 1}
+{"id": "m023", "topic": "algebra", "question": "Find the determinant of the 3 by 3 matrix with rows [2, 1, 3], [0, 4, 1], [5, 2, 2].", "answer": -43}
+{"id": "m024", "topic": "algebra", "question": "Compute the determinant of [[1.5, 2], [2, 4]].", "answer": 2}
+{"id": "m025", "topic": "algebra", "question": "What is the determinant of [[3, 0, 0], [0, 2, 0], [0, 0, 5]]?", "answer": 30}
+{"id": "m026", "topic": "algebra", "question": "Find the eigenvalues of [[2, 1], [1, 2]] and give the larger one.", "answer": 3}
+{"id": "m027", "topic": "algebra", "question": "Determine the maximum eigenvalue of [[6, 1], [1, 6]].", "answer": 7}
+{"id": "m028", "topic": "algebra", "question": "Which is the greater eigenvalue of [[3, 2], [2, 0]]?", "answer": 4}
+{"id": "m029", "topic": "algebra", "question": "Find the largest eigenvalue of the symmetric matrix [[4, 1, 1], [1, 4, 1], [1, 1, 4]].", "answer": 6}
+{"id": "m030", "topic": "algebra", "question": "The matrix [[5, 4], [4, 5]] has two eigenvalues. What is the bigger one?", "answer": 9}

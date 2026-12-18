@@ -1,0 +1,6 @@
+{"id": "s001", "question": "Differentiate this at x = 3."}
+{"id": "s002", "question": "Find the determinant of [[1, 2], [3]]."}
+{"id": "s003", "question": "Integrate sin(x) from 0 to infinity."}
+{"id": "s004", "question": "What is the derivative of 1/x at x = 0?"}
+{"id": "s005", "question": "Find the largest eigenvalue of [[0, -1], [1, 0]]."}
+{"id": "s006", "question": "Find the determinant of [[1, 2, 3], [4, 5, 6]]."}

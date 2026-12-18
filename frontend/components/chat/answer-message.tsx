@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { modeLabel, sourceBorder } from "@/lib/format";
+import { answerSegments, solverPreface } from "@/lib/result-display";
 import type { AnswerSegment, ChatMessage, Citation } from "@/lib/types";
 import { cn } from "cn";
 
@@ -49,6 +50,8 @@ export function AnswerMessage({
   }
 
   const pendingLabel = statusLabel(message);
+  const segments = answerSegments(message);
+  const showSegments = segments.length > 0 || repairChecked(message);
 
   return (
     <article className="max-w-[42rem]" aria-live={message.pending ? "polite" : undefined}>
@@ -68,9 +71,9 @@ export function AnswerMessage({
         <ClarificationBlock message={message.clarification.message} patterns={message.clarification.patterns} onEdit={onEdit} />
       ) : message.mode === "out_of_scope" ? (
         <p className="font-reading mt-3 text-lg leading-8">{message.segments[0]?.text}</p>
-      ) : (
+      ) : showSegments ? (
         <div className="mt-3 flex flex-col gap-4">
-          {message.segments.map((segment) => (
+          {segments.map((segment) => (
             <SegmentBlock
               key={segment.id}
               segment={segment}
@@ -82,7 +85,7 @@ export function AnswerMessage({
           ))}
           {repairChecked(message) ? <SolverStatusLine status="verified" /> : null}
         </div>
-      )}
+      ) : null}
       {message.outcome ? (
         <div className="mt-4 rounded-2xl bg-card p-4 ring-1 ring-border">
           <OutcomeBody outcome={message.outcome} />
@@ -262,6 +265,11 @@ function SegmentBlock({
   return (
     <section className={cn("border-l-2 pl-4", hideSolver ? "border-border" : sourceBorder(segment.sourceType))}>
       {hideSolver ? null : <SourceBadge source={segment.sourceType} />}
+      {solverPreface(segment).map((line) => (
+        <p key={line} className="mt-2 text-sm leading-6 text-muted-foreground">
+          {line}
+        </p>
+      ))}
       <MathText text={segment.text} className="font-reading mt-2 text-[1.05rem] leading-7" />
       {segment.displayMath ? <MathText text={`$$${segment.displayMath}$$`} className="font-reading" /> : null}
       {segment.citations.length > 0 ? (
