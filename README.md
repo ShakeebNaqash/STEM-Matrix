@@ -266,7 +266,7 @@ If that file is missing, skip `ollama create`. The demo then starts the backend 
 
 The demo command already runs `app.retrieval.setup` and `app.retrieval.build_index` with the backend virtualenv. Run those two again only when `corpus/processed/chunks.jsonl` changes. Run them from `stemmatrix-unix/backend` with `.venv/bin/python`.
 
-Ingestion reads OpenStax CNXML, not PDFs. Rebuild the chunk file from the repository root when the raw corpus changes:
+Ingestion reads OpenStax CNXML, not PDFs. `corpus/raw/` is not in git, so a fresh clone has nothing to ingest. The demo indexes the committed `corpus/processed/chunks.jsonl`. Rebuild that file from the repository root only after the raw corpus is on disk:
 
 ```bash
 python -m corpus.ingest --book all --out corpus/processed/chunks.jsonl
@@ -310,9 +310,19 @@ From the repository root:
 
 From the repository root, with Python 3.10 or newer, Node.js 20 or newer, and [Ollama](https://ollama.com) on your PATH. Put the GGUF at `stemmatrix-unix/backend/model/model-q4_k_m.gguf` before you paste this. If the file is not there, the `if` below prints a line and starts without the fine-tuned model.
 
-Ports 8000 and 3000 must be free. If either is taken, stop that process before you paste this.
+Ports 8000 and 3000 must be free. If either is taken, stop that process before you paste this. The block stops at the first failing command. `npm ci` prints an audit summary and still succeeds when its exit code is 0.
+
+On a Mac, `python3` can be a file the shell cannot run, even when Homebrew Python 3.12 is installed. The block switches to that Homebrew interpreter when the first `python3` will not run.
 
 ```bash
+set -euo pipefail
+if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
+  if [ -x /opt/homebrew/opt/python@3.12/bin/python3 ]; then
+    export PATH="/opt/homebrew/opt/python@3.12/bin:$PATH"
+  fi
+fi
+python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'
+python3 --version
 python3 -m venv stemmatrix-unix/backend/.venv
 stemmatrix-unix/backend/.venv/bin/python -m pip install -r stemmatrix-unix/backend/requirements.txt
 (
@@ -330,11 +340,22 @@ else
   export STEMMATRIX_MODEL=none
 fi
 stemmatrix-unix/backend/.venv/bin/python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --app-dir stemmatrix-unix/backend &
+ready=0
+for _ in $(seq 1 60); do
+  if curl -sf http://127.0.0.1:8000/api/health >/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+test "$ready" -eq 1
+curl -sf http://127.0.0.1:8000/api/health
+echo
 npm ci --prefix frontend
 BACKEND_URL=http://127.0.0.1:8000 BACKEND_LIVE_ROUTES=health,chat,books,sources,practice,grade npm --prefix frontend run dev
 ```
 
-The API listens on http://127.0.0.1:8000 and the app on http://127.0.0.1:3000. Open http://127.0.0.1:8000/api/health to see the model mode. Ctrl+C stops the frontend. The API process keeps running in the background until you stop it.
+The API listens on http://127.0.0.1:8000 and the app on http://127.0.0.1:3000. The health JSON prints before the frontend starts. Ctrl+C stops the frontend. The API process keeps running in the background until you stop it.
 
 `ollama create` reads the repo-root `Modelfile` and registers the name `stemmatrix`. The first `app.retrieval.setup` downloads the embedding model into `stemmatrix-unix/backend/models/`. Later starts can skip the virtualenv, the pip install, the download, the index build, and `ollama create` when those already exist.
 
