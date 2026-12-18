@@ -312,18 +312,19 @@ From the repository root, with Python 3.10 or newer, Node.js 20 or newer, and [O
 
 Ports 8000 and 3000 must be free. If either is taken, stop that process before you paste this. The block stops at the first failing command. `npm ci` prints an audit summary and still succeeds when its exit code is 0.
 
-On a Mac, `python3` can be a file the shell cannot run, even when Homebrew Python 3.12 is installed. The block switches to that Homebrew interpreter when the first `python3` will not run.
+On a Mac, the first `python3` on PATH can be a file the shell cannot run, or the system Python 3.9. The block then uses `/opt/homebrew/bin/python3.12` when that program exists.
 
 ```bash
 set -euo pipefail
+py=python3
 if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
-  if [ -x /opt/homebrew/opt/python@3.12/bin/python3 ]; then
-    export PATH="/opt/homebrew/opt/python@3.12/bin:$PATH"
+  if [ -x /opt/homebrew/bin/python3.12 ]; then
+    py=/opt/homebrew/bin/python3.12
   fi
 fi
-python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'
-python3 --version
-python3 -m venv stemmatrix-unix/backend/.venv
+"$py" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'
+"$py" --version
+"$py" -m venv stemmatrix-unix/backend/.venv
 stemmatrix-unix/backend/.venv/bin/python -m pip install -r stemmatrix-unix/backend/requirements.txt
 (
   cd stemmatrix-unix/backend
