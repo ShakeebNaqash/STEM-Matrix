@@ -191,18 +191,22 @@ The initial corpus uses openly licensed textbooks so they can be redistributed a
 > Planned layout. Update as the project evolves.
 
 ```
-stemmatrix/
+STEM-Matrix/
 ├── frontend/              # Next.js app (chat UI, source labels, verification panel, practice mode)
-├── backend/
-│   ├── app/
-│   │   ├── api/           # FastAPI routes, streaming endpoints
-│   │   ├── orchestrator/  # router, pipeline, self-healing loop
-│   │   ├── retrieval/     # BM25 + dense + RRF, citation validation
-│   │   ├── solvers/       # deterministic solver modules
-│   │   ├── practice/      # question generation, grading, flashcards
-│   │   ├── schemas/       # Pydantic models, answer segments, SLM-to-solver JSON schema
-│   │   └── db/            # SQLite models, attempt logging, feedback
-│   └── tests/
+├── stemmatrix-unix/
+│   ├── backend/           # solver backend (default: health, chat, books, sources, practice, grade)
+│   │   ├── app/
+│   │   │   ├── api/       # FastAPI routes, streaming endpoints
+│   │   │   ├── orchestrator/  # router, pipeline, self-healing loop
+│   │   │   ├── retrieval/ # BM25 + dense + RRF, citation validation
+│   │   │   ├── solvers/   # deterministic solver modules
+│   │   │   ├── practice/  # question generation, grading, flashcards
+│   │   │   ├── schemas/   # Pydantic models, answer segments, SLM-to-solver JSON schema
+│   │   │   └── inputs/    # notation, units, constraints, preflight
+│   │   └── tests/
+│   └── reference-backend/ # full reference backend (every route in API_CONTRACT.md)
+│       ├── app/           # retrieval, pipeline, chat, practice, model client
+│       └── tests/
 ├── finetune/              # data generation, QLoRA training, GGUF export
 ├── corpus/                # openly licensed books, metadata, ingestion scripts
 ├── eval/                  # test sets, baselines, evaluation scripts
@@ -231,7 +235,7 @@ cd STEM-Matrix
 
 ### 2. Backend
 
-The default solver backend has no retrieval or chat routes:
+The default solver backend serves health, chat, books, sources, practice, and grade. Build its retrieval index (see step 4) before using chat:
 
 ```bash
 cd stemmatrix-unix/backend
@@ -241,7 +245,7 @@ pip install -r requirements.txt
 uvicorn app.api.main:app --reload --port 8000
 ```
 
-`scripts/start.mjs` can start a reference backend that serves every route in `frontend/API_CONTRACT.md`. That backend is not in this repo. Place it at `stemmatrix-backend/` inside the repo or beside the repo, then:
+The reference backend serves every route in `frontend/API_CONTRACT.md`. It lives in `stemmatrix-unix/reference-backend/` inside the repo:
 
 ```bash
 node scripts/start.mjs --backend reference --setup
@@ -256,7 +260,7 @@ Both backends run without a language model. With no model, textbook questions re
 
 `--with-ollama` requires every item below. If one is missing, `scripts/start.mjs` exits.
 
-- `--full` or `--backend reference`, and `stemmatrix-backend/` inside this repo or beside it. That backend is not in this repo.
+- `--full` or `--backend reference` (the reference backend lives in `stemmatrix-unix/reference-backend/`).
 - The `ollama` command on PATH. Install it from [Ollama](https://ollama.com).
 - A `.gguf` file in `stemmatrix-unix/backend/model/` or `stemmatrix-unix/backend/models/`. The weights are not in this repo.
 - The repo-root `Modelfile`.
@@ -279,7 +283,7 @@ Ingestion reads OpenStax CNXML, not PDFs. From the repository root:
 python -m corpus.ingest --book all --out corpus/processed/chunks.jsonl
 ```
 
-From `stemmatrix-unix/backend`, download the embedding model once, then build the index. Later searches stay offline.
+From `stemmatrix-unix/backend`, download the embedding model once, then build the index. Later searches stay offline. The solver backend reads this index; the reference backend reads `STEMMATRIX_CHUNKS` directly.
 
 ```bash
 python -m app.retrieval.setup
@@ -320,8 +324,7 @@ From the repository root:
 
 ```bash
 (cd stemmatrix-unix/backend && .venv/bin/python -m pytest -q)
-# stemmatrix-backend is not in this repo. If you place it beside the repo:
-# (cd stemmatrix-backend && .venv/bin/python -m pytest -q)
+(cd stemmatrix-unix/reference-backend && .venv/bin/python -m pytest -q)
 (cd frontend && npm run test:all)
 ```
 
@@ -341,7 +344,7 @@ There are two backends:
 | Backend | Folder | Routes | Use it for |
 |---|---|---|---|
 | Solver backend (default) | `stemmatrix-unix/backend` | `health`, `chat`, `books`, `sources`, `practice`, `grade` | Solvers, live chat, the indexed book list, and cited passages. Flashcards and feedback stay scripted |
-| Reference backend | not included. `start.mjs` looks for `stemmatrix-backend/` inside the repo or beside it | every route in `frontend/API_CONTRACT.md` | Real retrieval, chat, books, sources, flashcards, feedback |
+| Reference backend | `stemmatrix-unix/reference-backend/` | every route in `frontend/API_CONTRACT.md` | Real retrieval, chat, books, sources, flashcards, feedback |
 
 The default command starts the solver backend on port 8000 and `next start` on port 3000. It waits until `/api/health` answers, then prints the URL, the live routes, and the model mode. Ctrl+C stops both processes. If one of them exits, the script stops the other.
 
@@ -375,7 +378,7 @@ The FastAPI backend publishes an OpenAPI spec at `http://localhost:8000/docs`. T
 | `/api/feedback` | POST | Record thumbs up/down on an answer |
 | `/api/health` | GET | Backend and model server status |
 
-The default solver backend in this repo implements `/api/health`, `/api/chat`, `/api/sources/{chunk_id}`, `/api/practice`, and `/api/practice/grade`. Books, flashcards, and feedback stay on the scripted preview unless `BACKEND_LIVE_ROUTES` lists them. The reference backend is not in this repo.
+The default solver backend in this repo implements `/api/health`, `/api/chat`, `/api/books`, `/api/sources/{chunk_id}`, `/api/retrieve`, `/api/practice`, and `/api/practice/grade`. Flashcards and feedback stay on the scripted preview unless `BACKEND_LIVE_ROUTES` lists them. The reference backend implements every route, including flashcards and feedback.
 
 ## Evaluation Plan
 

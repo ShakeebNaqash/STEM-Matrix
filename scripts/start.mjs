@@ -8,13 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const solverBackendDir = path.join(root, "stemmatrix-unix", "backend");
-const referenceBackendCandidates = [
-  path.join(root, "stemmatrix-backend"),
-  path.resolve(root, "..", "stemmatrix-backend"),
-];
-const referenceBackendDir =
-  referenceBackendCandidates.find((dir) => existsSync(path.join(dir, "app", "api", "main.py"))) ??
-  referenceBackendCandidates[0];
+const referenceBackendDir = path.join(root, "stemmatrix-unix", "reference-backend");
 const frontendDir = path.join(root, "frontend");
 const demoEnvPath = path.join(root, "scripts", "demo.env");
 const DEFAULT_ROUTES_SOLVER = "health,chat,books,sources,practice,grade";
@@ -145,18 +139,19 @@ Usage
   --backend       solver (default) uses stemmatrix-unix/backend. Live routes
                   are health, chat, books, sources, practice, and grade.
                   Flashcards and feedback stay on the scripted preview.
-                  reference uses stemmatrix-backend and all API routes.
+                  reference uses stemmatrix-unix/reference-backend and all
+                  API routes.
   --full          Same as --backend reference.
   --chunks PATH   Corpus JSONL for the reference backend. Defaults to
                   corpus/processed/chunks.jsonl.
   --with-ollama   Requires --full or --backend reference, the ollama command
                   on PATH, a .gguf file in stemmatrix-unix/backend/model/ or
                   stemmatrix-unix/backend/models/, and the repo-root Modelfile.
-                  The reference backend is not in this repo. The script copies
-                  that Modelfile, rewrites FROM to the GGUF path, and keeps the
-                  ChatML template, the <|im_end|> stop, and the sampling
-                  parameters. It registers the model as stemmatrix and sets
-                  STEMMATRIX_MODEL=ollama. It exits if any requirement is missing.
+                  The script copies that Modelfile, rewrites FROM to the GGUF
+                  path, and keeps the ChatML template, the <|im_end|> stop, and
+                  the sampling parameters. It registers the model as stemmatrix
+                  and sets STEMMATRIX_MODEL=ollama. It exits if any requirement
+                  is missing.
   --open          Open the app in a browser once it answers.
   --help          Show this message.
 `);
@@ -436,7 +431,7 @@ async function ensureOllamaModel() {
 async function maybeStartOllama() {
   if (!options.withOllama) return;
   if (options.backend !== "reference") {
-    fail("--with-ollama requires --full or --backend reference. The reference backend is not in this repo, and the solver backend has no Ollama client.");
+    fail("--with-ollama requires --full or --backend reference. The solver backend has its own model client when started directly.");
   }
   if (!commandOnPath("ollama")) {
     fail("--with-ollama requires the ollama command on PATH. Install Ollama, then rerun with --full --with-ollama.");
@@ -470,7 +465,7 @@ async function main() {
   backendDir = options.backend === "reference" ? referenceBackendDir : solverBackendDir;
   if (options.backend === "reference" && !options.mockUi && !existsSync(path.join(backendDir, "app", "api", "main.py"))) {
     fail(
-      `The reference backend was not found. Place it in ${path.relative(root, referenceBackendCandidates[0])} or ${referenceBackendCandidates[1]}.`,
+      `The reference backend was not found. Place it in ${path.relative(root, referenceBackendDir)}.`,
     );
   }
   if (nodeMajor() < 20 && options.setup) {

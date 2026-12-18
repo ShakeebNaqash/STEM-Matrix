@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/backend"
-source .venv/bin/activate
-python -m pytest -v
+root="$(cd "$(dirname "$0")" && pwd)"
+(cd "$root/backend" && .venv/bin/python -m pytest -v)
+if [ -x "$root/reference-backend/.venv/bin/python" ]; then
+  (cd "$root/reference-backend" && .venv/bin/python -m pytest -q)
+fi

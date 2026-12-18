@@ -1,7 +1,7 @@
 context.txt
 scripts/demo.env
 .DS_Store
-stemmatrix-backend/.venv/
+stemmatrix-unix/reference-backend/.venv/
 __pycache__/
 .pytest_cache/
 *.pyc
@@ -13,6 +13,7 @@ corpus/raw/
 corpus/books/*.pdf
 stemmatrix-unix/backend/models/
 stemmatrix-unix/backend/var/
+stemmatrix-unix/reference-backend/data/feedback.jsonl
 finetune/data/teacher_cache/
 # Live eval output only. Snapshots under eval/results/runs/ stay tracked.
 eval/results/configurations.json

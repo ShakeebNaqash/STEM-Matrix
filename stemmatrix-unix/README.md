@@ -2,6 +2,18 @@
 
 This project is the Person B backend slice for StemMatrix: solver dispatch, core mathematics, the existing bounded self-healing coordinator, and basic practice mode. It runs without an SLM. A scripted mock model can demonstrate retry behavior but is **not** a real language model.
 
+## Layout
+
+- `backend/` — solver backend (default). Serves `health`, `chat`, `books`, `sources`, `practice`, and `grade` using the local retrieval index (build it with `python -m app.retrieval.setup` and `python -m app.retrieval.build_index`; see the root README).
+- `reference-backend/` — full reference backend. Serves every route in `frontend/API_CONTRACT.md` (chat, books, sources, flashcards, practice, feedback) with retrieval over `corpus/processed/chunks.jsonl`.
+
+Both are launched from the repository root:
+
+```bash
+node scripts/start.mjs          # solver backend
+node scripts/start.mjs --full   # reference backend
+```
+
 ## What is implemented
 
 The solver API now includes the existing `definite_integral` operation plus a registry-backed core mathematics catalogue:
