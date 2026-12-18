@@ -211,9 +211,7 @@ stemmatrix/
 
 ## Getting Started
 
-To run the current build, see [Run the demo](#run-the-demo).
-
-> Commands below describe the intended workflow. Adjust paths and names to match the final code.
+To run the current build, paste the block in [Run the demo](#run-the-demo). That block is the start sequence. Sections 4 and 5 below are the same steps, written out for a later rebuild.
 
 ### Prerequisites
 
@@ -231,69 +229,52 @@ cd STEM-Matrix
 
 ### 2. Backend
 
-The default solver backend has no retrieval or chat routes:
+The backend in this repo is `stemmatrix-unix/backend`. These are the routes it serves:
 
-```bash
-cd stemmatrix-unix/backend
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.api.main:app --reload --port 8000
-```
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Process status, and whether a model client is configured |
+| POST | `/api/chat` | Stream an answer |
+| POST | `/api/retrieve` | Search the textbook index |
+| GET | `/api/books` | List indexed books |
+| GET | `/api/sources/{chunk_id}` | Return one cited passage |
+| POST | `/api/route` | Return the router mode for a question |
+| POST | `/api/interpret` | Map a question onto a solver request, or ask for a clearer question |
+| POST | `/api/solvers/dispatch` | Run one solver request |
+| POST | `/api/solve` | Run a solver request through the repair loop |
+| POST | `/api/practice` | Build a practice set |
+| POST | `/api/practice/grade` | Grade one practice answer |
 
-`scripts/start.mjs` can start a reference backend that serves every route in `frontend/API_CONTRACT.md`. That backend is not in this repo. Place it at `stemmatrix-backend/` inside the repo or beside the repo, then:
+Chat uses four paths.
 
-```bash
-node scripts/start.mjs --backend reference --setup
-node scripts/start.mjs --full
-```
+- A textbook question is searched in the index. The model writes from the retrieved passages. A citation is kept only when its marker points at one of those passages.
+- A calculation the solver can read returns the solver's number. The answer includes a line that starts with "Interpreted as".
+- A calculation sent to problem solving, when the regex mapper and the copy model both return nothing, or when the solver fails, returns a base-model estimate. The text starts with "Unverified estimate." The segment is flagged unverified.
+- An out-of-scope question is refused. No number is shown.
 
-`--setup` creates that backend's `.venv` and installs its requirements. `--full` starts it with `corpus/processed/chunks.jsonl` and makes every frontend route live.
+This server does not implement flashcards or feedback. The frontend leaves those two on the scripted preview.
 
-### 3. Model (optional)
+The retrieval index is not in git. `corpus/processed/chunks.jsonl` is. The demo command below installs the backend, downloads the embedding model once, and builds the index.
 
-Both backends run without a language model. With no model, textbook questions return extracted passages and numerical questions are answered by the solvers.
+### 3. Model
 
-`--with-ollama` requires every item below. If one is missing, `scripts/start.mjs` exits.
+The GGUF weights are not in git. Put the file at `stemmatrix-unix/backend/model/model-q4_k_m.gguf`. The repo-root `Modelfile` already points `FROM` at that path. `ollama create stemmatrix -f Modelfile` registers it under the name `stemmatrix`, with the ChatML template, the `<|im_end|>` stop, temperature 0.2, and a 4096 context.
 
-- `--full` or `--backend reference`, and `stemmatrix-backend/` inside this repo or beside it. That backend is not in this repo.
-- The `ollama` command on PATH. Install it from [Ollama](https://ollama.com).
-- A `.gguf` file in `stemmatrix-unix/backend/model/` or `stemmatrix-unix/backend/models/`. The weights are not in this repo.
-- The repo-root `Modelfile`.
+If that file is missing, skip `ollama create`. The demo then starts the backend with `STEMMATRIX_MODEL=none`. Textbook replies and solver repair calls have no fine-tuned model, and a textbook question says that no language model is configured. Solver numbers for questions the regex mapper can read still appear. Unverified estimates call `qwen2.5:1.5b` in Ollama. If that model is missing, or Ollama is not running, the estimate is replaced by a short notice and no number.
 
-```bash
-node scripts/start.mjs --full --with-ollama
-```
+### 4. Rebuild the textbook index
 
-The script starts `ollama serve` when port 11434 is free. It copies the repo-root `Modelfile` to a temp file, rewrites `FROM` to the GGUF path, and keeps the ChatML template, the `<|im_end|>` stop, and the sampling parameters. It registers that file as `stemmatrix` when the name is missing, then sets `STEMMATRIX_MODEL=ollama`. Set `OLLAMA_MODEL` to use a different name. With the reference backend and the model connected:
+The demo command already runs `app.retrieval.setup` and `app.retrieval.build_index` with the backend virtualenv. Run those two again only when `corpus/processed/chunks.jsonl` changes. Run them from `stemmatrix-unix/backend` with `.venv/bin/python`.
 
-- textbook questions are answered from the retrieved passages and cited;
-- numerical problems go through the model and the solver, with mismatches fed back to the model for up to three attempts before the solver's result is shown;
-- `/api/health` reports `"model": "ollama"`.
-
-### 4. Build the textbook index
-
-Ingestion reads OpenStax CNXML, not PDFs. From the repository root:
+Ingestion reads OpenStax CNXML, not PDFs. Rebuild the chunk file from the repository root when the raw corpus changes:
 
 ```bash
 python -m corpus.ingest --book all --out corpus/processed/chunks.jsonl
 ```
 
-From `stemmatrix-unix/backend`, download the embedding model once, then build the index. Later searches stay offline.
-
-```bash
-python -m app.retrieval.setup
-python -m app.retrieval.build_index
-python -m app.retrieval.search "What is a vertical asymptote?" --mode hybrid --k 5
-```
-
 ### 5. Frontend
 
-```bash
-cd frontend
-npm install
-npm run dev                      # http://localhost:3000
-```
+The demo command installs the frontend with `npm ci` and starts it with `BACKEND_URL` and `BACKEND_LIVE_ROUTES`. `npm run dev` by itself stays on the scripted preview.
 
 ### 6. Fine-tune the model (GPU)
 
@@ -327,38 +308,35 @@ From the repository root:
 
 ## Run the demo
 
-From the repository root, with Node.js 20 or newer:
+From the repository root, with Python 3.10 or newer, Node.js 20 or newer, and [Ollama](https://ollama.com) on your PATH. Put the GGUF at `stemmatrix-unix/backend/model/model-q4_k_m.gguf` before you paste this. If the file is not there, the `if` below prints a line and starts without the fine-tuned model.
+
+Ports 8000 and 3000 must be free. If either is taken, stop that process before you paste this.
 
 ```bash
-node scripts/start.mjs --setup
-node scripts/start.mjs
+python3 -m venv stemmatrix-unix/backend/.venv
+stemmatrix-unix/backend/.venv/bin/python -m pip install -r stemmatrix-unix/backend/requirements.txt
+(
+  cd stemmatrix-unix/backend
+  .venv/bin/python -m app.retrieval.setup
+  .venv/bin/python -m app.retrieval.build_index
+)
+ollama pull qwen2.5:1.5b
+if [ -f stemmatrix-unix/backend/model/model-q4_k_m.gguf ]; then
+  ollama create stemmatrix -f Modelfile
+  export STEMMATRIX_MODEL=ollama
+  export OLLAMA_MODEL=stemmatrix
+else
+  echo "No GGUF at stemmatrix-unix/backend/model/model-q4_k_m.gguf. The fine-tuned model is not registered."
+  export STEMMATRIX_MODEL=none
+fi
+stemmatrix-unix/backend/.venv/bin/python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --app-dir stemmatrix-unix/backend &
+npm ci --prefix frontend
+BACKEND_URL=http://127.0.0.1:8000 BACKEND_LIVE_ROUTES=health,chat,books,sources,practice,grade npm --prefix frontend run dev
 ```
 
-`--setup` is the only step that uses the network. It creates the selected backend virtualenv, installs its `requirements.txt`, runs `npm ci` in `frontend/`, and builds the frontend. Later starts stay offline.
+The API listens on http://127.0.0.1:8000 and the app on http://127.0.0.1:3000. Open http://127.0.0.1:8000/api/health to see the model mode. Ctrl+C stops the frontend. The API process keeps running in the background until you stop it.
 
-There are two backends:
-
-| Backend | Folder | Routes | Use it for |
-|---|---|---|---|
-| Solver backend (default) | `stemmatrix-unix/backend` | `health`, `chat`, `books`, `sources`, `practice`, `grade` | Solvers, live chat, the indexed book list, and cited passages. Flashcards and feedback stay scripted |
-| Reference backend | not included. `start.mjs` looks for `stemmatrix-backend/` inside the repo or beside it | every route in `frontend/API_CONTRACT.md` | Real retrieval, chat, books, sources, flashcards, feedback |
-
-The default command starts the solver backend on port 8000 and `next start` on port 3000. It waits until `/api/health` answers, then prints the URL, the live routes, and the model mode. Ctrl+C stops both processes. If one of them exits, the script stops the other.
-
-```bash
-node scripts/start.mjs --help
-node scripts/start.mjs --mock-ui                 # frontend only, scripted answers
-node scripts/start.mjs --test-model              # STEMMATRIX_MODEL=mock, pill says Test model
-node scripts/start.mjs --backend reference       # all API routes, real corpus
-node scripts/start.mjs --full                    # same as --backend reference
-node scripts/start.mjs --full --with-ollama  # requires the reference backend, ollama on PATH, a GGUF, and the repo-root Modelfile
-node scripts/start.mjs --open                    # open the browser when the app answers
-node scripts/start.mjs --rebuild                 # build the frontend, then start
-```
-
-`--backend reference` uses `corpus/processed/chunks.jsonl` by default. Override it with `--chunks PATH`. With no `scripts/demo.env`, the reference backend makes every route live (`BACKEND_LIVE_ROUTES=*`), while the solver backend uses `health,chat,books,sources,practice,grade`. `--mock-ui` leaves every route on the scripted preview.
-
-Ports default to 8000 and 3000. Change them with `--backend-port` and `--frontend-port`. Copy `scripts/demo.env.example` to `scripts/demo.env` to override `BACKEND_LIVE_ROUTES`.
+`ollama create` reads the repo-root `Modelfile` and registers the name `stemmatrix`. The first `app.retrieval.setup` downloads the embedding model into `stemmatrix-unix/backend/models/`. Later starts can skip the virtualenv, the pip install, the download, the index build, and `ollama create` when those already exist.
 
 ## API Overview
 
@@ -366,16 +344,19 @@ The FastAPI backend publishes an OpenAPI spec at `http://localhost:8000/docs`. T
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/api/chat` | POST (SSE) | Submit a question; streams answer segments (with source labels), solver attempts and the final answer |
-| `/api/sources/{chunk_id}` | GET | Fetch a cited textbook passage with its book, chapter, section and page |
-| `/api/books` | GET | List indexed books and subjects |
-| `/api/practice` | POST | Generate practice questions (MCQ, MSQ, NAT, short answer) from a chapter |
-| `/api/practice/capabilities` | GET | Which practice question types and filters the server can handle |
-| `/api/practice/grade` | POST | Grade a submitted answer |
-| `/api/feedback` | POST | Record thumbs up/down on an answer |
-| `/api/health` | GET | Backend and model server status |
+| `/api/health` | GET | Process status and whether a model client is configured |
+| `/api/chat` | POST (SSE) | Stream answer segments, solver attempts, and the final event |
+| `/api/retrieve` | POST | Search the textbook index |
+| `/api/books` | GET | List indexed books |
+| `/api/sources/{chunk_id}` | GET | Fetch one cited passage |
+| `/api/route` | POST | Return the router mode |
+| `/api/interpret` | POST | Map a question to a solver request, or ask for a clearer question |
+| `/api/solvers/dispatch` | POST | Run one solver request |
+| `/api/solve` | POST | Run a solver request through the repair loop |
+| `/api/practice` | POST | Generate a practice set |
+| `/api/practice/grade` | POST | Grade one practice answer |
 
-The default solver backend in this repo implements `/api/health`, `/api/chat`, `/api/sources/{chunk_id}`, `/api/practice`, and `/api/practice/grade`. Books, flashcards, and feedback stay on the scripted preview unless `BACKEND_LIVE_ROUTES` lists them. The reference backend is not in this repo.
+Flashcards and feedback are not routes on this server. The demo command marks `health,chat,books,sources,practice,grade` as live. Flashcards and feedback stay on the scripted preview.
 
 ## Evaluation Plan
 
