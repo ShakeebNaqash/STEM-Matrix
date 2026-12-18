@@ -25,6 +25,11 @@ export function toResultDisplay(
 }
 
 export const MODEL_REQUEST_LABEL = "Request read by the model, number calculated by the solver";
+export const UNVERIFIED_BADGE = "Unverified";
+
+export function showsUnverifiedBadge(segment: Pick<AnswerSegment, "unverified">): boolean {
+  return segment.unverified === true;
+}
 
 export function solverPreface(
   segment: Pick<AnswerSegment, "interpretation" | "requestSource">,
@@ -40,7 +45,9 @@ export function answerSegments(
   message: Pick<ChatMessage, "segments" | "clarification" | "outcome">,
 ): AnswerSegment[] {
   if (message.clarification) return [];
-  if (message.outcome?.status === "failed") return [];
+  if (message.outcome?.status === "failed") {
+    return message.segments.filter((segment) => segment.unverified === true);
+  }
   return message.segments;
 }
 

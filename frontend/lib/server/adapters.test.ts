@@ -134,6 +134,26 @@ describe("live sources", () => {
       },
     });
   });
+
+  it("keeps the unverified flag on an estimate segment", () => {
+    const event = adaptChatMessage(message("segment", {
+      id: "seg-1",
+      text: "Unverified estimate. The language model worked this out and no solver checked it. Treat the number as a guess.\n\nAnswer: 12",
+      source_type: "model",
+      citations: [],
+      unverified: true,
+    }));
+    expect(event).toEqual({
+      event: "segment",
+      data: {
+        id: "seg-1",
+        text: "Unverified estimate. The language model worked this out and no solver checked it. Treat the number as a guess.\n\nAnswer: 12",
+        sourceType: "model",
+        citations: [],
+        unverified: true,
+      },
+    });
+  });
 });
 
 describe("indexed book menu", () => {

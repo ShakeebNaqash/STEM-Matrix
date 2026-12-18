@@ -10,6 +10,7 @@ export const SINGULAR = "Inverse of [[1,2],[2,4]]";
 export const CUBIC = "Integrate x^3 from 0 to 2";
 export const CAR = "How fast is a car";
 export const FRESNEL = "Integrate sin(x^2) from 0 to 1";
+export const UNVERIFIED_ESTIMATE = "Give an unverified estimate for forty plus two.";
 
 function request(question: string): ChatRequest {
   return { question, subject: null, bookId: null, history: [] };

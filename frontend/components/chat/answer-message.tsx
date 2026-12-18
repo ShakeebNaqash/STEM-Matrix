@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
-import { OutcomeBody, SolverStatusLine } from "@/components/chat/solver-status";
+import { OutcomeBody, SolverStatusLine, UnverifiedBadge } from "@/components/chat/solver-status";
 import { CitationChip } from "@/components/citation-chip";
 import { MathText } from "@/components/math-text";
 import { SourceBadge } from "@/components/source-badge";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { modeLabel, sourceBorder } from "@/lib/format";
-import { answerSegments, solverPreface } from "@/lib/result-display";
+import { answerSegments, showsUnverifiedBadge, solverPreface } from "@/lib/result-display";
 import type { AnswerSegment, ChatMessage, Citation } from "@/lib/types";
 import { cn } from "cn";
 
@@ -265,6 +265,11 @@ function SegmentBlock({
   return (
     <section className={cn("border-l-2 pl-4", hideSolver ? "border-border" : sourceBorder(segment.sourceType))}>
       {hideSolver ? null : <SourceBadge source={segment.sourceType} />}
+      {showsUnverifiedBadge(segment) ? (
+        <div className="mt-2">
+          <UnverifiedBadge />
+        </div>
+      ) : null}
       {solverPreface(segment).map((line) => (
         <p key={line} className="mt-2 text-sm leading-6 text-muted-foreground">
           {line}

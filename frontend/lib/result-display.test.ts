@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MODEL_REQUEST_LABEL, answerSegments, solverPreface, toResultDisplay } from "@/lib/result-display";
+import {
+  MODEL_REQUEST_LABEL,
+  UNVERIFIED_BADGE,
+  answerSegments,
+  showsUnverifiedBadge,
+  solverPreface,
+  toResultDisplay,
+} from "@/lib/result-display";
 import type { AnswerSegment, SolverOutcome } from "@/lib/types";
 
 const forceDetails = {
@@ -153,6 +160,11 @@ describe("toResultDisplay", () => {
     const solver = segment("solver", "6");
     expect(answerSegments({ segments: [model], clarification: { message: "Need the function.", patterns: [] } })).toEqual([]);
     expect(answerSegments({ segments: [model, solver], outcome: outcome("failed", "division by zero") })).toEqual([]);
+    const guess = { ...segment("model", "Answer: 12"), unverified: true };
+    expect(showsUnverifiedBadge(guess)).toBe(true);
+    expect(UNVERIFIED_BADGE).toBe("Unverified");
+    expect(answerSegments({ segments: [guess, solver], outcome: outcome("failed", "division by zero") })).toEqual([guess]);
+    expect(showsUnverifiedBadge(segment("solver", "6"))).toBe(false);
     expect(answerSegments({ segments: [model, solver], outcome: outcome("unmatched") })).toEqual([model, solver]);
     expect(answerSegments({ segments: [solver], outcome: outcome("verified") })).toEqual([solver]);
   });
