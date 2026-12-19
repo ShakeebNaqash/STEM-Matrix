@@ -154,3 +154,29 @@ def test_copied_limit_sum_and_kinematics_pieces_stay_verbatim() -> None:
     invented = dict(kin_payload)
     invented["acceleration"] = "9"
     assert request_from_pieces(kin_q, invented) is None
+
+
+def test_a_plain_integral_still_maps_and_a_rotated_volume_does_not() -> None:
+    plain = "What is the integral of q from 1 to 4?"
+    assert math.isclose(_shown(plain), 7.5, rel_tol=1e-8, abs_tol=1e-12)
+    volume = "The area under y = q from q = 1 to q = 4 is rotated about the q-axis. What is the volume?"
+    assert interpret_question(volume).get("status") == "needs_clarification"
+    assert prepare_regex(volume) is None
+    payload = {
+        "operation": "integral",
+        "expression": "q",
+        "variable": "q",
+        "lower": "1",
+        "upper": "4",
+        "point": "",
+        "matrix": "",
+        "rounding": "",
+        "select": "",
+    }
+    assert request_from_pieces(volume, payload) is None
+    region = "The region under y = sqrt(w) from w = 1 to w = 9 is revolved about the w-axis. Find the volume."
+    region_payload = dict(payload)
+    region_payload.update({"expression": "sqrt(w)", "variable": "w", "lower": "1", "upper": "9"})
+    assert request_from_pieces(region, region_payload) is None
+    arc = "Find the arc length of y = q from q = 0 to q = 3."
+    assert request_from_pieces(arc, {**payload, "lower": "0", "upper": "3"}) is None

@@ -40,6 +40,11 @@ _EIGEN_ONE = re.compile(
 _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
 _OF_TWO = re.compile(r"\bof\s+the\s+two\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
+_OTHER_QUANTITY = re.compile(
+    r"\b(?:volume|solid of revolution|revolved|rotated|arc length|surface area|"
+    r"work done|average value|centroid|centre of mass|center of mass)\b",
+    re.I,
+)
 _ORDER_LABEL = {
     1: "derivative",
     2: "second derivative",
@@ -82,6 +87,11 @@ _CLAUSE_END = r"(?:[?]|(?:\s+round\b)|\.(?=\s|$)|$)"
 _SLOPE_OF = re.compile(
     r"(?i)\b(?:slope|rate\s+of\s+change)\s+of\s+(?:the\s+tangent\s+line\s+to\s+)?([A-Za-z])\s*=\s*"
 )
+
+
+def asks_other_quantity(question: str) -> bool:
+    """True when the question asks for a quantity the mapped solver does not return."""
+    return _OTHER_QUANTITY.search(question) is not None
 
 
 def map_question(question: str) -> dict[str, object] | None:
@@ -292,6 +302,8 @@ def _matrix_text(rows: list[list[float]]) -> str:
 
 def _integral(text: str) -> tuple[dict[str, object], str]:
     lowered = text.lower()
+    if asks_other_quantity(text):
+        raise ValueError("question asks for a quantity the integral does not return")
     if lowered.count(" from ") > 1 or len(re.findall(r"over\s+(?:the\s+interval\s+)?\[", lowered)) > 1:
         raise ValueError("more than one interval")
     if "indefinite" in lowered or "antiderivative" in lowered:

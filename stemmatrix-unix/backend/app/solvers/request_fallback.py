@@ -28,6 +28,7 @@ from app.solvers.question_map import _matrix
 from app.solvers.question_map import _matrix_text
 from app.solvers.question_map import _parsed_expression
 from app.solvers.question_map import _plain
+from app.solvers.question_map import asks_other_quantity
 from app.solvers.question_map import question_reading
 from app.solvers.question_map import solver_text
 
@@ -252,6 +253,8 @@ def pieces_are_copied(question: str, payload: dict[str, Any]) -> bool:
 
 def request_from_pieces(question: str, payload: dict[str, Any]) -> SolverRequest | None:
     if not pieces_are_copied(question, payload):
+        return None
+    if asks_other_quantity(question):
         return None
     operation = _field(payload, "operation")
     try:
