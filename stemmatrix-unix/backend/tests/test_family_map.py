@@ -183,28 +183,89 @@ def test_a_plain_integral_still_maps_and_a_rotated_volume_does_not() -> None:
 
 
 def test_wrapper_cues_refuse_mapping_and_plain_questions_still_map() -> None:
-    blocked = (
-        "The region under y = r from r = 0 to r = 2 is rotated about the r-axis. Find the volume of revolution.",
-        "Find the area between y = s and y = s**2 from s = 0 to s = 1.",
-        "Find the arc length of y = t**2 from t = 0 to t = 1.",
-        "What is the average value of u**2 from u = 0 to u = 3?",
-        "Find the work done by F(x) = 2*x from x = 0 to x = 4.",
-        "Find the centroid of the region under y = v from v = 0 to v = 2.",
-        "Find the moment of the region under y = w from w = 0 to w = 1.",
-        "A tank holds h(t) = 9 - t**2 litres. How fast is the height changing at t = 2?",
+    pairs = (
+        (
+            "Find the volume of the solid under y = a from a = 0 to a = 2.",
+            "What is the integral of a from 0 to 2?",
+            2.0,
+        ),
+        (
+            "Find the solid of revolution when y = b from b = 0 to b = 1 is spun about the b-axis.",
+            "What is the integral of b from 0 to 1?",
+            0.5,
+        ),
+        (
+            "The region under y = c from c = 0 to c = 3 is revolved about the c-axis. Find the solid.",
+            "What is the integral of c from 0 to 3?",
+            4.5,
+        ),
+        (
+            "The region under y = d from d = 0 to d = 2 is rotated about the d-axis. Find the solid.",
+            "What is the integral of d from 0 to 2?",
+            2.0,
+        ),
+        (
+            "Find the area between y = s and y = s**2 from s = 0 to s = 1.",
+            "What is the integral of s from 0 to 1?",
+            0.5,
+        ),
+        (
+            "Find the arc length of y = f**2 from f = 0 to f = 1.",
+            "What is the integral of f**2 from 0 to 1?",
+            1.0 / 3.0,
+        ),
+        (
+            "Find the surface area when y = g from g = 0 to g = 2 is spun about the g-axis.",
+            "What is the integral of g from 0 to 2?",
+            2.0,
+        ),
+        (
+            "What is the average value of h**2 from h = 0 to h = 3?",
+            "What is the integral of h**2 from 0 to 3?",
+            9.0,
+        ),
+        (
+            "Find the work done by F(x) = 2*x from x = 0 to x = 4.",
+            "What is the integral of 2*x from 0 to 4?",
+            16.0,
+        ),
+        (
+            "Find the centroid of the region under y = j from j = 0 to j = 2.",
+            "What is the integral of j from 0 to 2?",
+            2.0,
+        ),
+        (
+            "Find the moment of the region under y = k from k = 0 to k = 1.",
+            "What is the integral of k from 0 to 1?",
+            0.5,
+        ),
+        (
+            "Find the centre of mass of the region under y = m from m = 0 to m = 2.",
+            "What is the integral of m from 0 to 2?",
+            2.0,
+        ),
+        (
+            "Find the center of mass of the region under y = n from n = 0 to n = 1.",
+            "What is the integral of n from 0 to 1?",
+            0.5,
+        ),
+        (
+            "A tank holds p(t) = 9 - t**2 litres. How fast is the height changing at t = 2?",
+            "What is the derivative of t**2 at t = 2?",
+            4.0,
+        ),
+        (
+            "Water fills a cone. Find the rate at which the height of q(t) = t**2 changes at t = 3.",
+            "What is the derivative of t**2 at t = 3?",
+            6.0,
+        ),
+        (
+            "A ladder slides. Use related rates to find how the length r(t) = t**2 changes at t = 2.",
+            "What is the derivative of t**2 at t = 2?",
+            4.0,
+        ),
     )
-    plain = (
-        ("What is the integral of r from 0 to 2?", 2.0),
-        ("What is the integral of s from 0 to 1?", 0.5),
-        ("What is the integral of t**2 from 0 to 1?", 1.0 / 3.0),
-        ("What is the integral of u**2 from 0 to 3?", 9.0),
-        ("What is the integral of 2*x from 0 to 4?", 16.0),
-        ("What is the integral of v from 0 to 2?", 2.0),
-        ("What is the integral of w from 0 to 1?", 0.5),
-        ("What is the derivative of t**2 at t = 2?", 4.0),
-    )
-    for question in blocked:
-        assert interpret_question(question).get("status") == "needs_clarification", question
-        assert prepare_regex(question) is None, question
-    for question, expected in plain:
-        assert math.isclose(_shown(question), expected, rel_tol=1e-8, abs_tol=1e-12), question
+    for blocked, plain, expected in pairs:
+        assert interpret_question(blocked).get("status") == "needs_clarification", blocked
+        assert prepare_regex(blocked) is None, blocked
+        assert math.isclose(_shown(plain), expected, rel_tol=1e-8, abs_tol=1e-12), plain
