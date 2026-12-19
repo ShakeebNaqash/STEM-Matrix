@@ -63,6 +63,18 @@ _OPERATIONS = frozenset({
     "matrix_transpose",
     "matrix_multiply",
     "solve_linear_system",
+    "momentum",
+    "potential_energy",
+    "pressure",
+    "ideal_gas",
+    "heat_energy",
+    "physics_density",
+    "physics_force",
+    "physics_kinetic_energy",
+    "physics_wave_speed",
+    "physics_work",
+    "physics_electrical_power",
+    "physics_ohms_law",
     "refuse",
 })
 _FALLBACK_MARK = re.compile(r"\d|=|[\[\](){}]")

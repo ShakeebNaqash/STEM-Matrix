@@ -454,6 +454,108 @@ def solve_linear_system_body(_question: str, payload: dict[str, Any]) -> dict[st
     }
 
 
+def _required_numbers(payload: dict[str, Any], names: tuple[str, ...]) -> dict[str, float] | None:
+    extra: dict[str, float] = {}
+    for name in names:
+        piece = field(payload, name)
+        if not piece:
+            return None
+        extra[name] = copied_number(piece)
+    return extra
+
+
+def _optional_numbers(payload: dict[str, Any], names: tuple[str, ...]) -> dict[str, float]:
+    extra: dict[str, float] = {}
+    for name in names:
+        piece = field(payload, name)
+        if piece:
+            extra[name] = copied_number(piece)
+    return extra
+
+
+def _physics_body(solver: str, payload: dict[str, Any], names: tuple[str, ...]) -> dict[str, object] | None:
+    extra = _required_numbers(payload, names)
+    if extra is None:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": solver,
+        "extra_params": extra,
+    }
+
+
+def momentum_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_momentum", payload, ("mass", "velocity"))
+
+
+def potential_energy_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_potential_energy", payload, ("mass", "height"))
+
+
+def pressure_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_pressure", payload, ("force", "area"))
+
+
+def ideal_gas_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_ideal_gas", payload, ("pressure", "volume", "moles", "temperature"))
+
+
+def heat_energy_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_heat_energy", payload, ("mass", "specific_heat", "temperature_change"))
+
+
+def physics_density_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_density", payload, ("mass", "volume"))
+
+
+def physics_force_body(question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    extra = _required_numbers(payload, ("mass", "acceleration"))
+    if extra is None:
+        return None
+    mass_piece = field(payload, "mass")
+    if re.search(rf"{re.escape(mass_piece)}\s*g\b", question):
+        extra["mass"] = extra["mass"] / 1000.0
+    return {
+        "request_id": "assisted",
+        "solver": "physics_force",
+        "extra_params": extra,
+    }
+
+
+def physics_kinetic_energy_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_kinetic_energy", payload, ("mass", "velocity"))
+
+
+def physics_wave_speed_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_wave_speed", payload, ("frequency", "wavelength"))
+
+
+def physics_work_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _physics_body("physics_work", payload, ("force", "displacement", "angle_degrees"))
+
+
+def physics_electrical_power_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    extra = _optional_numbers(payload, ("voltage", "current", "resistance"))
+    if len(extra) < 2:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "physics_electrical_power",
+        "extra_params": extra,
+    }
+
+
+def physics_ohms_law_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    extra = _optional_numbers(payload, ("voltage", "current", "resistance"))
+    if len(extra) != 2:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "physics_ohms_law",
+        "extra_params": extra,
+    }
+
+
 def _square_matrix_body(solver: str, payload: dict[str, Any]) -> dict[str, object] | None:
     matrix = field(payload, "matrix")
     if not matrix:
@@ -486,4 +588,16 @@ BUILDERS: dict[str, Builder] = {
     "matrix_transpose": matrix_transpose_body,
     "matrix_multiply": matrix_multiply_body,
     "solve_linear_system": solve_linear_system_body,
+    "momentum": momentum_body,
+    "potential_energy": potential_energy_body,
+    "pressure": pressure_body,
+    "ideal_gas": ideal_gas_body,
+    "heat_energy": heat_energy_body,
+    "physics_density": physics_density_body,
+    "physics_force": physics_force_body,
+    "physics_kinetic_energy": physics_kinetic_energy_body,
+    "physics_wave_speed": physics_wave_speed_body,
+    "physics_work": physics_work_body,
+    "physics_electrical_power": physics_electrical_power_body,
+    "physics_ohms_law": physics_ohms_law_body,
 }
