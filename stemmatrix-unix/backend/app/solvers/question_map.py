@@ -146,7 +146,8 @@ def _mentions_integral(text: str) -> bool:
 def _mentions_derivative(text: str) -> bool:
     lowered = text.lower()
     if any(phrase in lowered for phrase in (
-        "derivative", "differentiate", "its velocity", "changing at", "rate of change", "slope",
+        "derivative", "differentiate", "its velocity", "changing at", "rate of change",
+        "slope", "gradient", "how fast", "how quickly",
     )):
         return True
     return _PRIME.search(text) is not None or _DIFF_OF.search(text) is not None or _D_OF.search(text) is not None
@@ -348,13 +349,16 @@ def _assignments(text: str) -> list[tuple[str, str, str]]:
         found.append((name, variable, _cut_expression(text[match.end():], variable)))
     if found:
         return found
-    plain = re.search(r"(?i)(?:derivative\s+of|differentiate)\s+y\s*=\s*", text)
+    plain = re.search(
+        r"(?i)(?:derivative\s+of|differentiate|gradient\s+of|how\s+fast\s+is|how\s+quickly\s+is)\s+y\s*=\s*",
+        text,
+    )
     if plain is not None:
         rhs = text[plain.end():]
         variable = _point_variable(text, rhs)
         return [("y", variable, _cut_expression(rhs, variable))]
     of_expr = re.search(
-        r"(?i)(?:second\s+)?derivative\s+of\s+(.+?)(?:\s+(?:at|when|for)\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
+        r"(?i)(?:(?:second\s+)?derivative|gradient)\s+of\s+(.+?)(?:\s+(?:at|when|for)\s+[A-Za-z]\s*=\s*([^.,]+))?(?:\.|$)",
         text,
     )
     if of_expr is not None and not _named_function_call(of_expr.group(1)):

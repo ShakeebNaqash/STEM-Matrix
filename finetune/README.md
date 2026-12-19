@@ -3,7 +3,11 @@
 Two supervised datasets are generated from real sources, then merged and split
 without passage leakage.
 
-`finetune/data/train.jsonl`, `finetune/data/valid.jsonl`, and `finetune/data/textbook.jsonl` are stale. They were built from the old PDF page chunks. Regenerate them after the teacher step. `solver.jsonl` comes from the solver registry and does not depend on those chunks.
+`finetune/data/train.jsonl` and `finetune/data/valid.jsonl` are rebuilt from
+`finetune/data/solver.jsonl` and `finetune/data/textbook.jsonl` with
+`prepare_data.py`. Regenerate `textbook.jsonl` after the teacher step when the
+textbook corpus changes. `solver.jsonl` comes from the solver registry and does
+not depend on textbook chunks.
 
 ## 1. Generate solver examples
 
@@ -12,10 +16,20 @@ without passage leakage.
   --per-op 150 --output finetune/data/solver.jsonl
 ```
 
-Each row is produced by running the real solver registry, so the final answer is
-exact. The generator covers 40 solver families: calculus, linear algebra,
-statistics, numerical methods and domain physics/chemistry. With `--per-op 150`
-you get roughly 5,900 rows.
+Each solver row is produced by running the real solver registry, so the answer
+is exact. Solver targets are compact JSON documents that validate as a backend
+`SolverRequest` (for example `{"request_id":"model","solver":"definite_integral",
+"expression":"x**2","variable":"x","lower_bound":0,"upper_bound":1}`), not final
+numeric answers. Every target is parsed with `SolverRequest.model_validate_json`
+and dispatched successfully before it is kept. Questions include paraphrased
+wording such as gradient, slope, how fast, area under and d/dx. The generator
+also writes `task_type: "refusal"` rows with clarification or refusal text for
+underspecified, invalid or divergent questions.
+
+The generator covers 40 solver families: calculus, linear algebra, statistics,
+numerical methods and domain physics/chemistry. With `--per-op 150` you get
+about 6,000 solver rows plus the refusal examples. Questions that overlap
+`eval/data/problems.jsonl` or any held-out evaluation file are skipped.
 
 ## 2. Generate grounded textbook Q&A
 
@@ -50,6 +64,20 @@ Rows derived from the same chunk stay in one split, and the split is stratified
 by `task_type`, so both files keep solver, textbook and refusal examples.
 `--mix solver=0.5,textbook=0.35,refusal=0.15` downsamples the larger task types
 before that split. `textbook` means `textbook_qa`. Omit `--mix` to keep every row.
+`finetune/data/instructions.jsonl` is the concatenation of the train and valid
+rows.
+
+To confirm the training files stay disjoint from the evaluation questions:
+
+```bash
+./stemmatrix-unix/backend/.venv/bin/python eval/textbook/check_overlap.py \
+  --questions eval/textbook/questions.csv \
+  --train finetune/data/train.jsonl finetune/data/valid.jsonl
+```
+
+The solver generator additionally normalizes and checks every candidate against
+`eval/data/problems.jsonl` and the held-out evaluation files, skipping exact,
+contained or near-duplicate wording before writing a row.
 
 ## 4. Train (QLoRA, CUDA)
 
