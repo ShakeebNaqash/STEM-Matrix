@@ -26,6 +26,18 @@ _SELECT = frozenset({
     "larger", "largest", "biggest", "greatest", "greater", "bigger", "higher",
     "top", "maximum", "max", "dominant", "of the two",
 })
+_SMALLEST = frozenset({
+    "smaller", "smallest", "minimum", "min", "least", "lower", "lowest",
+})
+_ALL_SELECT = frozenset({"all", "spectrum", "all eigenvalues"})
+_LARGEST_WORD = re.compile(
+    r"\b(?:larger|largest|biggest|greatest|greater|bigger|higher|maximum|max|dominant|top)\b",
+    re.I,
+)
+_SMALLEST_WORD = re.compile(
+    r"\b(?:smaller|smallest|minimum|min|least|lower|lowest)\b",
+    re.I,
+)
 _KIN_TARGETS = {
     "initial_velocity": "initial_velocity",
     "initial velocity": "initial_velocity",
@@ -402,15 +414,41 @@ def determinant_body(_question: str, payload: dict[str, Any]) -> dict[str, objec
     return _square_matrix_body("matrix_determinant", payload)
 
 
-def eigenvalue_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+def _eigen_choice(question: str, chosen: str) -> str | None:
+    """Pick largest, smallest, or all. None means the selection is unclear."""
+    if chosen:
+        if chosen in _SELECT:
+            return "largest"
+        if chosen in _SMALLEST:
+            return "smallest"
+        if chosen in _ALL_SELECT:
+            return "all"
+        return None
+    wants_largest = _LARGEST_WORD.search(question) is not None
+    wants_smallest = _SMALLEST_WORD.search(question) is not None
+    if wants_largest and wants_smallest:
+        return None
+    if wants_largest:
+        return "largest"
+    if wants_smallest:
+        return "smallest"
+    return "all"
+
+
+def eigenvalue_body(question: str, payload: dict[str, Any]) -> dict[str, object] | None:
     body = _square_matrix_body("matrix_eigenvalues", payload)
     if body is None:
         return None
-    chosen = field(payload, "select").lower()
-    if chosen not in _SELECT:
+    choice = _eigen_choice(question, field(payload, "select").lower())
+    if choice is None:
         return None
-    body["extra_params"] = {"select": "largest"}
-    return body
+    if choice == "largest" or choice == "smallest":
+        body["extra_params"] = {"select": choice}
+        return body
+    if choice == "all":
+        return body
+    unreachable: str = choice
+    raise RuntimeError(unreachable)
 
 
 def matrix_inverse_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:

@@ -321,7 +321,13 @@ def model_reading(question: str, payload: dict[str, Any], request: SolverRequest
     if operation == "determinant" and request.matrix is not None:
         return f"determinant of {_matrix_text(request.matrix)}"
     if operation == "eigenvalue" and request.matrix is not None:
-        return f"largest eigenvalue of {_matrix_text(request.matrix)}"
+        shown = _matrix_text(request.matrix)
+        chosen = request.extra_params.get("select")
+        if chosen == "largest":
+            return f"largest eigenvalue of {shown}"
+        if chosen == "smallest":
+            return f"smallest eigenvalue of {shown}"
+        return f"eigenvalues of {shown}"
     return describe_solver(request)
 
 
@@ -334,8 +340,11 @@ def describe_solver(request: SolverRequest) -> str:
         return f"determinant of {_matrix_text(request.matrix)}"
     if request.solver == "matrix_eigenvalues" and request.matrix is not None:
         shown = _matrix_text(request.matrix)
-        if request.extra_params.get("select") == "largest":
+        chosen = request.extra_params.get("select")
+        if chosen == "largest":
             return f"largest eigenvalue of {shown}"
+        if chosen == "smallest":
+            return f"smallest eigenvalue of {shown}"
         return f"eigenvalues of {shown}"
     if request.solver == "limit" and request.expression:
         point = request.extra_params.get("point")

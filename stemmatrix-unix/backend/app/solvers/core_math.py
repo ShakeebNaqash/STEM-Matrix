@@ -464,10 +464,12 @@ class CoreMathSolver:
             elif op == "matrix_eigenvalues":
                 if A.shape[0] != A.shape[1]: raise ValueError("Eigenvalues require a square matrix")
                 result = [{"real": float(v.real), "imaginary": float(v.imag)} for v in np.linalg.eigvals(A)]
-                if r.extra_params.get("select") == "largest":
+                chosen = r.extra_params.get("select")
+                if chosen in {"largest", "smallest"}:
                     if any(abs(item["imaginary"]) > 1e-8 for item in result):
                         raise ValueError(COMPLEX_EIGENVALUES)
-                    numeric = max(item["real"] for item in result)
+                    reals = [item["real"] for item in result]
+                    numeric = max(reals) if chosen == "largest" else min(reals)
             elif op == "matrix_add":
                 B = np.asarray(r.extra_params.get("matrix_b"), dtype=float)
                 if B.shape != A.shape: raise ValueError("Matrices must have matching dimensions")
