@@ -1,13 +1,16 @@
 """A plain base-model estimate for a problem the solver did not answer.
 
-The prompt stays inside the shared 3396-token budget. The reply budget is 700
+The prompt stays inside the shared 3396-token budget. The reply budget is 300
 tokens. This client is not the fine-tuned tutor and does not use its system prompt.
 """
 from __future__ import annotations
 
+import json
+import logging
 import os
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Mapping, Protocol
 
@@ -22,14 +25,16 @@ from prompts import estimate_tokens
 
 DEFAULT_ESTIMATE_MODEL = "qwen2.5:3b"
 FALLBACK_ESTIMATE_MODEL = "qwen2.5:1.5b"
-REPLY_TOKEN_BUDGET = 700
+REPLY_TOKEN_BUDGET = 300
 ESTIMATE_LINE = (
     "Unverified estimate. The language model worked this out and no solver checked it. "
     "Treat the number as a guess."
 )
 ESTIMATE_NOTICE = "The estimate did not come back, so there is no number."
-ESTIMATE_INSTRUCTION = 'Work the problem step by step and end with "Answer: <number>".'
+ESTIMATE_INSTRUCTION = 'Give brief working and end with "Answer: <number>".'
 _FINAL_ANSWER = re.compile(r"final answer\s*:", re.IGNORECASE)
+_ANSWER_LINE = re.compile(r"(?im)^(?:final )?answer\s*:.*$")
+_LOGGER = logging.getLogger(__name__)
 
 
 class EstimateModel(Protocol):
@@ -57,9 +62,24 @@ def estimate_prompt(question: str) -> str:
     return lead + " ".join(words[:best])
 
 
+def stop_at_answer_line(reply: str) -> str:
+    """Keep the working through the first Answer line and drop anything after it."""
+    body = _FINAL_ANSWER.sub("Answer:", reply).strip()
+    match = re.search(r"(?i)answer\s*:", body)
+    if match is None:
+        return body
+    rest = body[match.start() :]
+    newline = rest.find("\n")
+    line = rest if newline < 0 else rest[:newline]
+    second = re.search(r"(?i)answer\s*:", line[1:])
+    if second is not None:
+        line = line[: second.start() + 1].rstrip()
+    return (body[: match.start()] + line).rstrip()
+
+
 def display_estimate(reply: str) -> str:
     """The fixed label plus the reply, without the verified-answer heading."""
-    body = _FINAL_ANSWER.sub("Answer:", reply).strip()
+    body = stop_at_answer_line(reply)
     if not body:
         return ""
     return f"{ESTIMATE_LINE}\n\n{body}"
@@ -102,6 +122,7 @@ class OllamaEstimateModel:
         self.host = host.rstrip("/")
         self.timeout = timeout
         self.notice = notice
+        self.last_first_token_ms: float | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> OllamaEstimateModel:
@@ -127,18 +148,49 @@ class OllamaEstimateModel:
         payload = {
             "model": self.model,
             "messages": [{"role": "user", "content": estimate_prompt(question)}],
-            "stream": False,
+            "stream": True,
             "options": {"temperature": 0, "num_predict": REPLY_TOKEN_BUDGET},
         }
+        started = time.perf_counter()
+        self.last_first_token_ms = None
+        chunks: list[str] = []
         try:
             with httpx.Client(timeout=self.timeout) as client:
-                response = client.post(f"{self.host}/api/chat", json=payload)
-                response.raise_for_status()
+                with client.stream("POST", f"{self.host}/api/chat", json=payload) as response:
+                    response.raise_for_status()
+                    for line in response.iter_lines():
+                        if not line:
+                            continue
+                        try:
+                            event = json.loads(line)
+                        except json.JSONDecodeError:
+                            continue
+                        message = event.get("message") if isinstance(event, dict) else None
+                        piece = message.get("content") if isinstance(message, dict) else None
+                        if isinstance(piece, str) and piece:
+                            if self.last_first_token_ms is None:
+                                self.last_first_token_ms = (time.perf_counter() - started) * 1000
+                                _LOGGER.info(
+                                    "estimate first streamed token after %.1f ms",
+                                    self.last_first_token_ms,
+                                )
+                            chunks.append(piece)
+                            joined = "".join(chunks)
+                            if _answer_line_complete(joined, piece, bool(event.get("done"))):
+                                break
+                        elif isinstance(event, dict) and event.get("done"):
+                            break
         except httpx.HTTPError as exc:
             raise RuntimeError(f"Ollama estimate failed: {exc.__class__.__name__}") from exc
-        body = response.json()
-        message = body.get("message") if isinstance(body, dict) else None
-        content = message.get("content") if isinstance(message, dict) else None
-        if not isinstance(content, str) or not content.strip():
+        if self.last_first_token_ms is None:
+            _LOGGER.info("estimate stream did not expose a first token time")
+        content = "".join(chunks).strip()
+        if not content:
             raise RuntimeError("Ollama estimate returned an empty answer")
-        return content.strip()
+        return stop_at_answer_line(content)
+
+
+def _answer_line_complete(text: str, piece: str, done: bool) -> bool:
+    if _ANSWER_LINE.search(text) is None and re.search(r"(?i)answer\s*:", text) is None:
+        return False
+    return done or "\n" in piece or text.endswith("\n")
