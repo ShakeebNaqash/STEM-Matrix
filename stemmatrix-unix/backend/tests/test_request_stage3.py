@@ -78,7 +78,7 @@ def test_force_kinetic_wave_power_and_density_show_a_number() -> None:
     invented_pw["current"] = "5"
     assert request_from_pieces(power_q, invented_pw) is None
 
-    density_q = "Find the density of a 6 kg object occupying 2 m^3."
+    density_q = "Find the density from a mass of 6 kg and a volume of 2 m^3."
     density = {"operation": "physics_density", "mass": "6", "volume": "2"}
     assert math.isclose(_shown(density_q, density), 3.0, rel_tol=1e-8, abs_tol=1e-12)
     invented_d = dict(density)
@@ -114,7 +114,7 @@ def test_ohms_law_and_ideal_gas_build_without_a_single_displayed_number() -> Non
     assert request_from_pieces(gas_q, invented_g) is None
 
 
-def test_work_pieces_build_but_the_wrapper_still_blocks_the_word_work() -> None:
+def test_work_pieces_map_when_work_is_the_asked_physics_quantity() -> None:
     question = "Find the work done by a 10 N force acting over 2 m at 0 degrees."
     payload = {
         "operation": "physics_work",
@@ -125,7 +125,9 @@ def test_work_pieces_build_but_the_wrapper_still_blocks_the_word_work() -> None:
     body = physics_work_body(question, payload)
     assert body is not None
     assert body["solver"] == "physics_work"
-    assert request_from_pieces(question, payload) is None
+    shown = displayed_number(question, SolverDispatcher().dispatch(request_from_pieces(question, payload)))
+    assert shown is not None
+    assert math.isclose(shown, 20.0, rel_tol=1e-8, abs_tol=1e-12)
     invented = dict(payload)
     invented["force"] = "11"
     assert request_from_pieces(question, invented) is None

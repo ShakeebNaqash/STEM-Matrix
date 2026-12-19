@@ -90,6 +90,13 @@ _OPERATIONS = frozenset({
     "unit_convert",
     "refuse",
 })
+_CALCULUS_OPERATIONS = frozenset({
+    "derivative",
+    "integral",
+    "indefinite_integral",
+    "limit",
+    "sum",
+})
 _FALLBACK_MARK = re.compile(r"\d|=|[\[\](){}]")
 _FAMILY_CUE = re.compile(
     r"(?:"
@@ -278,9 +285,9 @@ def pieces_are_copied(question: str, payload: dict[str, Any]) -> bool:
 def request_from_pieces(question: str, payload: dict[str, Any]) -> SolverRequest | None:
     if not pieces_are_copied(question, payload):
         return None
-    if asks_other_quantity(question):
-        return None
     operation = _field(payload, "operation")
+    if operation in _CALCULUS_OPERATIONS and asks_other_quantity(question):
+        return None
     builder = BUILDERS.get(operation)
     if builder is None:
         return None
