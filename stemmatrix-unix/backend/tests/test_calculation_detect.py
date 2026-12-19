@@ -92,6 +92,33 @@ def _pipeline(estimate: RecordingEstimate):
     return pipeline, calls
 
 
+WHAT_CALCULATIONS = (
+    "What is 9 times 7?",
+    "What does 18 divided by 3 equal?",
+    "What current flows in a 6 ohm wire at 12 V?",
+    "What speed covers 20 m in 4 s?",
+)
+
+WHAT_TRAPS = (
+    "What is a 3 by 3 identity matrix?",
+    "What is the chain rule?",
+    "What does Ohm's law say?",
+    "Explain what is 4 plus 5.",
+    "What is a root of x**2 - 4?",
+)
+
+
+def test_what_questions_with_a_number_look_like_calculations() -> None:
+    for question in WHAT_CALCULATIONS:
+        assert looks_like_calculation(question), question
+        assert prepare_regex(question) is None, question
+
+
+def test_what_traps_stay_off_the_estimate_path() -> None:
+    for question in WHAT_TRAPS:
+        assert looks_like_calculation(question) is False, question
+
+
 def test_twenty_calculation_questions_look_like_calculations() -> None:
     assert len(CALCULATIONS) >= 20
     for question in CALCULATIONS:
@@ -118,6 +145,19 @@ def test_calculation_questions_take_the_labelled_estimate_path() -> None:
         assert events[0][1]["mode"] == "problem_solving", question
     assert estimate.questions == list(CALCULATIONS)
     assert calls == []
+
+
+def test_what_traps_stay_on_the_textbook_path() -> None:
+    estimate = RecordingEstimate()
+    pipeline, calls = _pipeline(estimate)
+    for question in WHAT_TRAPS:
+        events = list(pipeline.events(question))
+        segment = next(payload for name, payload in events if name == "segment")
+        assert events[0][1]["mode"] == "textbook_qa", question
+        assert segment["source_type"] == "textbook", question
+        assert "unverified" not in segment, question
+    assert estimate.questions == []
+    assert calls == list(WHAT_TRAPS)
 
 
 def test_conceptual_questions_stay_on_the_textbook_path_with_citations() -> None:
