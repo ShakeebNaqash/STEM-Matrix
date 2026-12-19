@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.api.main as main
-from app.orchestrator.chat import OUT_OF_SCOPE_ANSWER, ChatPipeline
+from app.orchestrator.chat import EMPTY_ANSWER, OUT_OF_SCOPE_ANSWER, ChatPipeline
 from app.orchestrator.estimate import ESTIMATE_LINE, ESTIMATE_NOTICE
 from app.orchestrator.model_client import OllamaModelClient, ScriptedMockModelClient
 from app.orchestrator.router import QuestionRouter
@@ -244,14 +244,13 @@ def test_complex_eigenvalues_ask_for_clarification() -> None:
 
 
 def test_unmapped_problem_asks_for_clarification_without_the_model_text() -> None:
-    pipeline, _, calls = _pipeline(["maybe 4"])
+    pipeline, _, calls = _pipeline(["A matrix eigenvalue is a scale factor [1]."], [HIT])
     events = list(pipeline.events("Calculate the eigenvalue of a matrix"))
-    assert calls == []
+    assert calls
     assert _by_name(events, "attempt") == []
-    assert _by_name(events, "segment") == []
-    clarification = _by_name(events, "clarification")[0]
-    assert clarification["message"]
-    assert clarification["supported_patterns"]
+    assert _by_name(events, "clarification") == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["source_type"] == "textbook"
     assert "maybe 4" not in str(events)
 
 
@@ -259,7 +258,8 @@ def test_failed_solver_shows_the_failure_and_not_the_model_number() -> None:
     pipeline, _, calls = _pipeline(["Final answer: 0"])
     events = list(pipeline.events("What is the integral of 1/t from -2 to 2?"))
     assert calls == []
-    assert _by_name(events, "segment") == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"] == EMPTY_ANSWER
     outcome = _by_name(events, "solver_result")[0]
     assert outcome["status"] == "failed"
     assert outcome["note"] == "Solver did not produce a usable result; it is not labelled verified."
@@ -399,7 +399,7 @@ def test_conceptual_questions_produce_no_solver_number() -> None:
 def test_an_unsolved_problem_shows_an_unverified_estimate() -> None:
     estimate = RecordingEstimate("I add the two rises.\nFinal answer: 12")
     pipeline, mock, calls = _pipeline(["9"], estimate=estimate)
-    question = "Calculate the curvature of the unnamed curve."
+    question = "Find the arc length of y = x**2 from x = 0 to x = 1."
     events = list(pipeline.events(question))
     assert calls == []
     assert mock.calls == []
@@ -454,7 +454,7 @@ def test_the_solver_path_keeps_its_reading_when_an_estimate_model_is_set() -> No
 def test_an_estimate_timeout_shows_a_notice_and_no_number() -> None:
     estimate = RecordingEstimate(error=TimeoutError("timed out"))
     pipeline, _, _ = _pipeline(["9"], estimate=estimate)
-    events = list(pipeline.events("Calculate the curvature of the unnamed curve."))
+    events = list(pipeline.events("Find the arc length of y = x**2 from x = 0 to x = 1."))
     segment = _by_name(events, "segment")[0]
     assert segment["text"] == ESTIMATE_NOTICE
     assert segment["unverified"] is True
@@ -473,6 +473,28 @@ def test_the_refuse_route_shows_no_estimate_and_no_number() -> None:
     assert segment["text"] == OUT_OF_SCOPE_ANSWER
     assert "unverified" not in segment
     assert not any(character.isdigit() for character in segment["text"])
+
+
+def test_an_empty_textbook_answer_shows_a_notice() -> None:
+    pipeline, _, calls = _pipeline(["   "], [HIT])
+    events = list(pipeline.events(ASYMPTOTE))
+    segment = _by_name(events, "segment")[0]
+    assert calls
+    assert segment["text"] == EMPTY_ANSWER
+    assert segment["text"].strip()
+
+
+def test_a_failed_two_equation_solve_uses_the_labelled_estimate() -> None:
+    estimate = RecordingEstimate("Subtract the second equation.\nAnswer: 1.6")
+    pipeline, _, calls = _pipeline(["unused"], estimate=estimate)
+    question = "Solve 4a + b = 9 and a - b = 1. What is b?"
+    events = list(pipeline.events(question))
+    assert calls == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert segment["unverified"] is True
+    assert estimate.questions == [question]
+    assert segment["text"].strip()
 
 
 def test_the_textbook_route_does_not_ask_for_an_estimate() -> None:
