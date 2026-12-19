@@ -556,6 +556,167 @@ def physics_ohms_law_body(_question: str, payload: dict[str, Any]) -> dict[str, 
     }
 
 
+def _data_body(solver: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    data = field(payload, "data") or field(payload, "expression")
+    if not data:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": solver,
+        "data": number_list(data),
+    }
+
+
+def mean_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _data_body("mean", payload)
+
+
+def median_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _data_body("median", payload)
+
+
+def variance_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _data_body("variance", payload)
+
+
+def standard_deviation_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    return _data_body("standard_deviation", payload)
+
+
+def percentile_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    body = _data_body("percentile", payload)
+    percentile = field(payload, "percentile")
+    if body is None or not percentile:
+        return None
+    body["extra_params"] = {"percentile": copied_number(percentile)}
+    return body
+
+
+def z_score_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    extra = _required_numbers(payload, ("value", "mean", "standard_deviation"))
+    if extra is None:
+        return None
+    return {"request_id": "assisted", "solver": "z_score", "extra_params": extra}
+
+
+def _normal_side(question: str, payload: dict[str, Any]) -> str | None:
+    copied = field(payload, "side").lower()
+    if copied in {"less", "greater", "between"}:
+        return copied
+    if field(payload, "lower") and field(payload, "upper"):
+        return "between"
+    lowered = question.lower()
+    if re.search(r"\b(?:below|less than)\b", lowered):
+        return "less"
+    if re.search(r"\b(?:above|greater than|exceeds)\b", lowered):
+        return "greater"
+    return None
+
+
+def normal_probability_body(question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    extra_numbers = _required_numbers(payload, ("mean", "standard_deviation"))
+    if extra_numbers is None:
+        return None
+    side = _normal_side(question, payload)
+    if side is None:
+        return None
+    extra: dict[str, object] = dict(extra_numbers)
+    extra["side"] = side
+    if side == "between":
+        bounds = _required_numbers(payload, ("lower", "upper"))
+        if bounds is None:
+            return None
+        extra.update(bounds)
+    else:
+        point = field(payload, "x")
+        if not point:
+            return None
+        extra["x"] = copied_number(point)
+    return {"request_id": "assisted", "solver": "normal_probability", "extra_params": extra}
+
+
+def binomial_probability_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    n = field(payload, "n")
+    k = field(payload, "k")
+    p = field(payload, "p")
+    if not n or not k or not p:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "binomial_probability",
+        "extra_params": {
+            "n": int(copied_number(n)),
+            "k": int(copied_number(k)),
+            "p": copied_number(p),
+        },
+    }
+
+
+def vector_dot_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    left = field(payload, "vector") or field(payload, "expression")
+    right = field(payload, "vector_b")
+    if not left or not right:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "vector_dot",
+        "values": number_list(left),
+        "extra_params": {"vector_b": number_list(right)},
+    }
+
+
+def vector_cross_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    left = field(payload, "vector") or field(payload, "expression")
+    right = field(payload, "vector_b")
+    if not left or not right:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "vector_cross",
+        "values": number_list(left),
+        "extra_params": {"vector_b": number_list(right)},
+    }
+
+
+def vector_norm_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    vector = field(payload, "vector") or field(payload, "expression")
+    if not vector:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "vector_norm",
+        "values": number_list(vector),
+    }
+
+
+def chemistry_molar_mass_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    formula = field(payload, "formula")
+    if not formula:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "chemistry_molar_mass",
+        "extra_params": {"formula": formula},
+    }
+
+
+def unit_convert_body(_question: str, payload: dict[str, Any]) -> dict[str, object] | None:
+    value = field(payload, "value")
+    source = field(payload, "from_unit")
+    target = field(payload, "to_unit")
+    if not value or not source or not target:
+        return None
+    return {
+        "request_id": "assisted",
+        "solver": "unit_convert",
+        "extra_params": {
+            "value": copied_number(value),
+            "from_unit": source,
+            "to_unit": target,
+        },
+    }
+
+
 def _square_matrix_body(solver: str, payload: dict[str, Any]) -> dict[str, object] | None:
     matrix = field(payload, "matrix")
     if not matrix:
@@ -600,4 +761,17 @@ BUILDERS: dict[str, Builder] = {
     "physics_work": physics_work_body,
     "physics_electrical_power": physics_electrical_power_body,
     "physics_ohms_law": physics_ohms_law_body,
+    "mean": mean_body,
+    "median": median_body,
+    "variance": variance_body,
+    "standard_deviation": standard_deviation_body,
+    "percentile": percentile_body,
+    "z_score": z_score_body,
+    "normal_probability": normal_probability_body,
+    "binomial_probability": binomial_probability_body,
+    "vector_dot": vector_dot_body,
+    "vector_cross": vector_cross_body,
+    "vector_norm": vector_norm_body,
+    "chemistry_molar_mass": chemistry_molar_mass_body,
+    "unit_convert": unit_convert_body,
 }
