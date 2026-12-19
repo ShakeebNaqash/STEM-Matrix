@@ -148,6 +148,52 @@ EXAMPLES: tuple[tuple[str, str], ...] = (
     ),
 )
 
+FAMILY_SYSTEM = (
+    "You extract one calculation from a question. Reply with one JSON object.\n"
+    "Copy expression, lower, upper, point, matrix, rounding, select, start, stop, "
+    "initial_velocity, final_velocity, acceleration, time, and displacement exactly as they "
+    "appear in the question. Do not rewrite symbols, do not simplify, and do not compute.\n"
+    "When the question writes a function with '=', copy only the text after the '='. "
+    "Never copy the name in front of it, such as v(t) or y.\n"
+    "Never rewrite a power or a multiplication. Copy x^2 as x^2 and 2x as 2x.\n"
+    "operation is one of these names:\n"
+    "derivative: differentiate an expression, and copy the point when a value is asked.\n"
+    "integral: integrate an expression from a lower bound to an upper bound, including infinity.\n"
+    "indefinite_integral: write the antiderivative of an expression.\n"
+    "limit: take the limit of an expression as the variable approaches a point.\n"
+    "sum: add an expression from an integer start to an integer stop.\n"
+    "kinematics: solve one missing quantity from initial velocity, final velocity, acceleration, time, and displacement.\n"
+    "determinant: compute the determinant of one square matrix.\n"
+    "eigenvalue: pick the largest eigenvalue of one square matrix.\n"
+    "refuse: a piece is missing, more than one calculation is asked, or you are unsure.\n"
+    "variable is the single letter of the unknown, copied from the question, or an empty string.\n"
+    "target is the missing kinematics quantity name, or an empty string.\n"
+    "Unused strings are empty."
+)
+
+FAMILY_EXAMPLES: tuple[tuple[str, str], ...] = (
+    (
+        "What is the limit of sin(4*w)/w as w approaches 0?",
+        '{"operation":"limit","expression":"sin(4*w)/w","variable":"w","lower":"","upper":"","point":"0","matrix":"","rounding":"","select":"","start":"","stop":"","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
+    ),
+    (
+        "Find the sum of 2*n + 1 for n from 1 to 5.",
+        '{"operation":"sum","expression":"2*n + 1","variable":"n","lower":"","upper":"","point":"","matrix":"","rounding":"","select":"","start":"1","stop":"5","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
+    ),
+    (
+        "What is the indefinite integral of 6*u?",
+        '{"operation":"indefinite_integral","expression":"6*u","variable":"u","lower":"","upper":"","point":"","matrix":"","rounding":"","select":"","start":"","stop":"","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
+    ),
+    (
+        "Find the integral of exp(-t) from 0 to infinity.",
+        '{"operation":"integral","expression":"exp(-t)","variable":"t","lower":"0","upper":"infinity","point":"","matrix":"","rounding":"","select":"","start":"","stop":"","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
+    ),
+    (
+        "A cart starts at 2 m/s and accelerates at 3 m/s**2 for 4 s. What is the final velocity?",
+        '{"operation":"kinematics","expression":"","variable":"","lower":"","upper":"","point":"","matrix":"","rounding":"","select":"","start":"","stop":"","target":"final velocity","initial_velocity":"2","final_velocity":"","acceleration":"3","time":"4","displacement":"","direction":""}',
+    ),
+)
+
 
 @dataclass(frozen=True)
 class PreparedCalculation:
@@ -556,19 +602,67 @@ def model_answer(question: str, client: httpx.Client, model: OllamaRequestModel 
     return displayed_number(question, response)
 
 
-def request_messages(question: str) -> list[dict[str, str]]:
-    messages: list[dict[str, str]] = [{"role": "system", "content": SYSTEM}]
-    for sample, reply in EXAMPLES:
+def request_messages(
+    question: str,
+    system: str = SYSTEM,
+    examples: tuple[tuple[str, str], ...] = EXAMPLES,
+) -> list[dict[str, str]]:
+    messages: list[dict[str, str]] = [{"role": "system", "content": system}]
+    for sample, reply in examples:
         messages.append({"role": "user", "content": sample})
         messages.append({"role": "assistant", "content": reply})
     messages.append({"role": "user", "content": question})
     return messages
 
 
+def needs_family_retry(question: str, payload: dict[str, Any] | None) -> bool:
+    """Retry with the longer family prompt when the short prompt left a new operation incomplete."""
+    if payload is None:
+        return question_has_family_cue(question)
+    operation = _field(payload, "operation")
+    if operation == "limit" and not _field(payload, "point"):
+        return True
+    if operation == "sum" and not (
+        (_field(payload, "start") or _field(payload, "lower"))
+        and (_field(payload, "stop") or _field(payload, "upper"))
+    ):
+        return True
+    if operation == "kinematics":
+        filled = [
+            name
+            for name in ("initial_velocity", "final_velocity", "acceleration", "time", "displacement")
+            if _field(payload, name)
+        ]
+        return len(filled) < 3
+    if operation in {"", "refuse"} and re.search(
+        r"\b(?:limit|sum|series|antiderivative|indefinite|infinity|kinematics|acceleration)\b",
+        question,
+        re.I,
+    ):
+        return True
+    return False
+
+
 def _ask(question: str, client: httpx.Client, model: str, host: str) -> dict[str, Any] | None:
+    payload = _ask_once(question, client, model, host, SYSTEM, EXAMPLES)
+    if needs_family_retry(question, payload):
+        retry = _ask_once(question, client, model, host, FAMILY_SYSTEM, FAMILY_EXAMPLES)
+        if retry is not None:
+            return retry
+    return payload
+
+
+def _ask_once(
+    question: str,
+    client: httpx.Client,
+    model: str,
+    host: str,
+    system: str,
+    examples: tuple[tuple[str, str], ...],
+) -> dict[str, Any] | None:
     body = {
         "model": model,
-        "messages": request_messages(question),
+        "messages": request_messages(question, system, examples),
         "stream": False,
         "format": "json",
         "options": {"temperature": 0, "num_predict": 400},

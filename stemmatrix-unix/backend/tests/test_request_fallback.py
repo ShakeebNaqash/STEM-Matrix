@@ -4,8 +4,10 @@ from app.schemas.models import SolverRequest
 from app.solvers.dispatcher import SolverDispatcher
 from app.solvers.request_fallback import (
     EXAMPLES,
+    FAMILY_SYSTEM,
     SYSTEM,
     displayed_number,
+    needs_family_retry,
     pieces_are_copied,
     prepare_model,
     question_can_fallback,
@@ -35,7 +37,16 @@ def test_the_prompt_copies_the_right_hand_side_and_does_not_rewrite_powers() -> 
     assert "Never rewrite a power or a multiplication" in SYSTEM
     assert "operation is derivative, integral, determinant, eigenvalue, or refuse." in SYSTEM
     assert "Also allowed: limit, sum, indefinite_integral, kinematics." in SYSTEM
+    assert "limit: take the limit of an expression" in FAMILY_SYSTEM
     assert all("start" not in reply for _sample, reply in EXAMPLES)
+    assert needs_family_retry(
+        "What is the limit of (1 - cos(t))/t**2 as t approaches 0?",
+        {"operation": "limit", "expression": "(1 - cos(t))/t**2", "point": ""},
+    )
+    assert not needs_family_retry(
+        "How steep is the curve y = b^2 + 1/b at b = 1?",
+        {"operation": "derivative", "expression": "b^2 + 1/b", "point": "1"},
+    )
     sample, reply = EXAMPLES[2]
     assert "h(w) = w^2 + 1" in sample
     assert '"expression":"w^2 + 1"' in reply
