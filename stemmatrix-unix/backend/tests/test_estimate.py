@@ -17,7 +17,7 @@ def test_the_estimate_prompt_is_plain_and_stays_inside_the_budget() -> None:
     assert "brief working" in ESTIMATE_INSTRUCTION
     assert 'end with "Answer: <number>".' in prompt
     assert "Final answer:" not in prompt
-    assert REPLY_TOKEN_BUDGET == 300
+    assert REPLY_TOKEN_BUDGET == 700
     assert len(estimate_tokens(prompt)) <= PROMPT_TOKEN_LIMIT
     assert len(estimate_tokens(question)) > PROMPT_TOKEN_LIMIT
 
@@ -50,6 +50,7 @@ def test_the_estimate_keeps_the_label_and_stops_at_the_answer_line() -> None:
     assert shown.endswith("Answer: 9")
     assert "Then I checked the units." not in shown
     assert "Final answer:" not in shown
-    repeated = display_estimate("Answer: 9 Answer: 9")
-    assert repeated.endswith("Answer: 9")
-    assert repeated.count("Answer: 9") == 1
+    kept = display_estimate("The sample value is about 1.581.\nAnswer: 1.581")
+    assert kept.endswith("Answer: 1.581")
+    unfinished = display_estimate("Working still going.\nAnswer:")
+    assert unfinished.endswith("Answer:")

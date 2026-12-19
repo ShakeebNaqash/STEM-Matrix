@@ -1,6 +1,6 @@
 """A plain base-model estimate for a problem the solver did not answer.
 
-The prompt stays inside the shared 3396-token budget. The reply budget is 300
+The prompt stays inside the shared 3396-token budget. The reply budget is 700
 tokens. This client is not the fine-tuned tutor and does not use its system prompt.
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from prompts import estimate_tokens
 
 DEFAULT_ESTIMATE_MODEL = "qwen2.5:3b"
 FALLBACK_ESTIMATE_MODEL = "qwen2.5:1.5b"
-REPLY_TOKEN_BUDGET = 300
+REPLY_TOKEN_BUDGET = 700
 ESTIMATE_LINE = (
     "Unverified estimate. The language model worked this out and no solver checked it. "
     "Treat the number as a guess."
@@ -33,7 +33,9 @@ ESTIMATE_LINE = (
 ESTIMATE_NOTICE = "The estimate did not come back, so there is no number."
 ESTIMATE_INSTRUCTION = 'Give brief working and end with "Answer: <number>".'
 _FINAL_ANSWER = re.compile(r"final answer\s*:", re.IGNORECASE)
-_ANSWER_LINE = re.compile(r"(?im)^(?:final )?answer\s*:.*$")
+_ANSWER_WITH_NUMBER = re.compile(
+    r"(?im)^(?:final )?answer\s*:\s*[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
+)
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -63,17 +65,14 @@ def estimate_prompt(question: str) -> str:
 
 
 def stop_at_answer_line(reply: str) -> str:
-    """Keep the working through the first Answer line and drop anything after it."""
+    """Keep the working through the first Answer line that already has a number."""
     body = _FINAL_ANSWER.sub("Answer:", reply).strip()
-    match = re.search(r"(?i)answer\s*:", body)
+    match = _ANSWER_WITH_NUMBER.search(body)
     if match is None:
         return body
     rest = body[match.start() :]
     newline = rest.find("\n")
     line = rest if newline < 0 else rest[:newline]
-    second = re.search(r"(?i)answer\s*:", line[1:])
-    if second is not None:
-        line = line[: second.start() + 1].rstrip()
     return (body[: match.start()] + line).rstrip()
 
 
@@ -175,9 +174,6 @@ class OllamaEstimateModel:
                                     self.last_first_token_ms,
                                 )
                             chunks.append(piece)
-                            joined = "".join(chunks)
-                            if _answer_line_complete(joined, piece, bool(event.get("done"))):
-                                break
                         elif isinstance(event, dict) and event.get("done"):
                             break
         except httpx.HTTPError as exc:
@@ -188,9 +184,3 @@ class OllamaEstimateModel:
         if not content:
             raise RuntimeError("Ollama estimate returned an empty answer")
         return stop_at_answer_line(content)
-
-
-def _answer_line_complete(text: str, piece: str, done: bool) -> bool:
-    if _ANSWER_LINE.search(text) is None and re.search(r"(?i)answer\s*:", text) is None:
-        return False
-    return done or "\n" in piece or text.endswith("\n")
