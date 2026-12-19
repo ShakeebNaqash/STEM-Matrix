@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MODEL_REQUEST_LABEL,
+  MODEL_RESULT_LABEL,
   UNVERIFIED_BADGE,
   answerSegments,
   showsUnverifiedBadge,
@@ -152,7 +153,22 @@ describe("toResultDisplay", () => {
       "Interpreted as: derivative of 5*t**2 - t at t = 2",
       MODEL_REQUEST_LABEL,
     ]);
+    expect(
+      solverPreface({
+        interpretation: "derivative of 2*w**3 - w",
+        requestSource: "model",
+        numeric: false,
+      }),
+    ).toEqual([
+      "Interpreted as: derivative of 2*w**3 - w",
+      MODEL_RESULT_LABEL,
+    ]);
     expect(solverPreface({ interpretation: "  ", requestSource: "model" })).toEqual([]);
+  });
+
+  it("keeps a non-number solver segment visible", () => {
+    const solver = { ...segment("solver", "6*w**2 - 1"), interpretation: "derivative of 2*w**3 - w", numeric: false };
+    expect(answerSegments({ segments: [solver], outcome: outcome("verified") })).toEqual([solver]);
   });
 
   it("hides model text when the question is unclear or the solver fails", () => {

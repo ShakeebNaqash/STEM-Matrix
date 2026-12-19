@@ -185,7 +185,12 @@ class ChatPipeline:
             except RuntimeError:
                 reasoning = None
         request = prepared.request
-        result = self.healer.solve(request, initial_model_answer=reasoning, question=question)
+        result = self.healer.solve(
+            request,
+            initial_model_answer=reasoning,
+            question=question,
+            trusted=prepared.source in {"regex", "model"},
+        )
         if (
             result.status == "failed"
             and looks_like_calculation(question)
@@ -219,6 +224,7 @@ class ChatPipeline:
                 [],
                 interpretation=prepared.reading,
                 request_source=prepared.source,
+                numeric=False if result.solver_result.numeric_result is None else None,
             )
         elif result.status == "solver_result_unmatched" and exact:
             if isinstance(last_model, str) and last_model.strip():
@@ -278,6 +284,7 @@ def _segment(
     interpretation: str | None = None,
     request_source: str | None = None,
     unverified: bool = False,
+    numeric: bool | None = None,
 ) -> ChatEvent:
     payload: dict[str, Any] = {
         "id": segment_id,
@@ -291,6 +298,8 @@ def _segment(
         payload["request_source"] = request_source
     if unverified:
         payload["unverified"] = True
+    if numeric is not None:
+        payload["numeric"] = numeric
     return ("segment", payload)
 
 

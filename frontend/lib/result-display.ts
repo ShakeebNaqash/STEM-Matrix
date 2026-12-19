@@ -25,6 +25,7 @@ export function toResultDisplay(
 }
 
 export const MODEL_REQUEST_LABEL = "Request read by the model, number calculated by the solver";
+export const MODEL_RESULT_LABEL = "Request read by the model, result calculated by the solver";
 export const UNVERIFIED_BADGE = "Unverified";
 
 export function showsUnverifiedBadge(segment: Pick<AnswerSegment, "unverified">): boolean {
@@ -32,12 +33,14 @@ export function showsUnverifiedBadge(segment: Pick<AnswerSegment, "unverified">)
 }
 
 export function solverPreface(
-  segment: Pick<AnswerSegment, "interpretation" | "requestSource">,
+  segment: Pick<AnswerSegment, "interpretation" | "requestSource" | "numeric">,
 ): string[] {
   const reading = segment.interpretation?.trim();
   if (!reading) return [];
   const lines = [`Interpreted as: ${reading}`];
-  if (segment.requestSource === "model") lines.push(MODEL_REQUEST_LABEL);
+  if (segment.requestSource === "model") {
+    lines.push(segment.numeric === false ? MODEL_RESULT_LABEL : MODEL_REQUEST_LABEL);
+  }
   return lines;
 }
 

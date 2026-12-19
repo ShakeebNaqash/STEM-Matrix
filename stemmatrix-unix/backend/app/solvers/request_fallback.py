@@ -2,8 +2,8 @@
 
 Chat calls this after the regex mapper returns nothing. The model may only
 copy pieces that already appear in the question. A copied piece still has to
-survive the expression parser, the SolverRequest schema, and a finite solver
-number before anything is shown.
+survive the expression parser and the SolverRequest schema. A finite number
+keeps the match check. A non-number result is shown when solver_text is usable.
 """
 from __future__ import annotations
 
@@ -105,7 +105,7 @@ _FAMILY_CUE = re.compile(
     r"integrals?|integrate[sd]?|antiderivatives?|area under|"
     r"series|sums?|summation|"
     r"determinants?|det|"
-    r"eigenvalues?|"
+    r"eigenvalues?|roots?|inverse|"
     r"kinematics|velocity|acceleration|displacement|speed|"
     r"how far|how steep|from rest)\b"
     r"|d[a-z]/d[a-z]|d/d[a-z]|[A-Za-z]'\s*\("

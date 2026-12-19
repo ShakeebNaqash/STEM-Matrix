@@ -248,6 +248,7 @@ function adaptSegment(data: unknown): ChatStreamEvent | null {
     segment.requestSource = data.request_source;
   }
   if (data.unverified === true) segment.unverified = true;
+  if (typeof data.numeric === "boolean") segment.numeric = data.numeric;
   return { event: "segment", data: segment };
 }
 

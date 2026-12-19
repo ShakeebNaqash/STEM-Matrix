@@ -8,7 +8,11 @@ from app.inputs.units import UnitError, parse_quantity
 from app.solvers.core_math import safe_expr
 from app.schemas.models import RepairAttempt, SolveResponse, SolverRequest
 from app.solvers.dispatcher import SolverDispatcher
+from app.solvers.question_map import solver_text
 from app.orchestrator.model_client import ModelClient
+
+_MAX_SOLVER_TEXT = 2000
+_ERROR_LIKE = re.compile(r"\b(?:error|traceback|exception|invalid input)\b", re.I)
 
 
 def parse_numeric_answer(answer: str | None, expected_unit: str | None = None) -> float | None:
@@ -60,6 +64,16 @@ def _trailing_note(rest: str) -> bool:
     return re.fullmatch(r"\([^()]*\)[.。,;:]*", text) is not None and re.search(r"\d|[+\-*/^=]", text) is None
 
 
+def usable_solver_text(text: str | None) -> bool:
+    """True when a non-number solver result is short enough and does not look like an error."""
+    if text is None:
+        return False
+    shown = text.strip()
+    if not shown or len(shown) > _MAX_SOLVER_TEXT:
+        return False
+    return _ERROR_LIKE.search(shown) is None
+
+
 def answers_match(model_answer: str | None, solver_value: float, tolerance: float = 1e-8,
                   expected_unit: str | None = None) -> bool:
     value = parse_numeric_answer(model_answer, expected_unit)
@@ -87,10 +101,26 @@ class SelfHealingSolver:
         self.max_attempts = max_attempts
 
     def solve(self, request: SolverRequest, initial_model_answer: str | None = None,
-              question: str | None = None) -> SolveResponse:
+              question: str | None = None, trusted: bool = False) -> SolveResponse:
         solver_result = self.dispatcher.dispatch(request)
-        if solver_result.status != "success" or solver_result.numeric_result is None:
+        if solver_result.status != "success":
             return SolveResponse(status="failed", solver_result=solver_result, note="Solver did not produce a usable result; it is not labelled verified.")
+        if solver_result.numeric_result is None:
+            if not trusted:
+                return SolveResponse(status="failed", solver_result=solver_result, note="Solver did not produce a usable result; it is not labelled verified.")
+            if not solver_result.verification or not solver_result.verification.passed:
+                return SolveResponse(status="failed", solver_result=solver_result, note="Solver verification did not pass; result is not labelled verified.")
+            shown = None
+            if question:
+                try:
+                    shown = solver_text(question, solver_result)
+                except (TypeError, ValueError, KeyError):
+                    shown = solver_result.exact_result
+            else:
+                shown = solver_result.exact_result
+            if not usable_solver_text(shown):
+                return SolveResponse(status="failed", solver_result=solver_result, note="Solver did not produce a usable result; it is not labelled verified.")
+            return SolveResponse(status="verified", solver_result=solver_result)
         if not solver_result.verification or not solver_result.verification.passed:
             return SolveResponse(status="failed", solver_result=solver_result, note="Solver verification did not pass; result is not labelled verified.")
 

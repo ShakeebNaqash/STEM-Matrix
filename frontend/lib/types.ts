@@ -27,6 +27,7 @@ export type AnswerSegment = {
   interpretation?: string;
   requestSource?: RequestSource;
   unverified?: boolean;
+  numeric?: boolean;
 };
 
 export type SolverParams = Record<string, string | number | boolean>;
