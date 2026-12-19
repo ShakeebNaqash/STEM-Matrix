@@ -413,6 +413,9 @@ def test_an_unsolved_problem_shows_an_unverified_estimate() -> None:
     assert "Final answer:" not in segment["text"]
     assert "interpretation" not in segment
     assert estimate.questions == [question]
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == []
     assert events[0][1]["mode"] == "problem_solving"
 
 

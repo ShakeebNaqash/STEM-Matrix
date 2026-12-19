@@ -2,7 +2,15 @@ import math
 
 from app.schemas.models import SolverRequest
 from app.solvers.dispatcher import SolverDispatcher
-from app.solvers.request_fallback import EXAMPLES, SYSTEM, displayed_number, pieces_are_copied, prepare_model, request_from_pieces
+from app.solvers.request_fallback import (
+    EXAMPLES,
+    SYSTEM,
+    displayed_number,
+    pieces_are_copied,
+    prepare_model,
+    question_can_fallback,
+    request_from_pieces,
+)
 
 
 def _payload(**overrides: str) -> dict[str, str]:
@@ -106,3 +114,27 @@ def test_extra_largest_words_are_accepted_and_the_refused_words_stay_refused() -
         if word and word not in bare:
             bare = f"What is the {word} eigenvalue of [[5, 0], [0, 2]]?"
         assert request_from_pieces(bare, refused) is None, word
+
+
+def test_fallback_runs_only_when_the_question_names_a_solver_family() -> None:
+    allowed = (
+        "What is the derivative of n**2 at n = 6?",
+        "How steep is the graph of r**2 at r = 5?",
+        "Find the integral of 3*u from 0 to 2.",
+        "What is the limit of sin(5*w)/w as w approaches 0?",
+        "Compute the sum of 4*k for k from 1 to 3.",
+        "Find the determinant of [[2, 0], [1, 3]].",
+        "What is the largest eigenvalue of [[6, 0], [0, 1]]?",
+        "A cart starts at 4 m/s and accelerates at 2 m/s**2 for 3 s. What is the final velocity?",
+        "A particle has position p(t) = 5*t**2 - t. Find its speed at t = 2.",
+    )
+    skipped = (
+        "Find the arc length of y = t**2 from t = 0 to t = 2.",
+        "A tank holds 40 litres. How many litres remain after 3 hours?",
+        "An open box is made from a 10 cm by 10 cm sheet. What is the maximum volume?",
+        "What is a vertical asymptote?",
+    )
+    for question in allowed:
+        assert question_can_fallback(question) is True, question
+    for question in skipped:
+        assert question_can_fallback(question) is False, question

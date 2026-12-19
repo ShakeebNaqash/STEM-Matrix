@@ -79,6 +79,20 @@ _KIN_TARGETS = {
     "displacement": "displacement",
 }
 _FALLBACK_MARK = re.compile(r"\d|=|[\[\](){}]")
+_FAMILY_CUE = re.compile(
+    r"(?:"
+    r"\b(?:limits?|lim|derivatives?|differentiate[sd]?|slope|steep(?:ness)?|"
+    r"rate of change|changing at|rate at which|"
+    r"integrals?|integrate[sd]?|antiderivatives?|area under|"
+    r"series|sums?|summation|"
+    r"determinants?|det|"
+    r"eigenvalues?|"
+    r"kinematics|velocity|acceleration|displacement|speed|"
+    r"how far|how steep|from rest)\b"
+    r"|d[a-z]/d[a-z]|d/d[a-z]|[A-Za-z]'\s*\("
+    r")",
+    re.I,
+)
 RequestSource = Literal["regex", "model"]
 
 SYSTEM = (
@@ -192,9 +206,14 @@ class OllamaRequestModel:
             return _ask(question, client, self.model, self.host)
 
 
+def question_has_family_cue(question: str) -> bool:
+    """True when the question names an operation the solver can do."""
+    return _FAMILY_CUE.search(question) is not None
+
+
 def question_can_fallback(question: str) -> bool:
-    """True when the question looks like a calculation rather than a definition."""
-    return _FALLBACK_MARK.search(question) is not None
+    """True when the copy model may run. A digit alone is not enough."""
+    return _FALLBACK_MARK.search(question) is not None and question_has_family_cue(question)
 
 
 def prepare_regex(question: str) -> PreparedCalculation | None:
