@@ -33,6 +33,9 @@ def test_the_prompt_copies_the_right_hand_side_and_does_not_rewrite_powers() -> 
     assert "copy only the text after the '='" in SYSTEM
     assert "v(t)" in SYSTEM
     assert "Never rewrite a power or a multiplication" in SYSTEM
+    assert "operation is derivative, integral, determinant, eigenvalue, or refuse." in SYSTEM
+    assert "Also allowed: limit, sum, indefinite_integral, kinematics." in SYSTEM
+    assert all("start" not in reply for _sample, reply in EXAMPLES)
     sample, reply = EXAMPLES[2]
     assert "h(w) = w^2 + 1" in sample
     assert '"expression":"w^2 + 1"' in reply
@@ -138,3 +141,34 @@ def test_fallback_runs_only_when_the_question_names_a_solver_family() -> None:
         assert question_can_fallback(question) is True, question
     for question in skipped:
         assert question_can_fallback(question) is False, question
+
+
+def test_a_sum_can_use_copied_lower_and_upper_bounds() -> None:
+    question = "Add 4*j + 1 as j runs from 2 to 4."
+    payload = {
+        "operation": "sum",
+        "expression": "4*j + 1",
+        "variable": "j",
+        "lower": "2",
+        "upper": "4",
+        "point": "",
+        "matrix": "",
+        "rounding": "",
+        "select": "",
+    }
+    request = request_from_pieces(question, payload)
+    assert request is not None
+    shown = displayed_number(question, SolverDispatcher().dispatch(request))
+    assert shown is not None
+    assert math.isclose(shown, 39.0, rel_tol=1e-8, abs_tol=1e-12)
+
+
+def test_copied_implicit_products_stay_verbatim() -> None:
+    question = "How steep is the curve y = b^2 + 1/b at b = 1?"
+    rewritten = _payload(expression="b**2 + 1/b", variable="b", point="1")
+    assert pieces_are_copied(question, rewritten) is False
+    copied = request_from_pieces(question, _payload(expression="b^2 + 1/b", variable="b", point="1"))
+    assert copied is not None
+    shown = displayed_number(question, SolverDispatcher().dispatch(copied))
+    assert shown is not None
+    assert math.isclose(shown, 1.0, rel_tol=1e-8, abs_tol=1e-12)

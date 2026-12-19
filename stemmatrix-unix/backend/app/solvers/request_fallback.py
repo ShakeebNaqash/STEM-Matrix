@@ -97,24 +97,15 @@ RequestSource = Literal["regex", "model"]
 
 SYSTEM = (
     "You extract one calculation from a question. Reply with one JSON object.\n"
-    "Copy expression, lower, upper, point, matrix, rounding, select, start, stop, "
-    "initial_velocity, final_velocity, acceleration, time, and displacement exactly as they "
+    "Copy expression, lower, upper, point, matrix, rounding, and select exactly as they "
     "appear in the question. Do not rewrite symbols, do not simplify, and do not compute.\n"
     "When the question writes a function with '=', copy only the text after the '='. "
     "Never copy the name in front of it, such as v(t) or y.\n"
     "Never rewrite a power or a multiplication. Copy x^2 as x^2 and 2x as 2x.\n"
-    "operation is one of these names:\n"
-    "derivative: differentiate an expression, and copy the point when a value is asked.\n"
-    "integral: integrate an expression from a lower bound to an upper bound, including infinity.\n"
-    "indefinite_integral: write the antiderivative of an expression.\n"
-    "limit: take the limit of an expression as the variable approaches a point.\n"
-    "sum: add an expression from an integer start to an integer stop.\n"
-    "kinematics: solve one missing quantity from initial velocity, final velocity, acceleration, time, and displacement.\n"
-    "determinant: compute the determinant of one square matrix.\n"
-    "eigenvalue: pick the largest eigenvalue of one square matrix.\n"
-    "refuse: a piece is missing, more than one calculation is asked, or you are unsure.\n"
+    "operation is derivative, integral, determinant, eigenvalue, or refuse.\n"
+    "Also allowed: limit, sum, indefinite_integral, kinematics.\n"
+    "Use refuse when a piece is missing, more than one calculation is asked, or you are unsure.\n"
     "variable is the single letter of the unknown, copied from the question, or an empty string.\n"
-    "target is the missing kinematics quantity name, or an empty string.\n"
     "Unused strings are empty."
 )
 
@@ -154,26 +145,6 @@ EXAMPLES: tuple[tuple[str, str], ...] = (
     (
         "Differentiate k**2 and also integrate it from 0 to 1.",
         '{"operation":"refuse","expression":"","variable":"","lower":"","upper":"","point":"","matrix":"","rounding":"","select":""}',
-    ),
-    (
-        "What is the limit of sin(4*w)/w as w approaches 0?",
-        '{"operation":"limit","expression":"sin(4*w)/w","variable":"w","lower":"","upper":"","point":"0","matrix":"","rounding":"","select":"","start":"","stop":"","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
-    ),
-    (
-        "Find the sum of 2*n + 1 for n from 1 to 5.",
-        '{"operation":"sum","expression":"2*n + 1","variable":"n","lower":"","upper":"","point":"","matrix":"","rounding":"","select":"","start":"1","stop":"5","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
-    ),
-    (
-        "What is the indefinite integral of 6*u?",
-        '{"operation":"indefinite_integral","expression":"6*u","variable":"u","lower":"","upper":"","point":"","matrix":"","rounding":"","select":"","start":"","stop":"","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
-    ),
-    (
-        "Find the integral of exp(-t) from 0 to infinity.",
-        '{"operation":"integral","expression":"exp(-t)","variable":"t","lower":"0","upper":"infinity","point":"","matrix":"","rounding":"","select":"","start":"","stop":"","target":"","initial_velocity":"","final_velocity":"","acceleration":"","time":"","displacement":"","direction":""}',
-    ),
-    (
-        "A cart starts at 2 m/s and accelerates at 3 m/s**2 for 4 s. What is the final velocity?",
-        '{"operation":"kinematics","expression":"","variable":"","lower":"","upper":"","point":"","matrix":"","rounding":"","select":"","start":"","stop":"","target":"final velocity","initial_velocity":"2","final_velocity":"","acceleration":"3","time":"4","displacement":"","direction":""}',
     ),
 )
 
@@ -422,8 +393,8 @@ def _limit_body(payload: dict[str, Any]) -> dict[str, object] | None:
 
 def _sum_body(payload: dict[str, Any]) -> dict[str, object] | None:
     expression = _field(payload, "expression")
-    start = _field(payload, "start")
-    stop = _field(payload, "stop")
+    start = _field(payload, "start") or _field(payload, "lower")
+    stop = _field(payload, "stop") or _field(payload, "upper")
     if not expression or not start or not stop:
         return None
     named = _field(payload, "variable") or None
