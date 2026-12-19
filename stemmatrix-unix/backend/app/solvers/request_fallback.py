@@ -26,13 +26,13 @@ from app.solvers.domain_stem import interpret_question
 from app.solvers.question_map import _ORDER_LABEL
 from app.solvers.question_map import _bound
 from app.solvers.question_map import _derivative_order
-from app.solvers.question_map import _matrix
 from app.solvers.question_map import _matrix_text
-from app.solvers.question_map import _parsed_expression
 from app.solvers.question_map import _plain
 from app.solvers.question_map import asks_other_quantity
 from app.solvers.question_map import question_reading
 from app.solvers.question_map import solver_text
+from app.solvers.request_builders import BUILDERS
+from app.solvers.request_builders import parsed_expression
 
 _FINETUNE = Path(__file__).resolve().parents[4] / "finetune"
 if str(_FINETUNE) not in sys.path:
@@ -42,50 +42,29 @@ from request_prompt import REQUEST_SYSTEM_PROMPT
 
 HOST = "http://127.0.0.1:11434"
 DEFAULT_REQUEST_MODEL = "qwen2.5:1.5b"
-_SELECT = frozenset({
-    "larger", "largest", "biggest", "greatest", "greater", "bigger", "higher",
-    "top", "maximum", "max", "dominant", "of the two",
-})
 _OPERATIONS = frozenset({
     "derivative",
     "integral",
     "indefinite_integral",
     "limit",
     "sum",
+    "taylor_series",
+    "binomial_expansion",
+    "evaluate",
+    "simplify",
+    "expand",
+    "factor",
+    "polynomial_roots",
+    "solve_equation",
     "kinematics",
     "determinant",
     "eigenvalue",
+    "matrix_inverse",
+    "matrix_transpose",
+    "matrix_multiply",
+    "solve_linear_system",
     "refuse",
 })
-_PIECE_FIELDS = (
-    "expression",
-    "lower",
-    "upper",
-    "point",
-    "matrix",
-    "rounding",
-    "select",
-    "start",
-    "stop",
-    "target",
-    "initial_velocity",
-    "final_velocity",
-    "acceleration",
-    "time",
-    "displacement",
-    "direction",
-)
-_KIN_TARGETS = {
-    "initial_velocity": "initial_velocity",
-    "initial velocity": "initial_velocity",
-    "initial speed": "initial_velocity",
-    "final_velocity": "final_velocity",
-    "final velocity": "final_velocity",
-    "final speed": "final_velocity",
-    "acceleration": "acceleration",
-    "time": "time",
-    "displacement": "displacement",
-}
 _FALLBACK_MARK = re.compile(r"\d|=|[\[\](){}]")
 _FAMILY_CUE = re.compile(
     r"(?:"
@@ -250,17 +229,6 @@ def prepare_model(question: str, payload: dict[str, Any]) -> PreparedCalculation
     return PreparedCalculation(request, model_reading(question, payload, request), "model")
 
 
-def _without_point(question: str, variable: str, point: str) -> str:
-    """Drop the point clause so a letter copied from 'at x = 2' is not an expression."""
-    if not variable or not point:
-        return question
-    pattern = re.compile(
-        rf"\b(?:at|when|for)\s+{re.escape(variable)}\s*=\s*{re.escape(point)}\b",
-        re.I,
-    )
-    return pattern.sub(" ", question)
-
-
 def _field(payload: dict[str, Any], name: str) -> str:
     value = payload.get(name)
     if value is None:
@@ -288,26 +256,12 @@ def request_from_pieces(question: str, payload: dict[str, Any]) -> SolverRequest
     if asks_other_quantity(question):
         return None
     operation = _field(payload, "operation")
+    builder = BUILDERS.get(operation)
+    if builder is None:
+        return None
     try:
-        if operation == "derivative":
-            body = _derivative_body(question, payload)
-        elif operation == "integral":
-            body = _integral_body(payload)
-        elif operation == "indefinite_integral":
-            body = _indefinite_body(payload)
-        elif operation == "limit":
-            body = _limit_body(payload)
-        elif operation == "sum":
-            body = _sum_body(payload)
-        elif operation == "kinematics":
-            body = _kinematics_body(payload)
-        elif operation == "determinant":
-            body = _matrix_body("matrix_determinant", payload, select=False)
-        elif operation == "eigenvalue":
-            body = _matrix_body("matrix_eigenvalues", payload, select=True)
-        else:
-            return None
-    except (TypeError, ValueError, KeyError):
+        body = builder(question, payload)
+    except (TypeError, ValueError, KeyError, SyntaxError):
         return None
     if body is None:
         return None
@@ -317,197 +271,10 @@ def request_from_pieces(question: str, payload: dict[str, Any]) -> SolverRequest
         return None
 
 
-def _derivative_body(question: str, payload: dict[str, Any]) -> dict[str, object] | None:
-    expression = _field(payload, "expression")
-    point = _field(payload, "point")
-    if not expression:
-        return None
-    if not point:
-        named = _field(payload, "variable") or None
-        expr, variable = _parsed_expression(expression, named)
-        if named and named != variable:
-            return None
-        return {
-            "request_id": "assisted",
-            "solver": "differentiate",
-            "expression": sp.sstr(expr),
-            "variable": variable,
-        }
-    order = _derivative_order(question.lower())
-    named = _field(payload, "variable") or None
-    if expression not in _without_point(question, named or "", point):
-        return None
-    expr, variable = _parsed_expression(expression, named)
-    if named and named != variable:
-        return None
-    deriv = sp.diff(expr, sp.Symbol(variable), order)
-    return {
-        "request_id": "assisted",
-        "solver": "evaluate",
-        "expression": sp.sstr(deriv),
-        "variable": variable,
-        "extra_params": {"substitutions": {variable: _bound(point)}},
-    }
-
-
-def _integral_body(payload: dict[str, Any]) -> dict[str, object] | None:
-    expression = _field(payload, "expression")
-    lower = _field(payload, "lower")
-    upper = _field(payload, "upper")
-    if not expression or not lower or not upper:
-        return None
-    named = _field(payload, "variable") or None
-    expr, variable = _parsed_expression(expression, named)
-    if named and named != variable:
-        return None
-    lower_inf = _infinity_piece(lower)
-    upper_inf = _infinity_piece(upper)
-    body: dict[str, object] = {
-        "request_id": "assisted",
-        "solver": "definite_integral",
-        "expression": sp.sstr(expr),
-        "variable": variable,
-    }
-    extra: dict[str, object] = {}
-    if lower_inf is None:
-        body["lower_bound"] = _bound(lower)
-    else:
-        extra["lower"] = lower_inf
-    if upper_inf is None:
-        body["upper_bound"] = _bound(upper)
-    else:
-        extra["upper"] = upper_inf
-    if extra:
-        body["extra_params"] = extra
-    return body
-
-
-def _infinity_piece(text: str) -> str | None:
-    key = text.strip().lower().replace(" ", "")
-    if key in {"oo", "+oo", "inf", "+inf", "infinity", "∞", "+∞"}:
-        return "oo"
-    if key in {"-oo", "-inf", "-infinity", "-∞"}:
-        return "-oo"
-    return None
-
-
-def _indefinite_body(payload: dict[str, Any]) -> dict[str, object] | None:
-    expression = _field(payload, "expression")
-    if not expression:
-        return None
-    named = _field(payload, "variable") or None
-    expr, variable = _parsed_expression(expression, named)
-    if named and named != variable:
-        return None
-    return {
-        "request_id": "assisted",
-        "solver": "indefinite_integral",
-        "expression": sp.sstr(expr),
-        "variable": variable,
-    }
-
-
-def _limit_body(payload: dict[str, Any]) -> dict[str, object] | None:
-    expression = _field(payload, "expression")
-    point = _field(payload, "point")
-    if not expression or not point:
-        return None
-    named = _field(payload, "variable") or None
-    expr, variable = _parsed_expression(expression, named)
-    if named and named != variable:
-        return None
-    infinity = _infinity_piece(point)
-    direction = _field(payload, "direction") or "+-"
-    if direction not in {"+", "-", "+-"}:
-        return None
-    return {
-        "request_id": "assisted",
-        "solver": "limit",
-        "expression": sp.sstr(expr),
-        "variable": variable,
-        "extra_params": {
-            "point": infinity if infinity is not None else _bound(point),
-            "direction": direction,
-        },
-    }
-
-
-def _sum_body(payload: dict[str, Any]) -> dict[str, object] | None:
-    expression = _field(payload, "expression")
-    start = _field(payload, "start") or _field(payload, "lower")
-    stop = _field(payload, "stop") or _field(payload, "upper")
-    if not expression or not start or not stop:
-        return None
-    named = _field(payload, "variable") or None
-    expr, variable = _parsed_expression(expression, named)
-    if named and named != variable:
-        return None
-    start_value = _bound(start)
-    stop_value = _bound(stop)
-    if not float(start_value).is_integer() or not float(stop_value).is_integer():
-        return None
-    return {
-        "request_id": "assisted",
-        "solver": "sequence_sum",
-        "expression": sp.sstr(expr),
-        "variable": variable,
-        "extra_params": {"start": int(start_value), "stop": int(stop_value)},
-    }
-
-
-def _copied_number(piece: str) -> float:
-    match = re.search(r"[+-]?\d+(?:\.\d+)?", piece)
-    if match is None:
-        raise ValueError("missing number")
-    number = float(match.group())
-    if not math.isfinite(number):
-        raise ValueError("number is not finite")
-    return number
-
-
-def _kinematics_body(payload: dict[str, Any]) -> dict[str, object] | None:
-    extra: dict[str, object] = {}
-    for name in ("initial_velocity", "final_velocity", "acceleration", "time", "displacement"):
-        piece = _field(payload, name)
-        if piece:
-            extra[name] = _copied_number(piece)
-    target = _field(payload, "target")
-    if target:
-        mapped = _KIN_TARGETS.get(target.lower())
-        if mapped is None:
-            return None
-        extra["target"] = mapped
-    if len([name for name in extra if name != "target"]) < 3:
-        return None
-    return {
-        "request_id": "assisted",
-        "solver": "physics_kinematics",
-        "extra_params": extra,
-    }
-
-
-def _matrix_body(solver: str, payload: dict[str, Any], *, select: bool) -> dict[str, object] | None:
-    matrix = _field(payload, "matrix")
-    if not matrix:
-        return None
-    body: dict[str, object] = {
-        "request_id": "assisted",
-        "solver": solver,
-        "matrix": _matrix(matrix),
-    }
-    if not select:
-        return body
-    chosen = _field(payload, "select").lower()
-    if chosen not in _SELECT:
-        return None
-    body["extra_params"] = {"select": "largest"}
-    return body
-
-
 def model_reading(question: str, payload: dict[str, Any], request: SolverRequest) -> str:
     operation = _field(payload, "operation")
     if operation == "derivative":
-        expr, variable = _parsed_expression(_field(payload, "expression"), _field(payload, "variable") or None)
+        expr, variable = parsed_expression(_field(payload, "expression"), _field(payload, "variable") or None)
         order = _derivative_order(question.lower())
         point_text = _field(payload, "point")
         if not point_text:
