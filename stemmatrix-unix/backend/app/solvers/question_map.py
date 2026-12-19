@@ -57,6 +57,17 @@ _EXPLICIT_FUNCTION = re.compile(
     r"(?:[A-Za-z]\(\s*[A-Za-z]\s*\)|(?<![A-Za-z])[A-Za-z])\s*=\s*[^=]",
 )
 _POINT_GIVEN = re.compile(r"\b(?:at|when)\s+[A-Za-z]\s*=\s*", re.I)
+_WITH_RESPECT = re.compile(r"\bwith respect to\s+[A-Za-z]\b", re.I)
+_PLAIN_FUNCTION = re.compile(
+    r"(?:"
+    r"[A-Za-z]\(\s*[A-Za-z]\s*\)\s*="
+    r"|(?<![A-Za-z])[A-Za-z]\s*="
+    r"|\d"
+    r"|\^|\*\*"
+    r"|\b(?:sin|cos|tan|sec|csc|cot|log|ln|exp|sqrt)\b"
+    r")",
+    re.I,
+)
 _ORDER_LABEL = {
     1: "derivative",
     2: "second derivative",
@@ -107,7 +118,15 @@ def _how_fast_needs_estimate(question: str) -> bool:
         return False
     if _STATED_RATE.search(question) is not None or _RELATED_SHAPE.search(question) is not None:
         return True
-    if _EXPLICIT_FUNCTION.search(question) is not None and _POINT_GIVEN.search(question) is not None:
+    has_function = (
+        _EXPLICIT_FUNCTION.search(question) is not None
+        or _PLAIN_FUNCTION.search(question) is not None
+    )
+    if not has_function:
+        return True
+    if _POINT_GIVEN.search(question) is not None:
+        return False
+    if _WITH_RESPECT.search(question) is not None:
         return False
     return True
 
