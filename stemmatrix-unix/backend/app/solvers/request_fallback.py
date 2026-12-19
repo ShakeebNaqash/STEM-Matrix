@@ -514,7 +514,10 @@ def model_reading(question: str, payload: dict[str, Any], request: SolverRequest
     if operation == "derivative":
         expr, variable = _parsed_expression(_field(payload, "expression"), _field(payload, "variable") or None)
         order = _derivative_order(question.lower())
-        point = _plain(_bound(_field(payload, "point")))
+        point_text = _field(payload, "point")
+        if not point_text:
+            return f"{_ORDER_LABEL[order]} of {sp.sstr(expr)}"
+        point = _plain(_bound(point_text))
         return f"{_ORDER_LABEL[order]} of {sp.sstr(expr)} at {variable} = {point}"
     if operation == "integral" and request.expression and request.lower_bound is not None and request.upper_bound is not None:
         return (

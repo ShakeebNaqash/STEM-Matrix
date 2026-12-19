@@ -174,6 +174,13 @@ def test_a_sum_can_use_copied_lower_and_upper_bounds() -> None:
     assert math.isclose(shown, 39.0, rel_tol=1e-8, abs_tol=1e-12)
 
 
+def test_a_derivative_reading_without_a_point_does_not_crash() -> None:
+    question = "Differentiate c**2."
+    prepared = prepare_model(question, _payload(expression="c**2", variable="c", point=""))
+    assert prepared is not None
+    assert prepared.reading == "derivative of c**2"
+
+
 def test_copied_implicit_products_stay_verbatim() -> None:
     question = "How steep is the curve y = b^2 + 1/b at b = 1?"
     rewritten = _payload(expression="b**2 + 1/b", variable="b", point="1")
