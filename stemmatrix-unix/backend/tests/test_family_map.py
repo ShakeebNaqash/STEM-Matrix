@@ -180,3 +180,31 @@ def test_a_plain_integral_still_maps_and_a_rotated_volume_does_not() -> None:
     assert request_from_pieces(region, region_payload) is None
     arc = "Find the arc length of y = q from q = 0 to q = 3."
     assert request_from_pieces(arc, {**payload, "lower": "0", "upper": "3"}) is None
+
+
+def test_wrapper_cues_refuse_mapping_and_plain_questions_still_map() -> None:
+    blocked = (
+        "The region under y = r from r = 0 to r = 2 is rotated about the r-axis. Find the volume of revolution.",
+        "Find the area between y = s and y = s**2 from s = 0 to s = 1.",
+        "Find the arc length of y = t**2 from t = 0 to t = 1.",
+        "What is the average value of u**2 from u = 0 to u = 3?",
+        "Find the work done by F(x) = 2*x from x = 0 to x = 4.",
+        "Find the centroid of the region under y = v from v = 0 to v = 2.",
+        "Find the moment of the region under y = w from w = 0 to w = 1.",
+        "A tank holds h(t) = 9 - t**2 litres. How fast is the height changing at t = 2?",
+    )
+    plain = (
+        ("What is the integral of r from 0 to 2?", 2.0),
+        ("What is the integral of s from 0 to 1?", 0.5),
+        ("What is the integral of t**2 from 0 to 1?", 1.0 / 3.0),
+        ("What is the integral of u**2 from 0 to 3?", 9.0),
+        ("What is the integral of 2*x from 0 to 4?", 16.0),
+        ("What is the integral of v from 0 to 2?", 2.0),
+        ("What is the integral of w from 0 to 1?", 0.5),
+        ("What is the derivative of t**2 at t = 2?", 4.0),
+    )
+    for question in blocked:
+        assert interpret_question(question).get("status") == "needs_clarification", question
+        assert prepare_regex(question) is None, question
+    for question, expected in plain:
+        assert math.isclose(_shown(question), expected, rel_tol=1e-8, abs_tol=1e-12), question

@@ -41,8 +41,9 @@ _EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
 _OF_TWO = re.compile(r"\bof\s+the\s+two\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
 _OTHER_QUANTITY = re.compile(
-    r"\b(?:volume|solid of revolution|revolved|rotated|arc length|surface area|"
-    r"work done|average value|centroid|centre of mass|center of mass)\b",
+    r"\b(?:volume|solid of revolution|revolved|rotated|area between|arc length|"
+    r"surface area|average value|work|centroid|moment|centre of mass|center of mass|"
+    r"how fast|rate at which|related rates?)\b",
     re.I,
 )
 _ORDER_LABEL = {
@@ -110,6 +111,8 @@ def question_reading(question: str) -> str | None:
 
 def _map_parts(question: str) -> tuple[dict[str, object] | None, str | None]:
     text = question.strip().rstrip("?.").strip()
+    if asks_other_quantity(text):
+        raise ValueError("question asks for a quantity the solver does not compute")
     named = [
         name
         for name, present in (

@@ -419,6 +419,22 @@ def test_an_unsolved_problem_shows_an_unverified_estimate() -> None:
     assert events[0][1]["mode"] == "problem_solving"
 
 
+def test_a_wrapper_question_goes_to_the_labelled_estimate() -> None:
+    estimate = RecordingEstimate("The solid is a disk stack.\nAnswer: 8")
+    pipeline, mock, calls = _pipeline(["9"], estimate=estimate)
+    question = "The region under y = n from n = 0 to n = 2 is rotated about the n-axis. Find the volume."
+    events = list(pipeline.events(question))
+    assert calls == []
+    assert mock.calls == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["unverified"] is True
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert estimate.questions == [question]
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == []
+
+
 def test_a_failed_solver_shows_the_estimate_and_not_the_tuned_reply() -> None:
     estimate = RecordingEstimate("The area diverges.\nFinal answer: 4")
     pipeline, _, calls = _pipeline(["Final answer: 0"], estimate=estimate)
