@@ -44,6 +44,7 @@ from app.orchestrator.router import QuestionRouter  # noqa: E402
 from app.orchestrator.self_healing import SelfHealingSolver, parse_numeric_answer  # noqa: E402
 from app.retrieval.index import load_index, search  # noqa: E402
 from app.solvers.dispatcher import SolverDispatcher  # noqa: E402
+from app.solvers.request_fallback import OllamaRequestModel  # noqa: E402
 from prompts import estimate_tokens, fit_passages, passage_input  # noqa: E402
 
 CONFIGURATIONS = ("base", "base_retrieval", "finetuned_retrieval", "stemmatrix")
@@ -65,18 +66,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=_positive_int, default=None)
     parser.add_argument("--config", choices=CONFIGURATIONS, default=None)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--no-request-fallback",
+        action="store_true",
+        help="Leave the copy-model request fallback off. Chat keeps it on.",
+    )
     args = parser.parse_args(argv)
 
     timeout_s = _env_float("OLLAMA_TIMEOUT", DEFAULT_TIMEOUT_S)
     num_predict = _env_int("OLLAMA_NUM_PREDICT", DEFAULT_NUM_PREDICT)
     temperature = _env_float("OLLAMA_TEMPERATURE", 0.2)
     configs = (args.config,) if args.config else CONFIGURATIONS
+    request_fallback = not args.no_request_fallback
     print(
         "settings "
         f"timeout_s={timeout_s:g} num_predict={num_predict} temperature={temperature:g} "
         f"base_model={args.base_model} tuned_model={args.tuned_model} "
         f"limit={args.limit if args.limit is not None else 'all'} "
-        f"configurations={','.join(configs)}"
+        f"configurations={','.join(configs)} "
+        f"request_fallback={'on' if request_fallback else 'off'}"
     )
 
     reason = readiness(
@@ -114,7 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         configs=configs,
         checkpoint=partial,
         prior=prior,
+        request_fallback=request_fallback,
     )
+    report["request_fallback"] = request_fallback
     write_report(report, args.out_dir)
     print(markdown_table(report), end="")
     print(f"Wrote {args.out_dir / 'configurations.json'}")
@@ -217,6 +227,7 @@ def run_configurations(
     configs: tuple[str, ...] = CONFIGURATIONS,
     checkpoint: Path | None = None,
     prior: dict[tuple[str, str], dict[str, Any]] | None = None,
+    request_fallback: bool = True,
 ) -> dict[str, Any]:
     base = OllamaModelClient(
         host=host,
@@ -237,6 +248,7 @@ def run_configurations(
         search,
         tuned,
         SelfHealingSolver(SolverDispatcher(), model_client=tuned, max_attempts=2),
+        request_model=OllamaRequestModel.from_env() if request_fallback else None,
         estimate_model=OllamaEstimateModel.from_env(),
     )
     runners: dict[str, AnswerFn] = {
@@ -374,10 +386,15 @@ def topic_scores(per_config: dict[str, list[dict[str, Any]]]) -> list[dict[str, 
 
 
 def markdown_table(report: dict[str, Any]) -> str:
-    lines = [
+    lines: list[str] = []
+    fallback = report.get("request_fallback")
+    if isinstance(fallback, bool):
+        lines.append(f"request fallback: {'on' if fallback else 'off'}")
+        lines.append("")
+    lines.extend([
         "| configuration | strict | lenient | wrong | no answer | timeouts | errors | questions | avg seconds | median latency ms | mean repair attempts |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
-    ]
+    ])
     for row in report["configurations"]:
         latency = row["median_latency_ms"]
         repairs = row["mean_repair_attempts"]

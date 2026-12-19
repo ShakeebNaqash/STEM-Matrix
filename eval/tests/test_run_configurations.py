@@ -27,9 +27,14 @@ def test_missing_dataset_says_not_run(tmp_path: Path, capsys, monkeypatch: pytes
     assert lines[0].startswith("settings ")
     assert "timeout_s=180" in lines[0]
     assert "num_predict=512" in lines[0]
+    assert "request_fallback=on" in lines[0]
     assert "not run" in lines
     assert "missing" in captured.out
     assert not (tmp_path / "out" / "configurations.json").exists()
+    code = main(["--problems", str(missing), "--out-dir", str(tmp_path / "out"), "--no-request-fallback"])
+    captured = capsys.readouterr()
+    assert code == 2
+    assert "request_fallback=off" in captured.out.splitlines()[0]
 
 
 def test_empty_dataset_says_not_run(tmp_path: Path) -> None:
@@ -109,6 +114,10 @@ def test_scores_come_from_the_scripted_answers(tmp_path: Path) -> None:
     table = markdown_table(report)
     assert "| strict | lenient | wrong | no answer | timeouts | errors | questions |" in table
     assert "| configuration | topic | strict | lenient | wrong | no answer | timeouts | errors | questions |" in table
+    report["request_fallback"] = True
+    assert markdown_table(report).startswith("request fallback: on")
+    report["request_fallback"] = False
+    assert markdown_table(report).startswith("request fallback: off")
 
 
 def test_numeric_answer_and_topic_are_kept(tmp_path: Path) -> None:
