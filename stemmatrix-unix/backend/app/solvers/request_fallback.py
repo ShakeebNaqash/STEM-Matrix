@@ -11,7 +11,9 @@ import json
 import math
 import os
 import re
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal, Protocol
 
 import httpx
@@ -31,6 +33,12 @@ from app.solvers.question_map import _plain
 from app.solvers.question_map import asks_other_quantity
 from app.solvers.question_map import question_reading
 from app.solvers.question_map import solver_text
+
+_FINETUNE = Path(__file__).resolve().parents[4] / "finetune"
+if str(_FINETUNE) not in sys.path:
+    sys.path.insert(0, str(_FINETUNE))
+
+from request_prompt import REQUEST_SYSTEM_PROMPT
 
 HOST = "http://127.0.0.1:11434"
 DEFAULT_REQUEST_MODEL = "qwen2.5:1.5b"
@@ -95,19 +103,7 @@ _FAMILY_CUE = re.compile(
 )
 RequestSource = Literal["regex", "model"]
 
-SYSTEM = (
-    "You extract one calculation from a question. Reply with one JSON object.\n"
-    "Copy expression, lower, upper, point, matrix, rounding, and select exactly as they "
-    "appear in the question. Do not rewrite symbols, do not simplify, and do not compute.\n"
-    "When the question writes a function with '=', copy only the text after the '='. "
-    "Never copy the name in front of it, such as v(t) or y.\n"
-    "Never rewrite a power or a multiplication. Copy x^2 as x^2 and 2x as 2x.\n"
-    "operation is derivative, integral, determinant, eigenvalue, or refuse.\n"
-    "Also allowed: limit, sum, indefinite_integral, kinematics.\n"
-    "Use refuse when a piece is missing, more than one calculation is asked, or you are unsure.\n"
-    "variable is the single letter of the unknown, copied from the question, or an empty string.\n"
-    "Unused strings are empty."
-)
+SYSTEM = REQUEST_SYSTEM_PROMPT
 
 EXAMPLES: tuple[tuple[str, str], ...] = (
     (
@@ -277,11 +273,10 @@ def pieces_are_copied(question: str, payload: dict[str, Any]) -> bool:
     operation = _field(payload, "operation")
     if operation not in _OPERATIONS or operation == "refuse":
         return False
-    variable = _field(payload, "variable")
-    if variable and variable not in question:
-        return False
-    for name in _PIECE_FIELDS:
-        piece = _field(payload, name)
+    for name, value in payload.items():
+        if name == "operation":
+            continue
+        piece = "" if value is None else str(value).strip()
         if piece and piece not in question:
             return False
     return True
