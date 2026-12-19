@@ -2,8 +2,9 @@
 
 The generator answer is not stored on the row. This script rebuilds the
 generator SolverRequest from the copied pieces and the row solver name,
-dispatches it, then builds a request from the same pieces with the backend
-and compares the finite numbers. Training files are read only.
+then builds a request from the same pieces with the backend. A row matches
+when the two requests agree on solver, normalised expression and numbers,
+and when the two dispatch results agree. Training files are read only.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ from app.schemas.models import SolverRequest
 from app.solvers.core_math import safe_expr
 from app.solvers.dispatcher import SolverDispatcher
 from app.solvers.question_map import _bound, _matrix, _parsed_expression
-from app.solvers.request_fallback import displayed_number, request_from_pieces
+from app.solvers.request_fallback import request_from_pieces
 from app.inputs.notation import normalize_expression
 
 DATA = Path("/tmp/stem-pieces-format")
@@ -180,6 +181,7 @@ def generator_request(row: dict[str, Any], payload: dict[str, Any]) -> SolverReq
         extra["stop"] = int(_bound(_field(payload, "upper") or _field(payload, "stop")))
     if solver == "limit":
         extra["point"] = _infinity_point(_field(payload, "point"))
+        extra["direction"] = "+-"
     if solver == "differentiate" and _field(payload, "point"):
         extra["point"] = _bound(_field(payload, "point"))
     if solver == "taylor_series":
@@ -266,27 +268,106 @@ def generator_request(row: dict[str, Any], payload: dict[str, Any]) -> SolverReq
     return SolverRequest.model_validate(body)
 
 
-def generator_number(row: dict[str, Any], payload: dict[str, Any], dispatcher: SolverDispatcher) -> tuple[float | None, str]:
-    request = generator_request(row, payload)
-    response = dispatcher.dispatch(request)
-    if response.status != "success":
-        return None, f"generator solver failed: {response.error}"
-    if response.numeric_result is not None and math.isfinite(float(response.numeric_result)):
-        return float(response.numeric_result), ""
-    if request.solver == "differentiate" and _field(payload, "point"):
-        variable = request.variable
+def _norm_expr(text: str | None, variable: str) -> str | None:
+    if not text:
+        return None
+    if text.count("=") == 1:
+        left, right = text.split("=", 1)
+        return f"{_norm_expr(left.strip(), variable)} = {_norm_expr(right.strip(), variable)}"
+    try:
+        expr = safe_expr(text, [variable] if variable else [])
+        return sp.sstr(expr)
+    except (TypeError, ValueError):
+        return " ".join(text.split())
+
+
+def _values_equal(left: Any, right: Any) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return left is right
+    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+        return math.isclose(float(left), float(right), rel_tol=REL_TOL, abs_tol=ABS_TOL)
+    if isinstance(left, dict) and isinstance(right, dict):
+        if set(left) != set(right):
+            return False
+        return all(_values_equal(left[key], right[key]) for key in left)
+    if isinstance(left, (list, tuple)) and isinstance(right, (list, tuple)):
+        if len(left) != len(right):
+            return False
+        return all(_values_equal(a, b) for a, b in zip(left, right))
+    if left is None or right is None:
+        return left is right
+    return str(left) == str(right)
+
+
+def _canonical_request(request: SolverRequest) -> dict[str, Any]:
+    extra = dict(request.extra_params)
+    if request.solver == "limit" and "direction" not in extra:
+        extra["direction"] = "+-"
+    return {
+        "solver": request.solver,
+        "expression": _norm_expr(request.expression, request.variable),
+        "variable": request.variable,
+        "lower_bound": request.lower_bound,
+        "upper_bound": request.upper_bound,
+        "matrix": request.matrix,
+        "vector": request.vector,
+        "values": request.values,
+        "data": request.data,
+        "degree": request.degree,
+        "extra_params": extra,
+    }
+
+
+def requests_match(gold: SolverRequest, backend: SolverRequest, payload: dict[str, Any]) -> tuple[bool, str]:
+    if gold.solver == "differentiate" and _field(payload, "point"):
+        if backend.solver != "evaluate":
+            return False, f"request solver differs gold=differentiate backend={backend.solver}"
+        variable = gold.variable
         point = _bound(_field(payload, "point"))
-        expr = safe_expr(request.expression or "", [variable])
-        value = sp.diff(expr, sp.Symbol(variable)).subs(sp.Symbol(variable), point)
-        number = float(sp.N(value))
-        if math.isfinite(number):
-            return number, ""
-        return None, "derivative at the copied point is not finite"
-    return None, "generator result is not a single finite number"
+        expr = safe_expr(gold.expression or "", [variable])
+        expected = sp.sstr(sp.diff(expr, sp.Symbol(variable)))
+        shown = _norm_expr(backend.expression, backend.variable)
+        if shown != expected:
+            return False, f"request expression differs gold={expected} backend={shown}"
+        substitutions = backend.extra_params.get("substitutions")
+        if not isinstance(substitutions, dict) or not _values_equal(substitutions.get(variable), point):
+            return False, "request point differs"
+        return True, ""
+    left = _canonical_request(gold)
+    right = _canonical_request(backend)
+    if left["solver"] != right["solver"]:
+        return False, f"request solver differs gold={left['solver']} backend={right['solver']}"
+    for key in ("expression", "variable", "degree"):
+        if left[key] != right[key]:
+            return False, f"request {key} differs gold={left[key]} backend={right[key]}"
+    for key in ("lower_bound", "upper_bound", "matrix", "vector", "values", "data", "extra_params"):
+        if not _values_equal(left[key], right[key]):
+            return False, f"request {key} differs gold={left[key]} backend={right[key]}"
+    return True, ""
 
 
-def finite(value: float | None) -> bool:
-    return value is not None and math.isfinite(value)
+def results_match(gold: Any, backend: Any, gold_request: SolverRequest, payload: dict[str, Any]) -> tuple[bool, str]:
+    if gold.status != "success" or backend.status != "success":
+        return False, f"dispatch status gold={gold.status} backend={backend.status} gold_error={gold.error} backend_error={backend.error}"
+    if gold_request.solver == "differentiate" and _field(payload, "point"):
+        variable = gold_request.variable
+        point = _bound(_field(payload, "point"))
+        expr = safe_expr(gold_request.expression or "", [variable])
+        expected = float(sp.N(sp.diff(expr, sp.Symbol(variable)).subs(sp.Symbol(variable), point)))
+        shown = backend.numeric_result
+        if shown is None or not math.isclose(float(shown), expected, rel_tol=REL_TOL, abs_tol=ABS_TOL):
+            return False, f"dispatch number differs gold={expected} backend={shown}"
+        return True, ""
+    if not _values_equal(gold.result, backend.result):
+        return False, f"dispatch result differs gold={gold.result} backend={backend.result}"
+    if gold.numeric_result is None and backend.numeric_result is None:
+        if (gold.exact_result or "") != (backend.exact_result or ""):
+            if not _values_equal(gold.exact_result, backend.exact_result):
+                return False, f"dispatch text differs gold={gold.exact_result} backend={backend.exact_result}"
+        return True, ""
+    if not _values_equal(gold.numeric_result, backend.numeric_result):
+        return False, f"dispatch number differs gold={gold.numeric_result} backend={backend.numeric_result}"
+    return True, ""
 
 
 def main() -> int:
@@ -302,7 +383,8 @@ def main() -> int:
         operation = str(payload.get("operation") or "")
         totals[operation][1] += 1
         try:
-            gold, gold_reason = generator_number(row, payload, dispatcher)
+            gold_request = generator_request(row, payload)
+            gold_response = dispatcher.dispatch(gold_request)
         except (TypeError, ValueError, KeyError, SyntaxError) as exc:
             failures.append(f"{index}\t{operation}\tgold rebuild failed: {exc}\t{question}")
             continue
@@ -311,22 +393,15 @@ def main() -> int:
             failures.append(f"{index}\t{operation}\tbackend did not build a request\t{question}")
             continue
         response = dispatcher.dispatch(request)
-        shown = displayed_number(question, response)
-        if not finite(gold):
-            failures.append(f"{index}\t{operation}\t{gold_reason}\t{question}")
+        same_request, request_reason = requests_match(gold_request, request, payload)
+        if not same_request:
+            failures.append(f"{index}\t{operation}\t{request_reason}\t{question}")
             continue
-        if not finite(shown):
-            failures.append(
-                f"{index}\t{operation}\tbackend result is not a single finite number"
-                f"\tstatus={response.status}\t{question}"
-            )
+        same_result, result_reason = results_match(gold_response, response, gold_request, payload)
+        if not same_result:
+            failures.append(f"{index}\t{operation}\t{result_reason}\t{question}")
             continue
-        if math.isclose(float(shown), float(gold), rel_tol=REL_TOL, abs_tol=ABS_TOL):
-            totals[operation][0] += 1
-        else:
-            failures.append(
-                f"{index}\t{operation}\tnumbers differ gold={gold} shown={shown}\t{question}"
-            )
+        totals[operation][0] += 1
     matched = sum(item[0] for item in totals.values())
     total = sum(item[1] for item in totals.values())
     print(f"overall\t{matched}\t{total}\t{(matched / total) if total else 0:.4f}")
