@@ -43,9 +43,20 @@ _DET = re.compile(r"\bdet\b", re.I)
 _OTHER_QUANTITY = re.compile(
     r"\b(?:volume|solid of revolution|revolved|rotated|area between|arc length|"
     r"surface area|average value|work|centroid|moment|centre of mass|center of mass|"
-    r"how fast|rate at which|related rates?)\b",
+    r"rate at which|related rates?)\b",
     re.I,
 )
+_HOW_FAST = re.compile(r"\bhow (?:fast|quickly)\b", re.I)
+_STATED_RATE = re.compile(
+    r"(?:\bper\s+(?:second|minute|hour)\b|\b(?:cm|mm|m|km|litres?|liters?)/s\b|"
+    r"\b(?:cm|mm|m)/s\b)",
+    re.I,
+)
+_RELATED_SHAPE = re.compile(r"\b(?:volume|area|radius)\b", re.I)
+_EXPLICIT_FUNCTION = re.compile(
+    r"(?:[A-Za-z]\(\s*[A-Za-z]\s*\)|(?<![A-Za-z])[A-Za-z])\s*=\s*[^=]",
+)
+_POINT_GIVEN = re.compile(r"\b(?:at|when)\s+[A-Za-z]\s*=\s*", re.I)
 _ORDER_LABEL = {
     1: "derivative",
     2: "second derivative",
@@ -90,9 +101,20 @@ _SLOPE_OF = re.compile(
 )
 
 
+def _how_fast_needs_estimate(question: str) -> bool:
+    """True when how fast or how quickly asks for a worded rate, not a plain derivative."""
+    if _HOW_FAST.search(question) is None:
+        return False
+    if _STATED_RATE.search(question) is not None or _RELATED_SHAPE.search(question) is not None:
+        return True
+    if _EXPLICIT_FUNCTION.search(question) is not None and _POINT_GIVEN.search(question) is not None:
+        return False
+    return True
+
+
 def asks_other_quantity(question: str) -> bool:
     """True when the question asks for a quantity the mapped solver does not return."""
-    return _OTHER_QUANTITY.search(question) is not None
+    return _OTHER_QUANTITY.search(question) is not None or _how_fast_needs_estimate(question)
 
 
 def map_question(question: str) -> dict[str, object] | None:

@@ -250,7 +250,7 @@ def test_wrapper_cues_refuse_mapping_and_plain_questions_still_map() -> None:
             0.5,
         ),
         (
-            "A tank holds p(t) = 9 - t**2 litres. How fast is the height changing at t = 2?",
+            "A tank holds 9 litres. How fast is the height changing?",
             "What is the derivative of t**2 at t = 2?",
             4.0,
         ),
@@ -269,3 +269,23 @@ def test_wrapper_cues_refuse_mapping_and_plain_questions_still_map() -> None:
         assert interpret_question(blocked).get("status") == "needs_clarification", blocked
         assert prepare_regex(blocked) is None, blocked
         assert math.isclose(_shown(plain), expected, rel_tol=1e-8, abs_tol=1e-12), plain
+
+
+def test_plain_how_fast_derivatives_map_and_related_rates_do_not() -> None:
+    plain = (
+        ("The function f(q) = q**2 + 3 describes a reading. How fast is it changing at q = 2?", 4.0),
+        ("g(t) = 3*t**2. How fast is g changing at t = 4?", 24.0),
+        ("y = 4*x**2. How quickly is y changing at x = 1?", 8.0),
+        ("The signal is s(u) = u**3 - u. How quickly is it changing at u = 2?", 11.0),
+    )
+    blocked = (
+        "A circle has radius 5 cm and the radius grows at 2 cm per second. How fast is the area changing?",
+        "The volume of a sphere increases at 3 litres per second. How quickly is the radius changing when the radius is 4 cm?",
+        "How fast is the height of the water changing?",
+        "A ladder slides down a wall. How quickly is the top of the ladder falling?",
+    )
+    for question, expected in plain:
+        assert math.isclose(_shown(question), expected, rel_tol=1e-8, abs_tol=1e-12), question
+    for question in blocked:
+        assert interpret_question(question).get("status") == "needs_clarification", question
+        assert prepare_regex(question) is None, question
