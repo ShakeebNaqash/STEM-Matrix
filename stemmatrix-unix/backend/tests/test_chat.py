@@ -497,6 +497,20 @@ def test_a_failed_two_equation_solve_uses_the_labelled_estimate() -> None:
     assert segment["text"].strip()
 
 
+def test_a_missing_estimate_model_notice_stays_on_the_estimate_path() -> None:
+    estimate = RecordingEstimate("Working from the given values.\nAnswer: 7")
+    estimate.notice = "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b."
+    pipeline, _, calls = _pipeline(["9"], estimate=estimate)
+    question = "Find the arc length of y = x**2 from x = 0 to x = 1."
+    events = list(pipeline.events(question))
+    segment = _by_name(events, "segment")[0]
+    assert calls == []
+    assert segment["unverified"] is True
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert "qwen2.5:3b is not installed" in segment["text"]
+    assert "Answer: 7" in segment["text"]
+
+
 def test_the_textbook_route_does_not_ask_for_an_estimate() -> None:
     estimate = RecordingEstimate("Answer: 5")
     pipeline, _, calls = _pipeline(["A vertical asymptote is a line."], [HIT], estimate=estimate)

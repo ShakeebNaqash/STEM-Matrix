@@ -43,7 +43,7 @@ chat_pipeline = ChatPipeline(
     model=model_client,
     healer=healing_solver,
     request_model=OllamaRequestModel.from_env(),
-    estimate_model=OllamaEstimateModel.from_env(),
+    estimate_model=OllamaEstimateModel.from_env().resolved(),
 )
 practice_service = PracticeService(dispatcher)
 

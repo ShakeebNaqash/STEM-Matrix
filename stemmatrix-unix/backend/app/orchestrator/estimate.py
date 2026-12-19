@@ -20,7 +20,8 @@ if str(_FINETUNE) not in sys.path:
 from prompts import PROMPT_TOKEN_LIMIT
 from prompts import estimate_tokens
 
-DEFAULT_ESTIMATE_MODEL = "qwen2.5:1.5b"
+DEFAULT_ESTIMATE_MODEL = "qwen2.5:3b"
+FALLBACK_ESTIMATE_MODEL = "qwen2.5:1.5b"
 REPLY_TOKEN_BUDGET = 700
 ESTIMATE_LINE = (
     "Unverified estimate. The language model worked this out and no solver checked it. "
@@ -64,13 +65,43 @@ def display_estimate(reply: str) -> str:
     return f"{ESTIMATE_LINE}\n\n{body}"
 
 
-class OllamaEstimateModel:
-    """Local base model. STEMMATRIX_ESTIMATE_MODEL selects it, default qwen2.5:1.5b."""
+def _listed_models(host: str, timeout: float) -> list[str] | None:
+    try:
+        with httpx.Client(timeout=min(timeout, 2.0)) as client:
+            response = client.get(f"{host.rstrip('/')}/api/tags")
+            response.raise_for_status()
+            payload = response.json()
+    except (httpx.HTTPError, ValueError):
+        return None
+    models = payload.get("models") if isinstance(payload, dict) else None
+    if not isinstance(models, list):
+        return None
+    names: list[str] = []
+    for item in models:
+        if isinstance(item, dict) and isinstance(item.get("name"), str):
+            names.append(item["name"])
+    return names
 
-    def __init__(self, model: str, host: str = "http://127.0.0.1:11434", timeout: float = 60.0) -> None:
+
+def _model_listed(names: list[str], wanted: str) -> bool:
+    accepted = {wanted, f"{wanted}:latest"}
+    return any(name in accepted for name in names)
+
+
+class OllamaEstimateModel:
+    """Local base model. STEMMATRIX_ESTIMATE_MODEL selects it, default qwen2.5:3b."""
+
+    def __init__(
+        self,
+        model: str,
+        host: str = "http://127.0.0.1:11434",
+        timeout: float = 60.0,
+        notice: str = "",
+    ) -> None:
         self.model = model
         self.host = host.rstrip("/")
         self.timeout = timeout
+        self.notice = notice
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> OllamaEstimateModel:
@@ -78,6 +109,19 @@ class OllamaEstimateModel:
         model = source.get("STEMMATRIX_ESTIMATE_MODEL", DEFAULT_ESTIMATE_MODEL).strip() or DEFAULT_ESTIMATE_MODEL
         host = source.get("OLLAMA_HOST", "http://127.0.0.1:11434").strip() or "http://127.0.0.1:11434"
         return cls(model=model, host=host)
+
+    def resolved(self) -> OllamaEstimateModel:
+        """Use the requested model, or qwen2.5:1.5b when that model is not installed."""
+        names = _listed_models(self.host, self.timeout)
+        if names is None or _model_listed(names, self.model):
+            return self
+        notice = f"{self.model} is not installed. Estimates use {FALLBACK_ESTIMATE_MODEL}."
+        return OllamaEstimateModel(
+            model=FALLBACK_ESTIMATE_MODEL,
+            host=self.host,
+            timeout=self.timeout,
+            notice=notice,
+        )
 
     def complete(self, question: str) -> str:
         payload = {

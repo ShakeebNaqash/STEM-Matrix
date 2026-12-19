@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Never
 
-from app.orchestrator.estimate import ESTIMATE_NOTICE, EstimateModel, display_estimate
+from app.orchestrator.estimate import ESTIMATE_LINE, ESTIMATE_NOTICE, EstimateModel, display_estimate
 from app.orchestrator.model_client import ModelClient, model_is_configured
 from app.orchestrator.router import QuestionRouter, looks_like_calculation
 from app.orchestrator.self_healing import SelfHealingSolver
@@ -154,6 +154,7 @@ class ChatPipeline:
             yield _meta(message_id, "problem_solving")
         model = self.estimate_model
         text = ""
+        notice = str(getattr(model, "notice", "") or "")
         if model is not None:
             try:
                 text = display_estimate(model.complete(question))
@@ -161,6 +162,11 @@ class ChatPipeline:
                 text = ""
         if not text:
             text = ESTIMATE_NOTICE
+        if notice:
+            if text.startswith(ESTIMATE_LINE):
+                text = f"{ESTIMATE_LINE}\n{notice}{text[len(ESTIMATE_LINE):]}"
+            else:
+                text = f"{notice}\n\n{text}"
         yield _segment("seg-1", text, "model", [], unverified=True)
         yield _done(None)
 

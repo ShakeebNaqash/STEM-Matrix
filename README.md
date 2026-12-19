@@ -260,7 +260,7 @@ The retrieval index is not in git. `corpus/processed/chunks.jsonl` is. The demo 
 
 The GGUF weights are not in git. Put the file at `stemmatrix-unix/backend/model/model-q4_k_m.gguf`. The repo-root `Modelfile` already points `FROM` at that path. `ollama create stemmatrix -f Modelfile` registers it under the name `stemmatrix`, with the ChatML template, the `<|im_end|>` stop, temperature 0.2, and a 4096 context.
 
-If that file is missing, skip `ollama create`. The demo then starts the backend with `STEMMATRIX_MODEL=none`. Textbook replies and solver repair calls have no fine-tuned model, and a textbook question says that no language model is configured. Solver numbers for questions the regex mapper can read still appear. Unverified estimates call `qwen2.5:1.5b` in Ollama. If that model is missing, or Ollama is not running, the estimate is replaced by a short notice and no number.
+If that file is missing, skip `ollama create`. The demo then starts the backend with `STEMMATRIX_MODEL=none`. Textbook replies and solver repair calls have no fine-tuned model, and a textbook question says that no language model is configured. Solver numbers for questions the regex mapper can read still appear. Unverified estimates call `qwen2.5:3b` in Ollama. `STEMMATRIX_ESTIMATE_MODEL` can name a different model. If the chosen model is not installed, estimates use `qwen2.5:1.5b` and the reply starts with a short notice. If that fallback model is also missing, or Ollama is not running, the estimate is replaced by a short notice and no number.
 
 ### 4. Rebuild the textbook index
 
@@ -348,6 +348,7 @@ stemmatrix-unix/backend/.venv/bin/python -m pip install -r stemmatrix-unix/backe
   .venv/bin/python -m app.retrieval.build_index
 )
 ollama pull qwen2.5:1.5b
+ollama pull qwen2.5:3b
 if [ -f stemmatrix-unix/backend/model/model-q4_k_m.gguf ]; then
   ollama create stemmatrix -f Modelfile
   export STEMMATRIX_MODEL=ollama

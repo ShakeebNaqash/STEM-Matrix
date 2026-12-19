@@ -249,7 +249,7 @@ def run_configurations(
         tuned,
         SelfHealingSolver(SolverDispatcher(), model_client=tuned, max_attempts=2),
         request_model=OllamaRequestModel.from_env() if request_fallback else None,
-        estimate_model=OllamaEstimateModel.from_env(),
+        estimate_model=OllamaEstimateModel.from_env().resolved(),
     )
     runners: dict[str, AnswerFn] = {
         "base": lambda question: (base.complete(question, context=""), None),

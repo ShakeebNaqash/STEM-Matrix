@@ -1,5 +1,6 @@
 from app.orchestrator.estimate import (
     ESTIMATE_INSTRUCTION,
+    FALLBACK_ESTIMATE_MODEL,
     OllamaEstimateModel,
     estimate_prompt,
 )
@@ -21,4 +22,18 @@ def test_the_estimate_model_reads_its_name_from_the_environment() -> None:
     assert model.model == "qwen2.5:1.5b"
     assert model.host == "http://127.0.0.1:11434"
     blank = OllamaEstimateModel.from_env({})
-    assert blank.model == "qwen2.5:1.5b"
+    assert blank.model == "qwen2.5:3b"
+    assert blank.notice == ""
+
+
+def test_a_missing_estimate_model_falls_back_to_1_5b(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "app.orchestrator.estimate._listed_models",
+        lambda host, timeout: ["qwen2.5:1.5b"],
+    )
+    chosen = OllamaEstimateModel.from_env({}).resolved()
+    assert chosen.model == FALLBACK_ESTIMATE_MODEL
+    assert "qwen2.5:3b is not installed" in chosen.notice
+    kept = OllamaEstimateModel.from_env({"STEMMATRIX_ESTIMATE_MODEL": "qwen2.5:1.5b"}).resolved()
+    assert kept.model == "qwen2.5:1.5b"
+    assert kept.notice == ""
