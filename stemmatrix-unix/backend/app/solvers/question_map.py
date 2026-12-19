@@ -1,4 +1,4 @@
-"""Map a few explicit calculus and matrix questions onto a SolverRequest.
+"""Map explicit calculus, series, matrix, and kinematics questions onto a SolverRequest.
 
 The match has to name one expression, one pair of bounds, or one matrix.
 Anything else raises ValueError, and interpret_question turns that into a
@@ -100,12 +100,29 @@ def question_reading(question: str) -> str | None:
 
 def _map_parts(question: str) -> tuple[dict[str, object] | None, str | None]:
     text = question.strip().rstrip("?.").strip()
-    if _mentions_derivative(text) and _mentions_integral(text):
+    named = [
+        name
+        for name, present in (
+            ("derivative", _mentions_derivative(text)),
+            ("integral", _mentions_integral(text)),
+            ("limit", _mentions_limit(text)),
+            ("sum", _mentions_sum(text)),
+            ("kinematics", _mentions_kinematics(text)),
+        )
+        if present
+    ]
+    if len(named) > 1:
         raise ValueError("question names more than one operation")
     if _mentions_eigenvalue(text):
         return _eigenvalue(text)
     if _mentions_determinant(text):
         return _determinant(text)
+    if _mentions_limit(text):
+        return _limit(text)
+    if _mentions_sum(text):
+        return _series(text)
+    if _mentions_kinematics(text):
+        return _kinematics(text)
     if _mentions_integral(text):
         return _integral(text)
     if _mentions_derivative(text):
@@ -140,11 +157,39 @@ def _mentions_determinant(text: str) -> bool:
 
 def _mentions_integral(text: str) -> bool:
     lowered = text.lower()
-    return "integral" in lowered or "integrate" in lowered or "area under" in lowered
+    return (
+        "integral" in lowered
+        or "integrate" in lowered
+        or "area under" in lowered
+        or "antiderivative" in lowered
+    )
+
+
+def _mentions_limit(text: str) -> bool:
+    lowered = text.lower()
+    return "limit" in lowered or re.search(r"\blim\b", lowered) is not None
+
+
+def _mentions_sum(text: str) -> bool:
+    lowered = text.lower()
+    return bool(re.search(r"\b(?:sum|series)\b", lowered))
+
+
+def _mentions_kinematics(text: str) -> bool:
+    lowered = text.lower()
+    groups = (
+        "initial velocity" in lowered or "initial speed" in lowered or "from rest" in lowered or "starts at" in lowered or "starts from" in lowered,
+        "final velocity" in lowered or "final speed" in lowered,
+        "accelerat" in lowered,
+        "displacement" in lowered,
+        re.search(r"\btime\b", lowered) is not None,
+    )
+    motion = groups[0] or groups[1] or groups[3] or "velocity" in lowered or "speed" in lowered
+    return sum(1 for item in groups if item) >= 2 and motion
 
 
 def _mentions_derivative(text: str) -> bool:
-    lowered = text.lower()
+    lowered = text.lower().replace("antiderivative", " ")
     if any(phrase in lowered for phrase in (
         "derivative", "differentiate", "its velocity", "changing at", "rate of change", "slope",
     )):
@@ -249,22 +294,216 @@ def _integral(text: str) -> tuple[dict[str, object], str]:
     lowered = text.lower()
     if lowered.count(" from ") > 1 or len(re.findall(r"over\s+(?:the\s+interval\s+)?\[", lowered)) > 1:
         raise ValueError("more than one interval")
+    if "indefinite" in lowered or "antiderivative" in lowered:
+        return _indefinite(text)
     match = _integral_match(text)
     if match is None:
+        if re.search(r"(?i)(?:integral\s+of|integrate)\s+", text) and " from " not in lowered and " over " not in lowered:
+            return _indefinite(text)
         raise ValueError("integral wording was not recognised")
     expr_text, lower_text, upper_text = match
     expr, variable = _parsed_expression(expr_text)
-    lower = _bound(lower_text)
-    upper = _bound(upper_text)
+    lower_inf = _infinity_token(lower_text)
+    upper_inf = _infinity_token(upper_text)
+    if lower_inf is None and upper_inf is None:
+        lower = _bound(lower_text)
+        upper = _bound(upper_text)
+        body = {
+            "solver": "definite_integral",
+            "expression": sp.sstr(expr),
+            "variable": variable,
+            "lower_bound": lower,
+            "upper_bound": upper,
+            "confidence": "template",
+        }
+        return body, f"integral of {sp.sstr(expr)} from {_plain(lower)} to {_plain(upper)}"
+    extra: dict[str, object] = {}
     body = {
         "solver": "definite_integral",
         "expression": sp.sstr(expr),
         "variable": variable,
-        "lower_bound": lower,
-        "upper_bound": upper,
+        "confidence": "template",
+        "extra_params": extra,
+    }
+    shown_lower = lower_inf if lower_inf is not None else _plain(_bound(lower_text))
+    shown_upper = upper_inf if upper_inf is not None else _plain(_bound(upper_text))
+    if lower_inf is None:
+        body["lower_bound"] = _bound(lower_text)
+    else:
+        extra["lower"] = lower_inf
+    if upper_inf is None:
+        body["upper_bound"] = _bound(upper_text)
+    else:
+        extra["upper"] = upper_inf
+    return body, f"integral of {sp.sstr(expr)} from {shown_lower} to {shown_upper}"
+
+
+def _indefinite(text: str) -> tuple[dict[str, object], str]:
+    match = re.search(
+        r"(?i)(?:indefinite\s+integral|antiderivative|integral)\s+of\s+(.+?)(?:\s+d[a-z])?\s*$",
+        text,
+    )
+    if match is None:
+        match = re.search(r"(?i)integrate\s+(.+?)(?:\s+d[a-z])?\s*$", text)
+    if match is None:
+        raise ValueError("integral wording was not recognised")
+    expr, variable = _parsed_expression(match.group(1))
+    body = {
+        "solver": "indefinite_integral",
+        "expression": sp.sstr(expr),
+        "variable": variable,
         "confidence": "template",
     }
-    return body, f"integral of {sp.sstr(expr)} from {_plain(lower)} to {_plain(upper)}"
+    return body, f"indefinite integral of {sp.sstr(expr)}"
+
+
+def _infinity_token(text: str) -> str | None:
+    cleaned = text.strip().rstrip(".").strip()
+    cleaned = re.sub(r"^[A-Za-z]\s*=\s*", "", cleaned)
+    cleaned = re.sub(r"\s*d[a-z]$", "", cleaned, flags=re.I).strip()
+    key = cleaned.lower().replace(" ", "")
+    if key in {"oo", "+oo", "inf", "+inf", "infinity", "∞", "+∞"}:
+        return "oo"
+    if key in {"-oo", "-inf", "-infinity", "-∞"}:
+        return "-oo"
+    return None
+
+
+def _limit(text: str) -> tuple[dict[str, object], str]:
+    match = re.search(
+        r"(?i)(?:limit|lim)\s+(?:of\s+)?(.+?)\s+as\s+([A-Za-z])\s+"
+        r"(?:approaches|goes\s+to|tends\s+to)\s+(.+?)"
+        r"(?:\s+from\s+the\s+(left|right))?\s*$",
+        text,
+    )
+    if match is None:
+        raise ValueError("limit wording was not recognised")
+    expr, variable = _parsed_expression(match.group(1), match.group(2))
+    point_text = match.group(3).strip()
+    infinity = _infinity_token(point_text)
+    point: object = infinity if infinity is not None else _bound(point_text)
+    direction = "+-"
+    side = match.group(4)
+    if side is not None:
+        direction = "-" if side.lower() == "left" else "+"
+    body = {
+        "solver": "limit",
+        "expression": sp.sstr(expr),
+        "variable": variable,
+        "extra_params": {"point": point, "direction": direction},
+        "confidence": "template",
+    }
+    shown_point = infinity if infinity is not None else _plain(float(point))
+    return body, f"limit of {sp.sstr(expr)} as {variable} approaches {shown_point}"
+
+
+def _series(text: str) -> tuple[dict[str, object], str]:
+    patterns = (
+        re.compile(
+            r"(?i)(?:sum|series)\s+of\s+(.+?)\s+(?:for|as)\s+([A-Za-z])\s+"
+            r"(?:from|goes\s+from)\s+(.+?)\s+to\s+(.+?)\s*$"
+        ),
+        re.compile(
+            r"(?i)(?:sum|series)\s+of\s+(.+?)\s+from\s+([A-Za-z])\s*=\s*(.+?)\s+to\s+(?:\2\s*=\s*)?(.+?)\s*$"
+        ),
+        re.compile(
+            r"(?i)(?:sum|series)\s+of\s+(.+?)\s+for\s+([A-Za-z])\s*=\s*(.+?)\s+to\s+(.+?)\s*$"
+        ),
+    )
+    match = None
+    expr_text = variable = start_text = stop_text = ""
+    for pattern in patterns:
+        found = pattern.search(text)
+        if found is None:
+            continue
+        match = found
+        expr_text, variable, start_text, stop_text = (found.group(i).strip() for i in range(1, 5))
+        break
+    if match is None:
+        raise ValueError("sum wording was not recognised")
+    expr, parsed_variable = _parsed_expression(expr_text, variable)
+    start = _whole_bound(start_text)
+    stop = _whole_bound(stop_text)
+    body = {
+        "solver": "sequence_sum",
+        "expression": sp.sstr(expr),
+        "variable": parsed_variable,
+        "extra_params": {"start": start, "stop": stop},
+        "confidence": "template",
+    }
+    return body, f"sum of {sp.sstr(expr)} from {parsed_variable} = {start} to {stop}"
+
+
+def _whole_bound(text: str) -> int:
+    value = _bound(text)
+    if not float(value).is_integer():
+        raise ValueError("sum bounds must be whole numbers")
+    return int(value)
+
+
+_KIN_FIELDS = (
+    "initial_velocity",
+    "final_velocity",
+    "acceleration",
+    "time",
+    "displacement",
+)
+_KIN_LABEL = {
+    "initial_velocity": re.compile(
+        r"(?i)(?:initial\s+(?:velocity|speed)|starts?\s+(?:at|from)|from\s+rest)"
+    ),
+    "final_velocity": re.compile(r"(?i)final\s+(?:velocity|speed)"),
+    "acceleration": re.compile(r"(?i)accelerat(?:es|ion|ing)(?:\s+at)?"),
+    "time": re.compile(r"(?i)(?:for|in|after|time(?:\s+of)?)\s+"),
+    "displacement": re.compile(r"(?i)(?:displacement|distance)(?:\s+of)?"),
+}
+_KIN_ASK = {
+    "final_velocity": re.compile(r"(?i)final\s+(?:velocity|speed)|how\s+fast"),
+    "initial_velocity": re.compile(r"(?i)initial\s+(?:velocity|speed)"),
+    "acceleration": re.compile(r"(?i)(?:what|find|compute|evaluate|calculate).{0,40}acceleration"),
+    "time": re.compile(r"(?i)how\s+long|(?:what|find|compute).{0,20}time"),
+    "displacement": re.compile(r"(?i)how\s+far|displacement|distance"),
+}
+
+
+def _kinematics(text: str) -> tuple[dict[str, object], str]:
+    values: dict[str, float] = {}
+    if re.search(r"(?i)from\s+rest", text):
+        values["initial_velocity"] = 0.0
+    for name, label in _KIN_LABEL.items():
+        found = label.search(text)
+        if found is None:
+            continue
+        if name == "initial_velocity" and re.search(r"(?i)from\s+rest", found.group(0)):
+            values[name] = 0.0
+            continue
+        number = re.search(r"[+-]?\d+(?:\.\d+)?", text[found.end(): found.end() + 24])
+        if number is None:
+            continue
+        values[name] = float(number.group())
+    ask_match = re.search(
+        r"(?i)(?:what is|find|compute|evaluate|calculate|how far|how long|how fast)\b.*$",
+        text,
+    )
+    ask_text = ask_match.group(0) if ask_match is not None else text
+    asked = [name for name, pattern in _KIN_ASK.items() if pattern.search(ask_text)]
+    missing = [name for name in _KIN_FIELDS if name not in values]
+    target = None
+    if len(asked) == 1 and asked[0] in missing:
+        target = asked[0]
+    elif len(missing) == 1:
+        target = missing[0]
+    if target is None or len(values) < 3:
+        raise ValueError("kinematics question does not name one missing quantity")
+    extra = {name: values[name] for name in values}
+    extra["target"] = target
+    body = {
+        "solver": "physics_kinematics",
+        "extra_params": extra,
+        "confidence": "template",
+    }
+    shown = ", ".join(f"{name.replace('_', ' ')} {values[name]:g}" for name in _KIN_FIELDS if name in values)
+    return body, f"kinematics {target.replace('_', ' ')} from {shown}"
 
 
 def _integral_match(text: str) -> tuple[str, str, str] | None:
