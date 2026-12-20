@@ -1,4 +1,6 @@
+from app.solvers.domain_stem import interpret_question
 from app.solvers.question_map import asks_other_quantity
+from app.solvers.request_fallback import prepare_regex
 from app.solvers.request_fallback import request_from_pieces
 
 
@@ -89,3 +91,11 @@ def test_how_fast_with_a_volume_relationship_does_not_map() -> None:
         "point": "",
     }
     assert request_from_pieces(question, payload) is None
+
+
+def test_plain_how_fast_travel_does_not_map_to_differentiate() -> None:
+    question = "How fast does a tram travel through the north tunnel?"
+    prepared = prepare_regex(question)
+    assert prepared is None or prepared.request.solver != "differentiate"
+    mapped = interpret_question(question)
+    assert mapped.get("solver") != "differentiate"
