@@ -160,6 +160,18 @@ def passage_input(passages: list[Passage]) -> str:
     return number_passages(passages)
 
 
+TRAINING_FIELDS = ("instruction", "input", "output", "task_type")
+
+
+def training_fields(row: dict[str, object]) -> dict[str, object]:
+    """Keep only the fields used by training prompts and labels.
+
+    Solver rows also carry a ``frame`` key for split bookkeeping. Metadata like
+    that must never leak into the prompt or the completion.
+    """
+    return {key: row[key] for key in TRAINING_FIELDS if key in row}
+
+
 def user_content(row: dict[str, object]) -> str:
     question = str(row.get("instruction", "")).strip()
     context = str(row.get("input", "")).strip()

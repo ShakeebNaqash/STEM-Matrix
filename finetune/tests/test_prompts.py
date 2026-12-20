@@ -12,6 +12,7 @@ from prompts import prompt_from_row
 from prompts import render_chatml
 from prompts import render_example
 from prompts import render_prompt
+from prompts import training_fields
 from prompts import training_row
 from prompts import truncate_text
 from prompts import user_content
@@ -159,6 +160,22 @@ def test_label_mask_trains_on_the_response_only():
     assert labels[: len(prompt)] == [-100] * len(prompt)
     assert -100 not in labels[len(prompt) :]
     assert ids[len(prompt) :] == [ord(character) for character in row["output"] + "<eos>"]
+
+
+def test_training_fields_ignore_solver_frame_metadata():
+    row = {
+        "instruction": "Differentiate q^2.",
+        "input": "",
+        "output": '{"operation":"derivative"}',
+        "task_type": "solver",
+        "frame": "Differentiate {expression}.",
+        "source_chunk_ids": [],
+    }
+    fields = training_fields(row)
+    assert set(fields) == {"instruction", "input", "output", "task_type"}
+    assert "frame" not in fields
+    assert system_prompt_for(fields) == REQUEST_SYSTEM_PROMPT
+    assert user_content(fields) == "Differentiate q^2."
 
 
 def test_solver_rows_use_the_request_system_prompt():

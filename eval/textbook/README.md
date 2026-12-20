@@ -25,6 +25,19 @@ For each **off-topic** row (`OFF-*`):
 python eval/textbook/score_results.py eval/textbook/results.csv --out eval/textbook/summary.md
 ```
 
+## Automated Baseline Run
+
+`score_model.py` runs the 50 questions through the same chat pipeline as `/api/chat`
+and writes the raw events plus the scored sheet. It fills `right_passage_cited` and
+`off_topic_refused` directly and uses the grounding validator as an automated proxy
+for `answer_supported`; the raw answers remain in the JSON output for manual review.
+
+```bash
+python eval/textbook/score_model.py --model stemmatrix
+```
+
+The saved pre-retrain run is `eval/results/textbook_before_retrain.json`.
+
 ## Checking for training overlap
 
 ```bash
