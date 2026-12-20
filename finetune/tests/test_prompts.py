@@ -1,6 +1,9 @@
+from prompts import DEFAULT_SYSTEM_PROMPT
+from prompts import REQUEST_SYSTEM_PROMPT
 from prompts import build_messages
 from prompts import MODEL_CONTEXT_TOKENS
 from prompts import PROMPT_TOKEN_LIMIT
+from prompts import system_prompt_for
 from prompts import fit_passages
 from prompts import completion_label_mask
 from prompts import examples_over_max_length
@@ -156,6 +159,15 @@ def test_label_mask_trains_on_the_response_only():
     assert labels[: len(prompt)] == [-100] * len(prompt)
     assert -100 not in labels[len(prompt) :]
     assert ids[len(prompt) :] == [ord(character) for character in row["output"] + "<eos>"]
+
+
+def test_solver_rows_use_the_request_system_prompt():
+    solver = {"task_type": "solver", "instruction": "Differentiate q^2.", "output": '{"operation":"derivative"}'}
+    textbook = {"task_type": "textbook_qa", "instruction": "What is a limit?", "output": "A limit is a value."}
+    assert system_prompt_for(solver) == REQUEST_SYSTEM_PROMPT
+    assert system_prompt_for(textbook) == DEFAULT_SYSTEM_PROMPT
+    messages = build_messages("Differentiate q^2.", [])
+    assert messages[0]["content"] == DEFAULT_SYSTEM_PROMPT
 
 
 def test_over_length_examples_are_reported():

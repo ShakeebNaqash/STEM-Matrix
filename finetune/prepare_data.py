@@ -46,19 +46,26 @@ def row_key(row: dict[str, Any]) -> tuple[str, str]:
 
 
 def dedupe(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[str] = set()
     out: list[dict[str, Any]] = []
     for row in rows:
-        key = (
-            str(row.get("instruction", "")).strip().lower(),
-            str(row.get("input", "")).strip().lower(),
-            str(row.get("output", "")).strip().lower(),
-        )
-        if key in seen:
+        key = str(row.get("instruction", "")).strip().lower()
+        if not key or key in seen:
             continue
         seen.add(key)
         out.append(row)
     return out
+
+
+def drop_train_overlap(
+    train: list[dict[str, Any]], valid: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    train_questions = {str(row.get("instruction", "")).strip().lower() for row in train}
+    return [
+        row
+        for row in valid
+        if str(row.get("instruction", "")).strip().lower() not in train_questions
+    ]
 
 
 def split_rows(
@@ -215,6 +222,7 @@ def main() -> None:
         rows = apply_mix(rows, parse_mix(args.mix), rng)
         print(describe("mix", rows))
     train, valid = split_rows(rows, args.valid_frac, rng)
+    valid = drop_train_overlap(train, valid)
 
     train_groups = {row_key(row)[1] for row in train}
     valid_groups = {row_key(row)[1] for row in valid}

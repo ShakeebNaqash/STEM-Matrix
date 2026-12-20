@@ -10,6 +10,8 @@ import re
 from collections.abc import Callable
 from typing import TypedDict
 
+from request_prompt import REQUEST_SYSTEM_PROMPT
+
 
 class Passage(TypedDict, total=False):
     chunk_id: str
@@ -33,6 +35,15 @@ DEFAULT_SYSTEM_PROMPT = (
     "the supporting passage as [1]. If the context is insufficient or the "
     "question is outside scope, say so instead of guessing."
 )
+
+
+def system_prompt_for(row: dict[str, object], default: str | None = None) -> str:
+    """Solver and pieces-refusal rows train with the request prompt."""
+    task = str(row.get("task_type") or "")
+    output = str(row.get("output") or "").strip()
+    if task == "solver" or output.startswith('{"operation":'):
+        return REQUEST_SYSTEM_PROMPT
+    return DEFAULT_SYSTEM_PROMPT if default is None else default
 
 ABSTAIN_TEXT = "The provided books do not cover this."
 DEFAULT_K = 5
