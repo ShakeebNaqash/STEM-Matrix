@@ -23,6 +23,7 @@ export type WireSegment = {
   source_type: "textbook" | "solver" | "model";
   citations: WireCitation[];
   display_math?: string;
+  unverified?: boolean;
 };
 
 export type WireAttempt = components["schemas"]["RepairAttempt"] & {

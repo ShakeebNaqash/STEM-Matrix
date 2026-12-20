@@ -16,19 +16,22 @@ not depend on textbook chunks.
   --per-op 150 --output finetune/data/solver.jsonl
 ```
 
-Each solver row is produced by running the real solver registry, so the answer
-is exact. Solver targets are compact JSON documents that validate as a backend
-`SolverRequest` (for example `{"request_id":"model","solver":"definite_integral",
-"expression":"x**2","variable":"x","lower_bound":0,"upper_bound":1}`), not final
-numeric answers. Every target is parsed with `SolverRequest.model_validate_json`
-and dispatched successfully before it is kept. Questions include paraphrased
-wording such as gradient, slope, how fast, area under and d/dx. The generator
-also writes `task_type: "refusal"` rows with clarification or refusal text for
-underspecified, invalid or divergent questions.
+Each solver row is produced by running the real solver registry, so the
+calculation is exact. Solver targets are the pieces JSON that
+`request_fallback.py` reads, for example
+`{"operation":"integral","expression":"x^2","variable":"x","lower":"0","upper":"1","point":"","matrix":"","rounding":"","select":""}`.
+Every piece is copied exactly as it appears in the question. The generator
+still builds a `SolverRequest` and dispatches it before a row is kept. A
+derivative-at-a-point row copies the original function and the point. The
+backend differentiates. Questions include paraphrased wording such as
+gradient, slope, how fast, area under and d/dx. Refusal rows use the same
+JSON format with `"operation":"refuse"`. Training uses the request system
+prompt from `request_fallback.py` for solver and pieces-refusal rows.
 
-The generator covers 40 solver families: calculus, linear algebra, statistics,
-numerical methods and domain physics/chemistry. With `--per-op 150` you get
-about 6,000 solver rows plus the refusal examples. Questions that overlap
+The generator covers calculus, linear algebra, statistics, numerical methods
+and domain physics, including kinematics, momentum, potential energy,
+pressure, ideal gas and heat energy. With `--per-op 150` you get about 6,900
+solver rows plus the refusal examples. Questions that overlap
 `eval/data/problems.jsonl` or any held-out evaluation file are skipped.
 
 ## 2. Generate grounded textbook Q&A

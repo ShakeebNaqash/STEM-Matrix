@@ -108,7 +108,12 @@ class DomainSTEMSolver:
           if t is None and all(z is not None for z in (v,u,a)) and float(a)!=0: cand.append(('time',(float(v)-float(u))/float(a),'t = (v-u)/a'))
           if s is None and all(z is not None for z in (u,a,t)): cand.append(('displacement',float(u)*float(t)+.5*float(a)*float(t)**2,'s = u*t + 0.5*a*t^2'))
           if not cand: raise ValueError('Provide inputs sufficient to solve one missing kinematics quantity')
-          target=_p(r,'target'); chosen=next((c for c in cand if c[0]==target),cand[0]); return _resp(r,{'quantity':chosen[0],'value':chosen[1]},{'formula':chosen[2],'assumption':'constant acceleration; consistent units required'})
+          target=_p(r,'target'); chosen=next((c for c in cand if c[0]==target),cand[0])
+          response = _resp(r,{'quantity':chosen[0],'value':chosen[1]},{'formula':chosen[2],'assumption':'constant acceleration; consistent units required'})
+          if math.isfinite(float(chosen[1])):
+              response.numeric_result = float(chosen[1])
+              response.exact_result = str(chosen[1])
+          return response
         if op=='physics_force':
           q=_nums(r,'mass','acceleration'); val=q['mass']*q['acceleration']; return _resp(r,val,{'formula':'F=m*a','unit':'N','residual':abs(val-q['mass']*q['acceleration'])})
         if op=='physics_weight':

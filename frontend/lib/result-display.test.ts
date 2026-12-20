@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { MODEL_REQUEST_LABEL, answerSegments, solverPreface, toResultDisplay } from "@/lib/result-display";
+import {
+  MODEL_REQUEST_LABEL,
+  MODEL_RESULT_LABEL,
+  UNVERIFIED_BADGE,
+  answerSegments,
+  showsUnverifiedBadge,
+  solverPreface,
+  toResultDisplay,
+} from "@/lib/result-display";
 import type { AnswerSegment, SolverOutcome } from "@/lib/types";
 
 const forceDetails = {
@@ -145,7 +153,22 @@ describe("toResultDisplay", () => {
       "Interpreted as: derivative of 5*t**2 - t at t = 2",
       MODEL_REQUEST_LABEL,
     ]);
+    expect(
+      solverPreface({
+        interpretation: "derivative of 2*w**3 - w",
+        requestSource: "model",
+        numeric: false,
+      }),
+    ).toEqual([
+      "Interpreted as: derivative of 2*w**3 - w",
+      MODEL_RESULT_LABEL,
+    ]);
     expect(solverPreface({ interpretation: "  ", requestSource: "model" })).toEqual([]);
+  });
+
+  it("keeps a non-number solver segment visible", () => {
+    const solver = { ...segment("solver", "6*w**2 - 1"), interpretation: "derivative of 2*w**3 - w", numeric: false };
+    expect(answerSegments({ segments: [solver], outcome: outcome("verified") })).toEqual([solver]);
   });
 
   it("hides model text when the question is unclear or the solver fails", () => {
@@ -153,6 +176,11 @@ describe("toResultDisplay", () => {
     const solver = segment("solver", "6");
     expect(answerSegments({ segments: [model], clarification: { message: "Need the function.", patterns: [] } })).toEqual([]);
     expect(answerSegments({ segments: [model, solver], outcome: outcome("failed", "division by zero") })).toEqual([]);
+    const guess = { ...segment("model", "Answer: 12"), unverified: true };
+    expect(showsUnverifiedBadge(guess)).toBe(true);
+    expect(UNVERIFIED_BADGE).toBe("Unverified");
+    expect(answerSegments({ segments: [guess, solver], outcome: outcome("failed", "division by zero") })).toEqual([guess]);
+    expect(showsUnverifiedBadge(segment("solver", "6"))).toBe(false);
     expect(answerSegments({ segments: [model, solver], outcome: outcome("unmatched") })).toEqual([model, solver]);
     expect(answerSegments({ segments: [solver], outcome: outcome("verified") })).toEqual([solver]);
   });

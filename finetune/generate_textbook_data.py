@@ -334,11 +334,11 @@ def build_row(chunk: dict[str, Any], passage: str, rng: random.Random) -> dict[s
 
 OUT_OF_SCOPE = [
     "Who won the 2018 FIFA World Cup?",
-    "What is the capital of France?",
+    "What is the capital of Peru?",
     "Summarise the plot of Hamlet.",
-    "How do I bake sourdough bread?",
+    "How do I bake banana bread?",
     "What caused the fall of the Roman Empire?",
-    "Who painted the Mona Lisa?",
+    "Who painted The Night Watch?",
     "What is the best recipe for chicken curry?",
     "Which team won the 2024 cricket World Cup?",
     "What is the history of jazz music?",
@@ -353,7 +353,7 @@ OUT_OF_SCOPE = [
 NOT_FOUND = [
     "What is the Krebs cycle?",
     "How does photosynthesis work?",
-    "What is the structure of DNA?",
+    "What is the structure of RNA?",
     "Explain the water cycle.",
     "What is the function of the mitochondria?",
     "How do vaccines work?",

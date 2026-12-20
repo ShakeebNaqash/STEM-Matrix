@@ -173,6 +173,7 @@ export function toWireFeedback(body: FeedbackRequest) {
         chunk_id: citation.chunkId,
       })),
       ...(segment.displayMath ? { display_math: segment.displayMath } : {}),
+      ...(segment.unverified ? { unverified: true } : {}),
     })),
     attempts: body.attempts.map((attempt) => ({
       attempt: attempt.attempt,
@@ -246,6 +247,8 @@ function adaptSegment(data: unknown): ChatStreamEvent | null {
   if (data.request_source === "regex" || data.request_source === "model") {
     segment.requestSource = data.request_source;
   }
+  if (data.unverified === true) segment.unverified = true;
+  if (typeof data.numeric === "boolean") segment.numeric = data.numeric;
   return { event: "segment", data: segment };
 }
 

@@ -91,6 +91,20 @@ def _exact_bound(value: float) -> sp.Expr:
     return sp.Float(value)
 
 
+def _solver_bound(finite: float | None, extra: object) -> sp.Expr | None:
+    """A finite schema bound, or an infinity word stored in extra_params."""
+    if finite is not None:
+        return _exact_bound(float(finite))
+    if not isinstance(extra, str):
+        return None
+    key = extra.strip().lower().replace(" ", "")
+    if key in {"oo", "+oo", "inf", "+inf", "infinity", "∞", "+∞"}:
+        return sp.oo
+    if key in {"-oo", "-inf", "-infinity", "-∞"}:
+        return -sp.oo
+    return None
+
+
 class DefiniteIntegralSolver:
     name = "definite_integral"
 
@@ -98,15 +112,15 @@ class DefiniteIntegralSolver:
         try:
             if request.solver != self.name:
                 raise ValueError("Request uses the wrong solver")
-            if request.lower_bound is None or request.upper_bound is None:
+            lower = _solver_bound(request.lower_bound, request.extra_params.get("lower"))
+            upper = _solver_bound(request.upper_bound, request.extra_params.get("upper"))
+            if lower is None or upper is None:
                 raise ValueError("Both lower_bound and upper_bound are required")
-            if request.lower_bound > request.upper_bound:
+            if lower > upper:
                 raise ValueError("Lower bound must not exceed upper bound")
 
             x = sp.Symbol(request.variable)
             expression = parse_expression(request.expression, request.variable)
-            lower = _exact_bound(request.lower_bound)
-            upper = _exact_bound(request.upper_bound)
             result = sp.integrate(expression, (x, lower, upper))
             if result.has(sp.Integral) or result.is_finite is not True:
                 raise ValueError("Could not obtain a finite exact result")
@@ -123,6 +137,8 @@ class DefiniteIntegralSolver:
             antiderivative = sp.integrate(expression, x)
             endpoint_result = antiderivative.subs(x, upper) - antiderivative.subs(x, lower)
             passed = sp.simplify(endpoint_result - result) == 0
+            if not passed and result.is_finite is True:
+                passed = bool(sp.N(endpoint_result).is_finite) and abs(float(sp.N(endpoint_result)) - numeric) <= 1e-8
 
             return SolverResponse(
                 request_id=request.request_id,

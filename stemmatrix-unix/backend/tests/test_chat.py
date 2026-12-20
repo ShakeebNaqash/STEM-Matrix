@@ -4,7 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.api.main as main
-from app.orchestrator.chat import OUT_OF_SCOPE_ANSWER, ChatPipeline
+from app.orchestrator.chat import EMPTY_ANSWER, OUT_OF_SCOPE_ANSWER, ChatPipeline
+from app.orchestrator.estimate import ESTIMATE_LINE, ESTIMATE_NOTICE
 from app.orchestrator.model_client import OllamaModelClient, ScriptedMockModelClient
 from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
@@ -39,11 +40,25 @@ class RecordingRequestModel:
         return self.payloads.pop(0)
 
 
+class RecordingEstimate:
+    def __init__(self, reply: str = "", error: BaseException | None = None) -> None:
+        self.questions: list[str] = []
+        self.reply = reply
+        self.error = error
+
+    def complete(self, question: str) -> str:
+        self.questions.append(question)
+        if self.error is not None:
+            raise self.error
+        return self.reply
+
+
 def _pipeline(
     answers: list[str],
     hits: list[dict[str, object]] | None = None,
     max_attempts: int = 2,
     request_payloads: list[dict[str, str] | None] | None = None,
+    estimate: RecordingEstimate | None = None,
 ):
     calls: list[dict[str, object]] = []
 
@@ -54,7 +69,14 @@ def _pipeline(
     mock = ScriptedMockModelClient(answers)
     reader = RecordingRequestModel(request_payloads)
     healer = SelfHealingSolver(SolverDispatcher(), model_client=mock, max_attempts=max_attempts)
-    pipeline = ChatPipeline(QuestionRouter(), search, mock, healer, request_model=reader)
+    pipeline = ChatPipeline(
+        QuestionRouter(),
+        search,
+        mock,
+        healer,
+        request_model=reader,
+        estimate_model=estimate,
+    )
     return pipeline, mock, calls
 
 
@@ -222,14 +244,13 @@ def test_complex_eigenvalues_ask_for_clarification() -> None:
 
 
 def test_unmapped_problem_asks_for_clarification_without_the_model_text() -> None:
-    pipeline, _, calls = _pipeline(["maybe 4"])
+    pipeline, _, calls = _pipeline(["A matrix eigenvalue is a scale factor [1]."], [HIT])
     events = list(pipeline.events("Calculate the eigenvalue of a matrix"))
-    assert calls == []
+    assert calls
     assert _by_name(events, "attempt") == []
-    assert _by_name(events, "segment") == []
-    clarification = _by_name(events, "clarification")[0]
-    assert clarification["message"]
-    assert clarification["supported_patterns"]
+    assert _by_name(events, "clarification") == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["source_type"] == "textbook"
     assert "maybe 4" not in str(events)
 
 
@@ -237,7 +258,8 @@ def test_failed_solver_shows_the_failure_and_not_the_model_number() -> None:
     pipeline, _, calls = _pipeline(["Final answer: 0"])
     events = list(pipeline.events("What is the integral of 1/t from -2 to 2?"))
     assert calls == []
-    assert _by_name(events, "segment") == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"] == EMPTY_ANSWER
     outcome = _by_name(events, "solver_result")[0]
     assert outcome["status"] == "failed"
     assert outcome["note"] == "Solver did not produce a usable result; it is not labelled verified."
@@ -372,6 +394,150 @@ def test_conceptual_questions_produce_no_solver_number() -> None:
     reader = pipeline.request_model
     assert isinstance(reader, RecordingRequestModel)
     assert reader.questions == []
+
+
+def test_an_unsolved_problem_shows_an_unverified_estimate() -> None:
+    estimate = RecordingEstimate("I add the two rises.\nFinal answer: 12")
+    pipeline, mock, calls = _pipeline(["9"], estimate=estimate)
+    question = "Find the arc length of y = x**2 from x = 0 to x = 1."
+    events = list(pipeline.events(question))
+    assert calls == []
+    assert mock.calls == []
+    assert _by_name(events, "clarification") == []
+    assert _by_name(events, "solver_result") == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["unverified"] is True
+    assert segment["source_type"] == "model"
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert "Answer: 12" in segment["text"]
+    assert "Final answer:" not in segment["text"]
+    assert "interpretation" not in segment
+    assert estimate.questions == [question]
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == []
+    assert events[0][1]["mode"] == "problem_solving"
+
+
+def test_a_wrapper_question_goes_to_the_labelled_estimate() -> None:
+    estimate = RecordingEstimate("The solid is a disk stack.\nAnswer: 8")
+    pipeline, mock, calls = _pipeline(["9"], estimate=estimate)
+    question = "The region under y = n from n = 0 to n = 2 is rotated about the n-axis. Find the volume."
+    events = list(pipeline.events(question))
+    assert calls == []
+    assert mock.calls == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["unverified"] is True
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert estimate.questions == [question]
+    reader = pipeline.request_model
+    assert isinstance(reader, RecordingRequestModel)
+    assert reader.questions == []
+
+
+def test_a_failed_solver_shows_the_estimate_and_not_the_tuned_reply() -> None:
+    estimate = RecordingEstimate("The area diverges.\nFinal answer: 4")
+    pipeline, _, calls = _pipeline(["Final answer: 0"], estimate=estimate)
+    question = "Integrate 1/w from -3 to 3."
+    events = list(pipeline.events(question))
+    assert calls == []
+    assert _by_name(events, "solver_result") == []
+    assert _by_name(events, "clarification") == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["unverified"] is True
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert "Answer: 4" in segment["text"]
+    assert "Final answer:" not in str(events)
+    assert estimate.questions == [question]
+
+
+def test_the_solver_path_keeps_its_reading_when_an_estimate_model_is_set() -> None:
+    estimate = RecordingEstimate("Answer: 99")
+    pipeline, _, calls = _pipeline(["4", "6"], estimate=estimate)
+    events = list(pipeline.events(FORCE))
+    assert calls == []
+    assert estimate.questions == []
+    segment = _by_name(events, "segment")[0]
+    assert segment == {
+        "id": "seg-1",
+        "text": "6",
+        "source_type": "solver",
+        "citations": [],
+        "interpretation": "force from mass 2 kg and acceleration 3 m/s^2",
+        "request_source": "regex",
+    }
+    assert "unverified" not in segment
+    assert "99" not in segment["text"]
+
+
+def test_an_estimate_timeout_shows_a_notice_and_no_number() -> None:
+    estimate = RecordingEstimate(error=TimeoutError("timed out"))
+    pipeline, _, _ = _pipeline(["9"], estimate=estimate)
+    events = list(pipeline.events("Find the arc length of y = x**2 from x = 0 to x = 1."))
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"] == ESTIMATE_NOTICE
+    assert segment["unverified"] is True
+    assert not any(character.isdigit() for character in segment["text"])
+    assert _by_name(events, "solver_result") == []
+
+
+def test_the_refuse_route_shows_no_estimate_and_no_number() -> None:
+    estimate = RecordingEstimate("Answer: 8")
+    pipeline, mock, calls = _pipeline(["8"], estimate=estimate)
+    events = list(pipeline.events("Who is spreading celebrity gossip today?"))
+    assert calls == []
+    assert mock.calls == []
+    assert estimate.questions == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"] == OUT_OF_SCOPE_ANSWER
+    assert "unverified" not in segment
+    assert not any(character.isdigit() for character in segment["text"])
+
+
+def test_an_empty_textbook_answer_shows_a_notice() -> None:
+    pipeline, _, calls = _pipeline(["   "], [HIT])
+    events = list(pipeline.events(ASYMPTOTE))
+    segment = _by_name(events, "segment")[0]
+    assert calls
+    assert segment["text"] == EMPTY_ANSWER
+    assert segment["text"].strip()
+
+
+def test_a_failed_two_equation_solve_uses_the_labelled_estimate() -> None:
+    estimate = RecordingEstimate("Subtract the second equation.\nAnswer: 1.6")
+    pipeline, _, calls = _pipeline(["unused"], estimate=estimate)
+    question = "Solve 4a + b = 9 and a - b = 1. What is b?"
+    events = list(pipeline.events(question))
+    assert calls == []
+    segment = _by_name(events, "segment")[0]
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert segment["unverified"] is True
+    assert estimate.questions == [question]
+    assert segment["text"].strip()
+
+
+def test_a_missing_estimate_model_notice_stays_on_the_estimate_path() -> None:
+    estimate = RecordingEstimate("Working from the given values.\nAnswer: 7")
+    estimate.notice = "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b."
+    pipeline, _, calls = _pipeline(["9"], estimate=estimate)
+    question = "Find the arc length of y = x**2 from x = 0 to x = 1."
+    events = list(pipeline.events(question))
+    segment = _by_name(events, "segment")[0]
+    assert calls == []
+    assert segment["unverified"] is True
+    assert segment["text"].startswith(ESTIMATE_LINE)
+    assert "qwen2.5:3b is not installed" in segment["text"]
+    assert "Answer: 7" in segment["text"]
+
+
+def test_the_textbook_route_does_not_ask_for_an_estimate() -> None:
+    estimate = RecordingEstimate("Answer: 5")
+    pipeline, _, calls = _pipeline(["A vertical asymptote is a line."], [HIT], estimate=estimate)
+    events = list(pipeline.events(ASYMPTOTE))
+    assert estimate.questions == []
+    assert calls
+    assert events[0][1]["mode"] == "textbook_qa"
+    assert "unverified" not in _by_name(events, "segment")[0]
 
 
 def _parse_sse(text: str) -> list[tuple[str, dict]]:

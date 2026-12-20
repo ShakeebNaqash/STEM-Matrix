@@ -266,6 +266,8 @@ function readSegment(value: unknown): AnswerSegment | null {
   if (value.requestSource === "regex" || value.requestSource === "model") {
     segment.requestSource = value.requestSource;
   }
+  if (value.unverified === true) segment.unverified = true;
+  if (typeof value.numeric === "boolean") segment.numeric = value.numeric;
   return segment;
 }
 

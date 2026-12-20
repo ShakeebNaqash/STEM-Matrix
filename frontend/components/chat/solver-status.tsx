@@ -1,8 +1,17 @@
 import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from "lucide-react";
 import { MathText } from "@/components/math-text";
 import { SourceBadge } from "@/components/source-badge";
-import { explainSolverError } from "@/lib/result-display";
+import { UNVERIFIED_BADGE, explainSolverError } from "@/lib/result-display";
 import type { ResultDisplay, SolverOutcome, UnitConversion } from "@/lib/types";
+
+export function UnverifiedBadge() {
+  return (
+    <p className="inline-flex items-center gap-1 rounded-full bg-model-soft px-2 py-0.5 text-[11px] font-semibold tracking-wide text-model uppercase">
+      <TriangleAlertIcon className="size-3.5 shrink-0" aria-hidden="true" />
+      {UNVERIFIED_BADGE}
+    </p>
+  );
+}
 
 export function SolverStatusLine({ status }: { status: SolverOutcome["status"] }) {
   switch (status) {

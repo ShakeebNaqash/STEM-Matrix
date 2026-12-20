@@ -9,6 +9,7 @@ from app.schemas.models import (
     SolverRequest, SolverResponse, SourcePassage,
 )
 from app.orchestrator.chat import ChatPipeline, encode_sse
+from app.orchestrator.estimate import OllamaEstimateModel
 from app.orchestrator.router import QuestionRouter
 from app.orchestrator.self_healing import SelfHealingSolver
 from app.orchestrator.model_client import build_model_client
@@ -42,6 +43,7 @@ chat_pipeline = ChatPipeline(
     model=model_client,
     healer=healing_solver,
     request_model=OllamaRequestModel.from_env(),
+    estimate_model=OllamaEstimateModel.from_env().resolved(),
 )
 practice_service = PracticeService(dispatcher)
 

@@ -207,6 +207,18 @@ def _declared(req: SolverRequest, ctx: _Ctx) -> list[str]:
     return names
 
 
+def _infinity_sign(value: object) -> int | None:
+    if not isinstance(value, str):
+        return None
+    key = value.strip().lower().replace(" ", "")
+    mapped = _INF_WORDS.get(key)
+    if mapped == "oo":
+        return 1
+    if mapped == "-oo":
+        return -1
+    return None
+
+
 def _parse_point(value: Any, field_name: str, ctx: _Ctx) -> Any:
     """A limit/expansion point: number, +-infinity word, or constant expression like pi/2."""
     if isinstance(value, bool):
@@ -407,6 +419,10 @@ def _preflight(req: SolverRequest) -> PreflightResult:
         for name in spec.top_required:
             value = getattr(req, name, None)
             if value is None or value == []:
+                if op == "definite_integral" and name in {"lower_bound", "upper_bound"}:
+                    token = extra.get("lower" if name == "lower_bound" else "upper")
+                    if isinstance(token, str) and token.strip().lower().replace(" ", "") in _INF_WORDS:
+                        continue
                 ctx.issues.append(missing(name))
     if op in ("descriptive_stats", "mean", "median", "mode", "variance", "standard_deviation", "percentile"):
         data = req.data if req.data is not None else req.values
@@ -415,11 +431,17 @@ def _preflight(req: SolverRequest) -> PreflightResult:
     if op in ("bisection_root", "numerical_root", "numerical_integral", "trapezoid_integral",
               "simpson_integral", "definite_integral"):
         lo, hi = req.lower_bound, req.upper_bound
-        if lo is not None and hi is not None:
-            if op == "definite_integral":
-                if lo > hi:
-                    ctx.issues.append(invalid("lower_bound", "Lower bound must not exceed upper bound", "out_of_range"))
-            elif lo >= hi:
+        if op == "definite_integral":
+            lower_sign = _infinity_sign(extra.get("lower")) if lo is None else None
+            upper_sign = _infinity_sign(extra.get("upper")) if hi is None else None
+            if lo is not None and hi is not None and lo > hi:
+                ctx.issues.append(invalid("lower_bound", "Lower bound must not exceed upper bound", "out_of_range"))
+            if lower_sign == 1 and (hi is not None or upper_sign is not None):
+                ctx.issues.append(invalid("lower_bound", "Lower bound must not exceed upper bound", "out_of_range"))
+            if upper_sign == -1 and (lo is not None or lower_sign is not None):
+                ctx.issues.append(invalid("lower_bound", "Lower bound must not exceed upper bound", "out_of_range"))
+        elif lo is not None and hi is not None:
+            if lo >= hi:
                 ctx.issues.append(invalid("lower_bound", "lower_bound must be less than upper_bound", "out_of_range"))
     if op == "numerical_root" and (req.method or "brentq") in ("brentq", "brent", "bisect", "bisection"):
         if req.lower_bound is None or req.upper_bound is None:

@@ -307,7 +307,9 @@ class CoreMathSolver:
             start, stop = int(start), int(stop)
             if start > stop: raise ValueError("start must not exceed stop")
             if stop - start > 100000: raise ValueError("Sequence range is too large")
-            val = expr(); result = str(sp.summation(val, (x, start, stop))); exact = result
+            val = expr(); summed = sp.summation(val, (x, start, stop)); result = str(summed); exact = result
+            if summed.is_real is True and summed.is_finite is True:
+                numeric = float(sp.N(summed))
         elif op == "binomial_expansion":
             if r.degree is None: raise ValueError("Provide degree for binomial expansion")
             result = str(sp.expand(expr() ** r.degree)); exact = result
@@ -328,7 +330,10 @@ class CoreMathSolver:
             if point is None: raise ValueError("Provide extra_params.point")
             direction = str(r.extra_params.get("direction", "+-"))
             if direction not in ("+", "-", "+-"): raise ValueError("direction must be '+', '-' or '+-'")
-            result = str(sp.limit(expr(), x, _point(point), dir=direction)); exact = result
+            value = sp.limit(expr(), x, _point(point), dir=direction)
+            result = str(value); exact = result
+            if value.is_real is True and value.is_finite is True:
+                numeric = float(sp.N(value))
         elif op == "taylor_series":
             point = _point(r.extra_params.get("point", 0)); degree = r.degree or 5
             result = str(sp.series(expr(), x, point, degree + 1).removeO()); exact = result
@@ -459,10 +464,12 @@ class CoreMathSolver:
             elif op == "matrix_eigenvalues":
                 if A.shape[0] != A.shape[1]: raise ValueError("Eigenvalues require a square matrix")
                 result = [{"real": float(v.real), "imaginary": float(v.imag)} for v in np.linalg.eigvals(A)]
-                if r.extra_params.get("select") == "largest":
+                chosen = r.extra_params.get("select")
+                if chosen in {"largest", "smallest"}:
                     if any(abs(item["imaginary"]) > 1e-8 for item in result):
                         raise ValueError(COMPLEX_EIGENVALUES)
-                    numeric = max(item["real"] for item in result)
+                    reals = [item["real"] for item in result]
+                    numeric = max(reals) if chosen == "largest" else min(reals)
             elif op == "matrix_add":
                 B = np.asarray(r.extra_params.get("matrix_b"), dtype=float)
                 if B.shape != A.shape: raise ValueError("Matrices must have matching dimensions")

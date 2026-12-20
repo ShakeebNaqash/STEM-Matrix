@@ -119,6 +119,32 @@ describe("loadSavedStore", () => {
     storage = useStorage(memoryStorage());
   });
 
+  it("keeps the unverified flag on a saved segment", () => {
+    const saved: SessionStore = {
+      activeId: "s",
+      sessions: [
+        session("s", [
+          {
+            ...message("a", "assistant", ""),
+            mode: "problem",
+            segments: [
+              {
+                id: "seg-1",
+                text: "Answer: 42",
+                sourceType: "model",
+                citations: [],
+                unverified: true,
+              },
+            ],
+          },
+        ]),
+      ],
+    };
+    storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(saved));
+    const loaded = loadSavedStore(initialStore());
+    expect(loaded.sessions[0]?.messages[0]?.segments[0]?.unverified).toBe(true);
+  });
+
   it("turns a pending message into an interrupted one", () => {
     const saved: SessionStore = {
       activeId: "s",

@@ -14,8 +14,9 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Never
 
+from app.orchestrator.estimate import ESTIMATE_LINE, ESTIMATE_NOTICE, EstimateModel, display_estimate
 from app.orchestrator.model_client import ModelClient, model_is_configured
-from app.orchestrator.router import QuestionRouter
+from app.orchestrator.router import QuestionRouter, looks_like_calculation
 from app.orchestrator.self_healing import SelfHealingSolver
 from app.schemas.models import QuestionMode, SolverRequest
 from app.solvers.core_math import COMPLEX_EIGENVALUES
@@ -34,6 +35,7 @@ OUT_OF_SCOPE_ANSWER = (
     "That is outside the subjects StemMatrix covers: engineering mathematics and physics."
 )
 NO_MODEL_TEXT = "No SLM client is configured. Inject a ModelClient to enable repair attempts."
+EMPTY_ANSWER = "The answer did not come back, so there is no text."
 
 _CITE = re.compile(r"\[(\d+)\]")
 SearchFn = Callable[..., list[dict[str, object]]]
@@ -48,12 +50,14 @@ class ChatPipeline:
         model: ModelClient | None,
         healer: SelfHealingSolver,
         request_model: RequestModel | None = None,
+        estimate_model: EstimateModel | None = None,
     ) -> None:
         self.router = router
         self.search = search
         self.model = model
         self.healer = healer
         self.request_model = request_model
+        self.estimate_model = estimate_model
 
     def events(
         self,
@@ -70,13 +74,16 @@ class ChatPipeline:
             return
         prepared = self._calculation(question)
         if prepared is not None:
-            yield from self._solve(message_id, question, prepared)
+            yield from self._solve(message_id, question, prepared, mode)
             return
-        if mode == "textbook_qa":
-            yield from self._textbook(message_id, question, book_id=book_id, subject=subject)
-            return
-        if mode == "problem_solving":
+        if looks_like_calculation(question):
+            if self.estimate_model is not None:
+                yield from self._estimate(message_id, question, meta_sent=False)
+                return
             yield from self._unmapped(message_id, question)
+            return
+        if mode == "textbook_qa" or mode == "problem_solving":
+            yield from self._textbook(message_id, question, book_id=book_id, subject=subject)
             return
         unexpected: Never = mode
         raise RuntimeError(unexpected)
@@ -126,7 +133,7 @@ class ChatPipeline:
             return
         source_type, citations = _citation_check(answer, hits)
         yield _meta(message_id, "textbook_qa", retrieval_note=note)
-        yield _segment("seg-1", answer, source_type, citations)
+        yield _segment("seg-1", _shown_text(answer), source_type, citations)
         yield _done(None)
 
     def _unmapped(self, message_id: str, question: str) -> Iterator[ChatEvent]:
@@ -141,7 +148,35 @@ class ChatPipeline:
         )
         yield _done(None)
 
-    def _solve(self, message_id: str, question: str, prepared: PreparedCalculation) -> Iterator[ChatEvent]:
+    def _estimate(self, message_id: str, question: str, *, meta_sent: bool) -> Iterator[ChatEvent]:
+        """Base-model working for a problem-solving question with no solver result."""
+        if not meta_sent:
+            yield _meta(message_id, "problem_solving")
+        model = self.estimate_model
+        text = ""
+        notice = str(getattr(model, "notice", "") or "")
+        if model is not None:
+            try:
+                text = display_estimate(model.complete(question))
+            except Exception:
+                text = ""
+        if not text:
+            text = ESTIMATE_NOTICE
+        if notice:
+            if text.startswith(ESTIMATE_LINE):
+                text = f"{ESTIMATE_LINE}\n{notice}{text[len(ESTIMATE_LINE):]}"
+            else:
+                text = f"{notice}\n\n{text}"
+        yield _segment("seg-1", text, "model", [], unverified=True)
+        yield _done(None)
+
+    def _solve(
+        self,
+        message_id: str,
+        question: str,
+        prepared: PreparedCalculation,
+        mode: QuestionMode,
+    ) -> Iterator[ChatEvent]:
         yield _meta(message_id, "problem_solving")
         reasoning: str | None = None
         if model_is_configured(self.model):
@@ -150,7 +185,19 @@ class ChatPipeline:
             except RuntimeError:
                 reasoning = None
         request = prepared.request
-        result = self.healer.solve(request, initial_model_answer=reasoning, question=question)
+        result = self.healer.solve(
+            request,
+            initial_model_answer=reasoning,
+            question=question,
+            trusted=prepared.source in {"regex", "model"},
+        )
+        if (
+            result.status == "failed"
+            and looks_like_calculation(question)
+            and self.estimate_model is not None
+        ):
+            yield from self._estimate(message_id, question, meta_sent=True)
+            return
         if result.status == "failed" and result.solver_result.error == COMPLEX_EIGENVALUES:
             yield (
                 "clarification",
@@ -177,6 +224,7 @@ class ChatPipeline:
                 [],
                 interpretation=prepared.reading,
                 request_source=prepared.source,
+                numeric=False if result.solver_result.numeric_result is None else None,
             )
         elif result.status == "solver_result_unmatched" and exact:
             if isinstance(last_model, str) and last_model.strip():
@@ -196,6 +244,8 @@ class ChatPipeline:
         }
         if result.note:
             outcome["note"] = result.note
+        if segment_id == 1 and result.status == "failed":
+            yield _segment("seg-1", EMPTY_ANSWER, "model", [])
         yield ("solver_result", outcome)
         yield _done(result.note)
 
@@ -233,10 +283,12 @@ def _segment(
     *,
     interpretation: str | None = None,
     request_source: str | None = None,
+    unverified: bool = False,
+    numeric: bool | None = None,
 ) -> ChatEvent:
     payload: dict[str, Any] = {
         "id": segment_id,
-        "text": text,
+        "text": _shown_text(text),
         "source_type": source_type,
         "citations": citations,
     }
@@ -244,7 +296,17 @@ def _segment(
         payload["interpretation"] = interpretation
     if request_source:
         payload["request_source"] = request_source
+    if unverified:
+        payload["unverified"] = True
+    if numeric is not None:
+        payload["numeric"] = numeric
     return ("segment", payload)
+
+
+def _shown_text(text: str) -> str:
+    if text.strip():
+        return text
+    return EMPTY_ANSWER
 
 
 def _done(note: str | None) -> ChatEvent:

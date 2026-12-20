@@ -427,6 +427,20 @@ const PARSE_ERROR =
 
 function scriptedSolver(question: string): PlannedAnswer | null {
   const compact = question.replace(/[\s]/g, "");
+  if (question.includes("unverified estimate for forty plus two")) {
+    return {
+      mode: "problem",
+      attempts: [],
+      segments: buildSegments([
+        {
+          text: "Unverified estimate. The language model worked this out and no solver checked it. Treat the number as a guess.\n\nAnswer: 42",
+          sourceType: "model",
+          citations: [],
+          unverified: true,
+        },
+      ]),
+    };
+  }
   if (compact.includes("inverse") && compact.includes("[[1,2],[2,4]]")) {
     return failedSolver("matrix_inverse", "Singular matrix");
   }

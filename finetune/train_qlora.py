@@ -34,6 +34,7 @@ from transformers import (
 
 from prompts import DEFAULT_SYSTEM_PROMPT
 from prompts import render_chatml
+from prompts import system_prompt_for
 from prompts import user_content
 
 
@@ -49,7 +50,7 @@ def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
 
 def build_messages(row: dict[str, Any], system_prompt: str) -> list[dict[str, str]]:
     return [
-        {"role": "system", "content": system_prompt},
+        {"role": "system", "content": system_prompt_for(row, system_prompt)},
         {"role": "user", "content": user_content(row)},
         {"role": "assistant", "content": str(row.get("output", "")).strip()},
     ]

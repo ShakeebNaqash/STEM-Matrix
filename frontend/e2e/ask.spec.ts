@@ -7,6 +7,7 @@ import {
   INTEGRAL,
   SINGULAR,
   UNMATCHED_STATUS,
+  UNVERIFIED_ESTIMATE,
   carClarification,
   integralCitation,
   integralPlan,
@@ -64,4 +65,12 @@ test("failed, unmatched, and clarification answers stay readable", async ({ page
 
   await page.getByRole("button", { name: "Edit your question" }).click();
   await expect(page.getByPlaceholder(composer)).toHaveValue(CAR);
+});
+
+test("an unverified estimate shows the badge", async ({ page }) => {
+  await page.goto("/ask");
+  await ask(page, UNVERIFIED_ESTIMATE);
+  await expect(page.getByText("Unverified", { exact: true })).toBeVisible();
+  await expect(page.getByText("Treat the number as a guess.")).toBeVisible();
+  await expect(page.getByText("Checked by the solver")).toHaveCount(0);
 });

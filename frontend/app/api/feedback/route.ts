@@ -72,6 +72,7 @@ function readSegments(value: unknown): AnswerSegment[] {
       citations: readCitations(item.citations),
     };
     if (typeof item.displayMath === "string") segment.displayMath = item.displayMath;
+    if (item.unverified === true) segment.unverified = true;
     segments.push(segment);
   }
   return segments;
