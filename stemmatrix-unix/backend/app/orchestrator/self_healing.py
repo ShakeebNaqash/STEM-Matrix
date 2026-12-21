@@ -8,7 +8,7 @@ from app.inputs.units import UnitError, parse_quantity
 from app.solvers.core_math import safe_expr
 from app.schemas.models import RepairAttempt, SolveResponse, SolverRequest
 from app.solvers.dispatcher import SolverDispatcher
-from app.solvers.question_map import solver_text
+from app.solvers.question_map import deceleration_unverified, solver_text
 from app.orchestrator.model_client import ModelClient
 
 _MAX_SOLVER_TEXT = 2000
@@ -123,6 +123,8 @@ class SelfHealingSolver:
             return SolveResponse(status="verified", solver_result=solver_result)
         if not solver_result.verification or not solver_result.verification.passed:
             return SolveResponse(status="failed", solver_result=solver_result, note="Solver verification did not pass; result is not labelled verified.")
+        if question and deceleration_unverified(question, solver_result):
+            return SolveResponse(status="failed", solver_result=solver_result, note="Deceleration needs a negative acceleration; result is not labelled verified.")
 
         expected_unit = (solver_result.details or {}).get("unit")
         if not isinstance(expected_unit, str) or "*" in expected_unit and False:

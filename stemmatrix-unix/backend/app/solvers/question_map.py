@@ -47,6 +47,10 @@ _OTHER_QUANTITY = re.compile(
     re.I,
 )
 _HOW_FAST = re.compile(r"\bhow (?:fast|quickly)\b", re.I)
+_DECEL_ASK = re.compile(
+    r"\b(?:deceleration|decelerate|decelerates|decelerated|decelerating|retardation)\b",
+    re.I,
+)
 _STATED_RATE = re.compile(
     r"(?:\bper\s+(?:second|minute|hour)\b|\b(?:cm|mm|m|km|litres?|liters?)/s\b|"
     r"\b(?:cm|mm|m)/s\b)",
@@ -194,10 +198,40 @@ def solver_text(question: str, response: SolverResponse) -> str | None:
         return response.exact_result
     if number is None:
         return response.exact_result
+    number = _deceleration_display(question, response, number)
+    if number is None:
+        return None
     digits = _round_digits(question)
     if digits is not None:
         return f"{number:.{digits}f}"
     return _plain(number)
+
+
+def asks_deceleration(question: str) -> bool:
+    return _DECEL_ASK.search(question) is not None
+
+
+def deceleration_unverified(question: str, response: SolverResponse) -> bool:
+    """A deceleration ask is unverified unless the solver acceleration is negative."""
+    if not asks_deceleration(question) or response.solver != "physics_kinematics":
+        return False
+    if response.numeric_result is None:
+        return False
+    quantity = response.result.get("quantity") if isinstance(response.result, dict) else None
+    if quantity not in {None, "acceleration"}:
+        return False
+    return float(response.numeric_result) >= 0
+
+
+def _deceleration_display(question: str, response: SolverResponse, number: float) -> float | None:
+    if not asks_deceleration(question) or response.solver != "physics_kinematics":
+        return number
+    quantity = response.result.get("quantity") if isinstance(response.result, dict) else None
+    if quantity not in {None, "acceleration"}:
+        return number
+    if number < 0:
+        return abs(number)
+    return None
 
 
 def _mentions_eigenvalue(text: str) -> bool:
@@ -234,7 +268,7 @@ def _mentions_kinematics(text: str) -> bool:
     groups = (
         "initial velocity" in lowered or "initial speed" in lowered or "from rest" in lowered or "starts at" in lowered or "starts from" in lowered,
         "final velocity" in lowered or "final speed" in lowered,
-        "accelerat" in lowered,
+        "accelerat" in lowered or "decelerat" in lowered or "retardation" in lowered,
         "displacement" in lowered,
         re.search(r"\btime\b", lowered) is not None,
     )
@@ -516,7 +550,10 @@ _KIN_LABEL = {
 _KIN_ASK = {
     "final_velocity": re.compile(r"(?i)final\s+(?:velocity|speed)|how\s+fast"),
     "initial_velocity": re.compile(r"(?i)initial\s+(?:velocity|speed)"),
-    "acceleration": re.compile(r"(?i)(?:what|find|compute|evaluate|calculate).{0,40}acceleration"),
+    "acceleration": re.compile(
+        r"(?i)(?:what|find|compute|evaluate|calculate).{0,40}(?:acceleration|deceleration|retardation)"
+        r"|deceleration|retardation"
+    ),
     "time": re.compile(r"(?i)how\s+long|(?:what|find|compute).{0,20}time"),
     "displacement": re.compile(r"(?i)how\s+far|displacement|distance"),
 }

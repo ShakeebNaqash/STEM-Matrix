@@ -46,6 +46,8 @@ _KIN_TARGETS = {
     "final velocity": "final_velocity",
     "final speed": "final_velocity",
     "acceleration": "acceleration",
+    "deceleration": "acceleration",
+    "retardation": "acceleration",
     "time": "time",
     "displacement": "displacement",
     "distance": "displacement",
@@ -399,7 +401,10 @@ def kinematics_body(question: str, payload: dict[str, Any]) -> dict[str, object]
         extra["target"] = "displacement"
     elif "final velocity" in question.lower() or "final speed" in question.lower():
         extra["target"] = "final_velocity"
-    elif re.search(r"\bacceleration\b", question, re.I) and "acceleration" not in extra:
+    elif (
+        re.search(r"\b(?:acceleration|deceleration|retardation)\b", question, re.I)
+        and "acceleration" not in extra
+    ):
         extra["target"] = "acceleration"
     if len([name for name in extra if name != "target"]) < 3:
         return None
