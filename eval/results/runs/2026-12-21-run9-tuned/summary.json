@@ -1,0 +1,15 @@
+{
+  "run": "2026-12-21-run9-tuned",
+  "questions": 89,
+  "verified_correct": 27,
+  "verified_wrong": 0,
+  "solver_non_number": 1,
+  "estimates": 61,
+  "estimates_lenient": 49,
+  "textbook": 0,
+  "refused": 0,
+  "lenient": 76,
+  "median_seconds": 5.735,
+  "request_model": "stemmatrix-request",
+  "request_style": "tuned"
+}
