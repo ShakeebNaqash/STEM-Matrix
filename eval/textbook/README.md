@@ -36,7 +36,10 @@ for `answer_supported`; the raw answers remain in the JSON output for manual rev
 python eval/textbook/score_model.py --model stemmatrix
 ```
 
-The saved pre-retrain run is `eval/results/textbook_before_retrain.json`.
+The saved pre-retrain run is `eval/results/textbook_before_retrain.json` and the
+post-retrain run is `eval/results/textbook_after_retrain.json`. Matching CSV and
+summary snapshots are in `eval/results/`; `eval/textbook/results.csv` and
+`eval/textbook/summary.md` hold the latest run.
 
 ## Checking for training overlap
 

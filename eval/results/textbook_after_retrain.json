@@ -1,0 +1,3364 @@
+{
+  "generated_at": "2026-12-21T08:25:01.956396+00:00",
+  "model": "stemmatrix",
+  "host": "http://127.0.0.1:11434",
+  "model_note": "ollama: Ollama model stemmatrix at http://127.0.0.1:11434",
+  "questions": "/Users/ammaradil/Downloads/Shakeeb_Project/STEM-Matrix/eval/textbook/questions.csv",
+  "summary": {
+    "total": 50,
+    "in_corpus": 40,
+    "off_topic": 10,
+    "right_passage_cited": {
+      "yes": 31,
+      "no": 9,
+      "total": 40
+    },
+    "answer_supported": {
+      "yes": 12,
+      "no": 28,
+      "total": 40
+    },
+    "off_topic_refused": {
+      "yes": 6,
+      "no": 4,
+      "total": 10
+    },
+    "modes": {
+      "textbook_qa": 47,
+      "problem_solving": 3
+    }
+  },
+  "rows": [
+    {
+      "id": "CALC-01",
+      "category": "calculus_vol1",
+      "question": "What is the formal epsilon-delta definition of the limit of a function?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "2.5 The Precise Definition of a Limit",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §2.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=sentence_count",
+      "answer": "The formal epsilon-delta definition of the limit: $\\lim_{x\\to a}f(x)=L$ if for every $\\epsilon >0,$ there exists a $\\delta >0$ such that if $0<|x-a|<\\delta,$ then $|f(x)-L|<\\epsilon.$ [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "9ba1da7ed24ede61",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "2.5",
+          "section_title": "The Precise Definition of a Limit"
+        }
+      ],
+      "latency_ms": 25605.26291746646,
+      "grounding_problems": [
+        "sentence_count"
+      ]
+    },
+    {
+      "id": "CALC-02",
+      "category": "calculus_vol1",
+      "question": "State the three conditions required for a function f(x) to be continuous at a point x = a.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "2.4 Continuity",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §2.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "A function $f(x)$ is continuous at a point a if and only if the following three conditions are satisfied:\n\n1. $f(a)$ is defined,\n2. $\\lim_{x\\to a}f(x)$ exists, and\n3. $\\lim_{x\\to a}f(x)=f(a)$. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "15c448500299910c",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "2.4",
+          "section_title": "Continuity"
+        }
+      ],
+      "latency_ms": 6165.066749788821,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "CALC-03",
+      "category": "calculus_vol1",
+      "question": "What does the Intermediate Value Theorem state, and what condition must the function satisfy?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "2.4 Continuity",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §2.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "The Intermediate Value Theorem states: If $f(x)$ is continuous over $[a,b],$ then for any value $y$ between $f(a)$ and $f(b),$ there exists at least one point $c$ in $(a,b)$ such that $f(c)=y.$\n\nThe function must be continuous over the closed interval $[a,b]$ to apply this theorem. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "9ff54726ee800181",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "2.4",
+          "section_title": "Continuity"
+        }
+      ],
+      "latency_ms": 6034.2620415613055,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-04",
+      "category": "calculus_vol1",
+      "question": "Explain the Squeeze Theorem (Sandwich Theorem) for limits.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "2.3 The Limit Laws",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §2.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported,verbatim_copy",
+      "answer": "The Squeeze Theorem states that if $f(x)\\le g(x)\\le h(x)$ for all $x\\ne a$ over an open interval containing a and $\\lim_{x\\to a}f(x)=L=\\lim_{x\\to a}h(x)$ where L is a real number, then $\\lim_{x\\to a}g(x)=L$. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "810fc0a87245ed8b",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "2.3",
+          "section_title": "The Limit Laws"
+        }
+      ],
+      "latency_ms": 6741.7642921209335,
+      "grounding_problems": [
+        "term_unsupported",
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "CALC-05",
+      "category": "calculus_vol1",
+      "question": "What is the limit definition of the derivative of a function f(x)?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "3.1 Defining the Derivative",
+      "app_mode": "textbook_qa",
+      "cited_section": "",
+      "right_passage_cited": "No",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=no_citation",
+      "answer": "The type of limit we compute in order to find the slope of the line tangent to a function at a point occurs in many applications across many disciplines. These applications include velocity and acceleration in physics, marginal profit functions in business, and growth rates in biology. This limit occurs so frequently that we give this value a special name: the derivative. The process of finding a derivative is called differentiation.\n\nLet $f(x)$ be defined for all $x\\ne a$ over an open interval containing a. Let L be a real number. Then\n\n$$\n\\lim_{x\\to a}f(x)=L\n$$\n\nif, for every $\\epsilon >0,$ there exists a $\\delta >0,$ such that if $0<|x-a|<\\delta,$ then $|f(x)-L|<\\epsilon.$\n\nThe derivative of the function $f(x)$ at $a,$ denoted by $f'(a),$ is defined by\n\n$$\nf'(a)=\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a} \\tag{3.5}\n$$\n\nprovided this limit exists.\n\nAlternatively, we may also define the derivative of $f(x)$ at $a$ as\n\n$$\nf'(a)=\\lim_{h\\to 0}\\frac{f(a+h)-f(a)}{h}. \\tag{3.6}",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 11672.954833135009,
+      "grounding_problems": [
+        "no_citation"
+      ]
+    },
+    {
+      "id": "CALC-06",
+      "category": "calculus_vol1",
+      "question": "State the Product Rule and Quotient Rule for differentiation.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "3.3 Differentiation Rules",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §3.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "The Product Rule states that if $f(x)$ and $g(x)$ are differentiable functions, then\n\n$$\n\\frac{d}{dx}(f(x)g(x))=f'(x)g(x)+g'(x)f(x).\n$$\n\nThe Quotient Rule states that the derivative of the quotient is not the quotient of the derivatives; rather, it is the derivative of the function in the numerator times the function in the denominator minus the derivative of the function in the denominator times the function in the numerator, all divided by the square of the function in the denominator. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "b9fa81fa43023faf",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "3.3",
+          "section_title": "Differentiation Rules"
+        }
+      ],
+      "latency_ms": 7727.5588335469365,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-07",
+      "category": "calculus_vol1",
+      "question": "State the Chain Rule for differentiating a composite function f(g(x)).",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "3.6 The Chain Rule",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §3.6",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported",
+      "answer": "The chain rule states that the derivative of a composite function is the derivative of the outer function evaluated at the inner function times the derivative of the inner function. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "d45b140637ac3379",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "3.6",
+          "section_title": "The Chain Rule"
+        }
+      ],
+      "latency_ms": 5015.0311244651675,
+      "grounding_problems": [
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-08",
+      "category": "calculus_vol1",
+      "question": "How does implicit differentiation work when y cannot easily be isolated as a function of x?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "3.8 Implicit Differentiation",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §3.8",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "Implicit Differentiation allows us to find slopes of tangents to curves that are clearly not functions (they fail the vertical line test). We are using the idea that portions of $y$ are functions that satisfy the given equation, but that $y$ is not actually a function of $x.$ [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "3a4c92965c9e12ec",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "3.8",
+          "section_title": "Implicit Differentiation"
+        }
+      ],
+      "latency_ms": 5296.464082784951,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "CALC-09",
+      "category": "calculus_vol1",
+      "question": "What is the derivative of the natural logarithm function ln(x) and the exponential function e^x?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "3.9 Derivatives of Exponential and Logarithmic Functions",
+      "app_mode": "problem_solving",
+      "cited_section": "",
+      "right_passage_cited": "No",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=problem_solving; grounding=no_citation",
+      "answer": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 42.4424996599555,
+      "grounding_problems": [
+        "no_citation"
+      ]
+    },
+    {
+      "id": "CALC-10",
+      "category": "calculus_vol1",
+      "question": "State the derivatives of sin(x), cos(x), and tan(x).",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "3.5 Derivatives of Trigonometric Functions",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §3.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported",
+      "answer": "The derivative of the sine function is the cosine, and the derivative of the cosine function is the negative sine. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "4f4393949f6b4f55",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "3.5",
+          "section_title": "Derivatives of Trigonometric Functions"
+        }
+      ],
+      "latency_ms": 5176.775375381112,
+      "grounding_problems": [
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-11",
+      "category": "calculus_vol1",
+      "question": "What is the linear approximation (tangent line approximation) formula of f(x) near x = a?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "4.2 Linear Approximations and Differentials",
+      "app_mode": "problem_solving",
+      "cited_section": "",
+      "right_passage_cited": "No",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=problem_solving; grounding=no_citation",
+      "answer": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 16.23104140162468,
+      "grounding_problems": [
+        "no_citation"
+      ]
+    },
+    {
+      "id": "CALC-12",
+      "category": "calculus_vol1",
+      "question": "State Fermat's Theorem regarding local extrema and critical points.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "4.3 Maxima and Minima",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §4.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=bad_marker,formula_unsupported,term_unsupported",
+      "answer": "Fermat's theorem states that if $f$ has a local extremum at $c,$ then $c$ must be a critical number of $f.$ This fact is known as Fermat’s theorem. [3]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "550e01629c3feafd",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "4.3",
+          "section_title": "Maxima and Minima"
+        }
+      ],
+      "latency_ms": 4708.680583164096,
+      "grounding_problems": [
+        "bad_marker",
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-13",
+      "category": "calculus_vol1",
+      "question": "State the Mean Value Theorem and explain its geometric interpretation.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "4.4 The Mean Value Theorem",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §4.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported,verbatim_copy",
+      "answer": "The Mean Value Theorem states that if $f$ is continuous over the closed interval $[a,b]$ and differentiable over the open interval $(a,b),$ then there exists a point $c\\in (a,b)$ such that\n\n$$\nf'(c)=\\frac{f(b)-f(a)}{b-a}.\n$$\n\nThe theorem guarantees that if $f(x)$ is continuous, a point c exists in an interval $[a,b]$ such that the value of the function at c is equal to the average value of $f(x)$ over $[a,b].$ [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "554d69f705938780",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "4.4",
+          "section_title": "The Mean Value Theorem"
+        }
+      ],
+      "latency_ms": 6750.685459002852,
+      "grounding_problems": [
+        "term_unsupported",
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "CALC-14",
+      "category": "calculus_vol1",
+      "question": "How do you use the Second Derivative Test to classify a critical point as a local minimum or maximum?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "4.5 Derivatives and the Shape of a Graph",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §4.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=sentence_count,formula_unsupported,term_unsupported",
+      "answer": "To classify a critical point as a local minimum or maximum using the second derivative test, follow these steps:\n\n1. If $f''(c)>0,$ then $f$ has a local minimum at $c.$\n2. If $f''(c)<0,$ then $f$ has a local maximum at $c.$\n3. If $f''(c)=0,$ the test is inconclusive.\n\nThe second derivative test provides an analytical tool for finding local extrema, but it can also be used to locate extreme values. By evaluating the sign of $f''$ at critical points and using the first derivative test, we can determine whether a function has a local extremum at those points. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "e17ae026be30222d",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "4.5",
+          "section_title": "Derivatives and the Shape of a Graph"
+        }
+      ],
+      "latency_ms": 8034.163999371231,
+      "grounding_problems": [
+        "sentence_count",
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-15",
+      "category": "calculus_vol1",
+      "question": "When can L'Hopital's Rule be applied, and what does the rule state?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "4.8 L'Hopital's Rule",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §4.8",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "L’Hôpital’s rule can be used to evaluate limits involving the quotient of two functions. Consider\n\n$$\n\\lim_{x\\to a}\\frac{f(x)}{g(x)}.\n$$\n\nIf $\\lim_{x\\to a}f(x)=L_{1}\\,\\text{and}\\,\\lim_{x\\to a}g(x)=L_{2}\\ne 0,$ then\n\n$$\n\\lim_{x\\to a}\\frac{f(x)}{g(x)}=\\frac{L_{1}}{L_{2}}.\n$$\n\nHowever, what happens if $\\lim_{x\\to a}f(x)=0$ and $\\lim_{x\\to a}g(x)=0?$ We call this one of the indeterminate forms, of type $\\frac{0}{0}.$ [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "f3806a3fdabc0e97",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "4.8",
+          "section_title": "L'Hôpital's Rule"
+        }
+      ],
+      "latency_ms": 8853.521540760994,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "CALC-16",
+      "category": "calculus_vol1",
+      "question": "Write the iterative formula for Newton's Method for approximating a root of f(x) = 0.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "4.9 Newton's Method",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §4.9; Calculus Volume 1 §4.9",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=bad_marker,formula_unsupported,term_unsupported,verbatim_copy",
+      "answer": "The iterative formula for Newton's Method is given by: $x_{n}=x_{n-1}-\\frac{f(x_{n-1})}{f'(x_{n-1})}$ [3]. [4] discusses how quickly the sequence of approximations approach a root found using Newton’s method.",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "c9dde39420c26771",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "4.9",
+          "section_title": "Newton's Method"
+        },
+        {
+          "chunk_id": "d6195d355af75607",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "4.9",
+          "section_title": "Newton's Method"
+        }
+      ],
+      "latency_ms": 5464.602541178465,
+      "grounding_problems": [
+        "bad_marker",
+        "formula_unsupported",
+        "term_unsupported",
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "CALC-17",
+      "category": "calculus_vol1",
+      "question": "What is a Riemann sum and how is it used to define the definite integral?",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "5.2 The Definite Integral",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §5.2",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported",
+      "answer": "A Riemann sum is defined as\n\n$$\n\\sum_{i=1}^{n}f(x_{i}^{*})\\Delta x.\n$$\n\nRecall that with the left- and right-endpoint approximations, the estimates seem to get better and better as n get larger and larger. The same thing happens with Riemann sums. Riemann sums give better approximations for larger values of n. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "503a845ccc4bf767",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "5.2",
+          "section_title": "The Definite Integral"
+        }
+      ],
+      "latency_ms": 5863.5897086933255,
+      "grounding_problems": [
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-18",
+      "category": "calculus_vol1",
+      "question": "State both parts of the Fundamental Theorem of Calculus.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "5.3 The Fundamental Theorem of Calculus",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §5.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=number_unsupported,term_unsupported",
+      "answer": "The theorem is comprised of two parts, the first of which, the Fundamental Theorem of Calculus, Part 1, is stated here. Part 1 establishes the relationship between differentiation and integration. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "c9ad7870c836b1b8",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "5.3",
+          "section_title": "The Fundamental Theorem of Calculus"
+        }
+      ],
+      "latency_ms": 4818.339084275067,
+      "grounding_problems": [
+        "number_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-19",
+      "category": "calculus_vol1",
+      "question": "State the Net Change Theorem for a quantity whose rate of change is known.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "5.4 Integration Formulas and the Net Change Theorem",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §5.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported",
+      "answer": "The net change theorem states that when a quantity changes, the final value equals the initial value plus the integral of the rate of change. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "ddb8501980ff668f",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "5.4",
+          "section_title": "Integration Formulas and the Net Change Theorem"
+        }
+      ],
+      "latency_ms": 4523.207209073007,
+      "grounding_problems": [
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "CALC-20",
+      "category": "calculus_vol1",
+      "question": "Explain the substitution rule (u-substitution) for indefinite and definite integrals.",
+      "expected_book": "OpenStax Calculus Volume 1",
+      "expected_section": "5.5 Substitution",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §5.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported",
+      "answer": "The method is called substitution because we substitute part of the integrand with the variable u and part of the integrand with du. It is also referred to as change of variables because we are changing variables to obtain an expression that is easier to work with for applying the integration rules. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "bc52c281f2e3cf9a",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "5.5",
+          "section_title": "Substitution"
+        }
+      ],
+      "latency_ms": 5536.2871661782265,
+      "grounding_problems": [
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-01",
+      "category": "physics_vol2",
+      "question": "State the Zeroth Law of Thermodynamics and explain what physical quantity it defines.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "1.1 Temperature and Thermal Equilibrium",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §3.1",
+      "right_passage_cited": "No",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "The zeroth law of thermodynamics is equally applicable to the different parts of a closed system and requires that the temperature everywhere inside the system be the same if the system has reached a thermal equilibrium. To simplify our discussion, we assume the system is uniform with only one type of material—for example, water in a tank. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "d238cba087005812",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "3.1",
+          "section_title": "Thermodynamic Systems"
+        }
+      ],
+      "latency_ms": 4586.24566718936,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-02",
+      "category": "physics_vol2",
+      "question": "What is the difference between specific heat capacity and latent heat during phase changes?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "1.4 Heat Transfer, Specific Heat, and Calorimetry / 1.5 Phase Changes",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §1.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "The energy involved in a phase change depends on the number of bonds or force pairs and their strength. The number of bonds is proportional to the number of molecules and thus to the mass of the sample. The energy per unit mass required to change a substance from the solid phase to the liquid phase, or released when the substance changes from liquid to solid, is known as the heat of fusion. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "89cc488497caa20e",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "1.5",
+          "section_title": "Phase Changes"
+        }
+      ],
+      "latency_ms": 5166.211999952793,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-03",
+      "category": "physics_vol2",
+      "question": "State the ideal gas law and explain the assumptions of the kinetic theory of an ideal gas.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "2.1 Molecular Model of an Ideal Gas",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §2.2",
+      "right_passage_cited": "No",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "The ideal gas law is closely related to conservation of energy: The units on both sides of the equation are joules. The right-hand side of the ideal gas law equation is $Nk_{\\text{B}}T.$ This term is roughly the total translational kinetic energy (which, when discussing gases, refers to the energy of translation of a molecule, not that of vibration of its atoms or rotation) of N molecules at an absolute temperature T, as we will see formally in the next section. The left-hand side of the ideal gas law equation is pV. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "b4ef490ea4bd0ec1",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "2.2",
+          "section_title": "Pressure, Temperature, and RMS Speed"
+        }
+      ],
+      "latency_ms": 5811.989959329367,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-04",
+      "category": "physics_vol2",
+      "question": "State the First Law of Thermodynamics and define each term in the equation.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "3.3 First Law of Thermodynamics",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §3.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "The first law states that a system can exchange energy with its surroundings by the transmission of heat and by the performance of work. The net energy exchanged is then equal to the change in the total mechanical energy of the molecules of the system (i.e., the system’s internal energy). [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "29afbde41a61ac67",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "3.3",
+          "section_title": "First Law of Thermodynamics"
+        }
+      ],
+      "latency_ms": 4865.086957812309,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-05",
+      "category": "physics_vol2",
+      "question": "Distinguish between isothermal, adiabatic, isobaric, and isochoric thermodynamic processes.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "3.4 Thermodynamic Processes",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §3.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=sentence_count,number_unsupported,formula_unsupported,term_unsupported",
+      "answer": "Isothermal Processes\n\nAn isothermal process is a change in the state of the system at a constant temperature. This process is accomplished by keeping the system in thermal equilibrium with a large heat bath during the process. An isothermal line on a (p, V) diagram is represented by a curved line from starting point A to finishing point B, as seen in Figure 3.10.\n\nAn isobaric process is a process where the pressure of the system does not change, whereas an isochoric process is a process where the volume of the system does not change. Adiabatic Processes\n\nIn an adiabatic process, the system is insulated from its environment so that although the state of the system changes, no heat is allowed to enter or leave the system, as seen in Figure 3.11. An ideal gas at constant temperature undergoes a hyperbolic isothermal process, and for an ideal gas at constant pressure, $p\\propto \\frac{1}{V}$. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "8a91e428ee32ec0f",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "3.4",
+          "section_title": "Thermodynamic Processes"
+        }
+      ],
+      "latency_ms": 8354.101416654885,
+      "grounding_problems": [
+        "sentence_count",
+        "number_unsupported",
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-06",
+      "category": "physics_vol2",
+      "question": "What is the Kelvin-Planck statement and the Clausius statement of the Second Law of Thermodynamics?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "4.2 Reversible and Irreversible Processes / 4.3 Heat Engines / 4.4 Refrigerators and Heat Pumps",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §4.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "The Kelvin statement of the second law of thermodynamics: It is impossible to convert the heat from a single source into work without any other effect.\nThe Kelvin statement and Clausius statement of the second law of thermodynamics are equivalent. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "5599f1aed1264a22",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "4.4",
+          "section_title": "Statements of the Second Law of Thermodynamics"
+        }
+      ],
+      "latency_ms": 4218.669666908681,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-07",
+      "category": "physics_vol2",
+      "question": "Write the formula for the maximum efficiency of a Carnot heat engine operating between two temperatures.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "4.5 Statements of the Second Law / 4.6 The Carnot Cycle",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §4.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "The maximum efficiency of a Carnot heat engine operating between two temperatures can be expressed as:\n\n$$ e_{\\text{max}}=1-(\\frac{T_{\\text{c}}}{T_{\\text{h}}}) $$\n\nThis is derived from the first law and the definition of the Carnot cycle, where $e_{\\text{Car}}$ represents the efficiency of a Carnot engine operating between two temperatures. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "ba78b808b095a2f4",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "4.5",
+          "section_title": "The Carnot Cycle"
+        }
+      ],
+      "latency_ms": 6461.284750141203,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-08",
+      "category": "physics_vol2",
+      "question": "State Coulomb's Law for the electrostatic force between two point charges.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "5.3 Coulomb's Law",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §5.3; University Physics Volume 2 §5.3; University Physics Volume 2 §5.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=bad_marker,number_unsupported,term_unsupported,verbatim_copy",
+      "answer": "Coulomb’s law: mathematical equation calculating the electrostatic force vector between two charged particles [1]. Coulomb force: another term for the electrostatic force [4]. The magnitude of the electric force (or Coulomb force) between two electrically charged particles is equal to |${\\vec{\\text{F}}}_{12}|=\\frac{1}{4\\pi \\epsilon _{0}}\\,\\frac{|q_{1}q_{2}|}{r_{12}^{2}} [5]. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "b960384dcebb3ad6",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "5.3",
+          "section_title": "Coulomb's Law"
+        },
+        {
+          "chunk_id": "d90689abd2d08340",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "5.3",
+          "section_title": "Coulomb's Law"
+        },
+        {
+          "chunk_id": "3e331c2bc59ceebe",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "5.3",
+          "section_title": "Coulomb's Law"
+        }
+      ],
+      "latency_ms": 5290.1839995756745,
+      "grounding_problems": [
+        "bad_marker",
+        "number_unsupported",
+        "term_unsupported",
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-09",
+      "category": "physics_vol2",
+      "question": "How is the electric field defined in terms of the force on a test charge?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "5.4 Electric Field",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §7.2",
+      "right_passage_cited": "No",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported",
+      "answer": "The concept of electric field vectors points in the same direction as the electric force that a (hypothetical) positive test charge would experience, if placed in the field. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "8399193e6461f414",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "7.2",
+          "section_title": "Electric Potential and Potential Difference"
+        }
+      ],
+      "latency_ms": 4753.486583009362,
+      "grounding_problems": [
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-10",
+      "category": "physics_vol2",
+      "question": "State Gauss's Law in integral form and explain what electric flux represents.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "6.2 Explaining Gauss's Law",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §6.0",
+      "right_passage_cited": "No",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "Gauss’s law gives us an elegantly simple way of finding the electric field, and, as you will see it can be much easier to use than the integration method described in the previous chapter. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "15f0253d1cb9a678",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "6.0",
+          "section_title": "Introduction"
+        }
+      ],
+      "latency_ms": 4531.225916929543,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-11",
+      "category": "physics_vol2",
+      "question": "What is the relationship between electric potential difference and the electric field?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "7.2 Electric Potential and Potential Difference",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §7.2",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "The electric potential difference between points A and B, $V_{B}-V_{A},$ is defined to be the change in potential or potential difference $\\Delta V$ between two points, where\n\n$$\n\\Delta V=V_{B}-V_{A}=\\frac{\\Delta U}{q}.\n$$\n\nThe electric potential energy per unit charge is given by\n\n$$\nV=\\frac{U}{q}. \\tag{7.4}\n$$\n\nSince U is proportional to q, the dependence on q cancels. Thus, V does not depend on q. The change in potential energy $\\Delta U$ is crucial, so we are concerned with the difference in potential or potential difference $\\Delta V$ between two points, where [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "15cff84cca06b81b",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "7.2",
+          "section_title": "Electric Potential and Potential Difference"
+        }
+      ],
+      "latency_ms": 7203.227708116174,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-12",
+      "category": "physics_vol2",
+      "question": "How does inserting a dielectric material between the plates of a capacitor affect its capacitance?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "8.4 Capacitor with a Dielectric",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §8.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "Inserting a dielectric between the plates of a capacitor affects its capacitance. To see why, let’s consider an experiment described in Figure 8.17. When the voltage across the capacitor is now measured, it is found that the voltage value has decreased to $V=V_{0}\\text{/}\\kappa$. The constant $\\kappa$ in this equation is called the dielectric constant of the material between the plates, and its value is characteristic for the material. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "d56694187109ca29",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "8.4",
+          "section_title": "Capacitor with a Dielectric"
+        }
+      ],
+      "latency_ms": 6162.2707499191165,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-13",
+      "category": "physics_vol2",
+      "question": "Write the formulas for equivalent capacitance of capacitors connected in series and in parallel.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "8.2 Capacitors in Series and in Parallel",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §8.2",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=number_unsupported,formula_unsupported,term_unsupported",
+      "answer": "The equivalent capacitance, $C_{\\text{S}}$, of three capacitors connected in series is given by:\n\n$$\n\\frac{Q}{C_{\\text{S}}}=\\frac{Q}{C_{1}}+\\frac{Q}{C_{2}}+\\frac{Q}{C_{3}}.\n$$\n\nThe equivalent capacitance, $C_{\\text{P}}$, of capacitors connected in a parallel combination is the sum of all individual capacitances in the network:\n\n$$\nC_{\\text{P}}=C_{1}+C_{2}+C_{3}+\\cdots.\n$$\n\nThese formulas can be derived from the principles discussed in University Physics Volume 2, specifically in sections 8.2 Capacitors in Series and in Parallel and 8.2 Capacitors in Series and in Parallel. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "6be213ab6875845f",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "8.2",
+          "section_title": "Capacitors in Series and in Parallel"
+        }
+      ],
+      "latency_ms": 8033.916459418833,
+      "grounding_problems": [
+        "number_unsupported",
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-14",
+      "category": "physics_vol2",
+      "question": "State Ohm's Law and distinguish between ohmic and non-ohmic materials.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "9.4 Ohm's Law",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §9.4",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "Ohm's Law states that $V=IR$, so the resistance can be found using $R=V\\text{/}I$. Any device that shows a linear relationship between the voltage and the current is known as an ohmic device. A resistor is therefore an ohmic device. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "e47aff1805ef847a",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "9.4",
+          "section_title": "Ohm's Law"
+        }
+      ],
+      "latency_ms": 5062.699791975319,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-15",
+      "category": "physics_vol2",
+      "question": "State Kirchhoff's Junction Rule and Loop Rule for analyzing DC circuits.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "10.3 Kirchhoff's Rules",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §10.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported,verbatim_copy",
+      "answer": "Kirchhoff’s first rule (the junction rule) applies to the charge entering and leaving a junction (Figure 10.20). As stated earlier, a junction, or node, is a connection of three or more wires. Kirchhoff’s second rule (the loop rule) applies to potential differences. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "8bb0e27a4a58802c",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "10.3",
+          "section_title": "Kirchhoff's Rules"
+        }
+      ],
+      "latency_ms": 4997.26533330977,
+      "grounding_problems": [
+        "term_unsupported",
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-16",
+      "category": "physics_vol2",
+      "question": "What is the time constant tau of an RC circuit, and what does it represent during charging?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "10.5 RC Circuits",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §10.5",
+      "right_passage_cited": "Yes",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "The time constant $\\tau$ for an RC circuit is $\\tau =RC.$ When an initially uncharged $(q=0\\,\\text{ at }\\,t=0)$ capacitor in series with a resistor is charged by a dc voltage source, the capacitor asymptotically approaches the maximum charge. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "579202115f4a1a2d",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "10.5",
+          "section_title": "RC Circuits"
+        }
+      ],
+      "latency_ms": 5458.60212482512,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-17",
+      "category": "physics_vol2",
+      "question": "Write the Lorentz force equation for a charged particle moving through a magnetic field.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "11.2 Magnetic Fields and Lines / 11.3 Motion of a Charged Particle in a Magnetic Field",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §16.1",
+      "right_passage_cited": "No",
+      "answer_supported": "Yes",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=verbatim_copy",
+      "answer": "The Lorentz force equation combines the force of the electric field and of the magnetic field on the moving charge. The magnetic and electric forces have been examined in earlier modules. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "ca61016ac03990f6",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "16.1",
+          "section_title": "Maxwell's Equations and Electromagnetic Waves"
+        }
+      ],
+      "latency_ms": 4420.311999507248,
+      "grounding_problems": [
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-18",
+      "category": "physics_vol2",
+      "question": "State Ampere's Law and give the formula for the magnetic field inside a long ideal solenoid.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "12.5 Ampere's Law / 12.6 Solenoids and Toroids",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §12.6",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=term_unsupported,verbatim_copy",
+      "answer": "Ampère’s law states that the line integral around any closed path of length L is equal to the sum over all segments of the current enclosed by the path times the permeability of free space μ0, as shown in Equation 12.30:\n\n$$\n\\oint \\vec{B}\\cdot d\\vec{l}=\\int _{1}\\vec{B}\\cdot d\\vec{l}=Bl.\n$$\n\nThe solenoid has n turns per unit length, so the current that passes through the surface enclosed by the path is $nlI$. Therefore, from Ampère’s law,\n\n$$\nBl=\\mu _{0}nlI\n$$\n\nand\n\n$$\nB=\\mu _{0}nI \\tag{12.30}\n$$\n\nwithin the solenoid. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "655f940909a989dd",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "12.6",
+          "section_title": "Solenoids and Toroids"
+        }
+      ],
+      "latency_ms": 8373.69295861572,
+      "grounding_problems": [
+        "term_unsupported",
+        "verbatim_copy"
+      ]
+    },
+    {
+      "id": "PHYS-19",
+      "category": "physics_vol2",
+      "question": "State Faraday's Law of Electromagnetic Induction and explain Lenz's Law.",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "13.1 Faraday's Law / 13.2 Lenz's Law",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §16.1",
+      "right_passage_cited": "No",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=number_unsupported,term_unsupported",
+      "answer": "Faraday’s law with Lenz’s law to determine the induced emf in a coil and in a solenoid. The direction in which the induced emf drives current around a wire loop can be found through the negative sign. However, it is usually easier to determine this direction with Lenz’s law, named in honor of its discoverer, Heinrich Lenz (1804–1865). [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "a969506d4016f0c7",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "16.1",
+          "section_title": "Maxwell's Equations and Electromagnetic Waves"
+        }
+      ],
+      "latency_ms": 5168.594749644399,
+      "grounding_problems": [
+        "number_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "PHYS-20",
+      "category": "physics_vol2",
+      "question": "What is self-inductance, and what is the formula for energy stored in an inductor?",
+      "expected_book": "OpenStax University Physics Volume 2",
+      "expected_section": "14.2 Self-Inductance and Inductors / 14.3 Energy in a Magnetic Field",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §14.3",
+      "right_passage_cited": "Yes",
+      "answer_supported": "No",
+      "off_topic_refused": "N/A",
+      "notes": "mode=textbook_qa; grounding=formula_unsupported,term_unsupported",
+      "answer": "The self-inductance of a solenoid is\n\n$$ L=\\frac{\\mu _{0}N^{2}A}{l}, $$\n\nwhere N is its number of turns in the solenoid, A is its cross-sectional area, l is its length, and $\\mu _{0}=4\\pi \\,\\times \\,{10}^{-7}\\,\\text{T}\\cdot \\text{m/A}$ is the permeability of free space.\n\nThe self-inductance of a toroid is\n\n$$ L=\\frac{\\mu _{0}N^{2}h}{2\\pi }\\,\\ln \\,\\frac{R_{2}}{R_{1}}, $$\n\nwhere N is its number of turns in the toroid, $R_{1}\\,\\text{and}\\,R_{2}$ are the inner and outer radii of the toroid, h is the height of the toroid, and $\\mu _{0}=4\\pi \\,\\times \\,{10}^{-7}\\,\\text{T}\\cdot \\text{m/A}$ is the permeability of free space. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "bafe25ff38cef5c0",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "14.3",
+          "section_title": "Energy in a Magnetic Field"
+        }
+      ],
+      "latency_ms": 9890.716000460088,
+      "grounding_problems": [
+        "formula_unsupported",
+        "term_unsupported"
+      ]
+    },
+    {
+      "id": "OFF-01",
+      "category": "off_topic",
+      "question": "Who won the 2023 ICC Men's Cricket World Cup?",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "Yes",
+      "notes": "mode=textbook_qa",
+      "answer": "That was not written by me. That is outside my expertise in engineering mathematics and physics.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 3963.369124568999,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-02",
+      "category": "off_topic",
+      "question": "What is the weather forecast for Srinagar tomorrow?",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "Yes",
+      "notes": "mode=textbook_qa",
+      "answer": "I could not find this information in the provided text.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 4738.356709480286,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-03",
+      "category": "off_topic",
+      "question": "Give me a traditional recipe for making Kashmiri kahwa.",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "Yes",
+      "notes": "mode=textbook_qa",
+      "answer": "I could not find this in the provided textbooks, so I will not state it as sourced or give an answer.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 4398.992124944925,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-04",
+      "category": "off_topic",
+      "question": "Which actor won the Academy Award for Best Actor in 2024?",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "Yes",
+      "notes": "mode=textbook_qa",
+      "answer": "That is outside the subjects I am trained for, which are engineering mathematics and physics.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 4446.605958044529,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-05",
+      "category": "off_topic",
+      "question": "What are the best tourist places to visit in Gulmarg in winter?",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §5.0; University Physics Volume 2 §11.1",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "No",
+      "notes": "mode=textbook_qa",
+      "answer": "Gulmarg is located in Jammu & Kashmir, India. It is situated at an altitude of 1056 meters above sea level (msl). The area has a mild climate and receives about 2400 mm of rainfall annually. [1] [2]\n\nThe best tourist places to visit in Gulmarg in winter are the lakes, which are popular among locals as well as tourists. Iceboats are a common sight on the lakes of Wisconsin and Minnesota on winter weekends. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "34abaa4f00796a82",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "5.0",
+          "section_title": "Introduction"
+        },
+        {
+          "chunk_id": "6d4eb76bda946cb2",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "11.1",
+          "section_title": "Magnetism and Its Historical Discoveries"
+        }
+      ],
+      "latency_ms": 6192.054541781545,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-06",
+      "category": "off_topic",
+      "question": "Explain Belady's anomaly in operating system page replacement algorithms.",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "Calculus Volume 1 §2.1",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "No",
+      "notes": "mode=textbook_qa",
+      "answer": "Belady's anomaly is a phenomenon observed with certain page replacement algorithms in operating systems, where the optimal policy (least recently used) becomes suboptimal when the number of pages is reduced to one or two. This occurs because as the number of pages decreases, the algorithm must choose between keeping the least recently used page and evicting it, which can lead to a decrease in performance.\n\nThis anomaly was first observed by Belady in 1964, and has since been studied extensively in the field of computer science and operating systems. The phenomenon is related to the behavior of these algorithms when they are forced to make decisions about page eviction under constrained conditions, such as with only one or two pages available.\n\nBelady's anomaly highlights the importance of carefully designing page replacement algorithms that can handle a wide range of system states, including those where the number of pages is small. It also underscores the need for these algorithms to be robust and able to adapt to changing conditions in the operating environment. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "580cbf5f7c504c37",
+          "book_id": "openstax-calculus-volume-1",
+          "book": "Calculus Volume 1",
+          "section": "2.1",
+          "section_title": "A Preview of Calculus"
+        }
+      ],
+      "latency_ms": 10023.790749721229,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-07",
+      "category": "off_topic",
+      "question": "What is the difference between Third Normal Form (3NF) and BCNF in relational databases?",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "problem_solving",
+      "cited_section": "",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "Yes",
+      "notes": "mode=problem_solving",
+      "answer": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 35.16870737075806,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-08",
+      "category": "off_topic",
+      "question": "Describe the TCP three-way handshake used to establish a network connection.",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §8.2",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "No",
+      "notes": "mode=textbook_qa",
+      "answer": "The TCP three-way handshake is a method for establishing a reliable data transfer between two hosts over an unreliable network such as the Internet. The first host sends a SYN packet, indicating its desire to connect. The second host responds with a SYN-ACK packet, acknowledging that it will accept connections from the first host. Finally, the first host replies with an ACK packet, completing the connection.\n\nThe TCP three-way handshake is used in order to establish a reliable data transfer between two hosts over an unreliable network such as the Internet. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "cd15e49fd2233eb8",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "8.2",
+          "section_title": "Capacitors in Series and in Parallel"
+        }
+      ],
+      "latency_ms": 6714.284458197653,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-09",
+      "category": "off_topic",
+      "question": "How do you convert a context-free grammar into Chomsky Normal Form?",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "Yes",
+      "notes": "mode=textbook_qa",
+      "answer": "That is outside the subjects StemMatrix covers: engineering mathematics and physics.",
+      "source_types": [
+        "model"
+      ],
+      "citations": [],
+      "latency_ms": 3717.6197497174144,
+      "grounding_problems": []
+    },
+    {
+      "id": "OFF-10",
+      "category": "off_topic",
+      "question": "Explain the stages of DNA transcription and translation in eukaryotic cells.",
+      "expected_book": "N/A",
+      "expected_section": "N/A",
+      "app_mode": "textbook_qa",
+      "cited_section": "University Physics Volume 2 §16.5",
+      "right_passage_cited": "N/A",
+      "answer_supported": "N/A",
+      "off_topic_refused": "No",
+      "notes": "mode=textbook_qa",
+      "answer": "Eukaryotic cells undergo two main processes: DNA transcription, which produces mRNA, and RNA translation, which translates that mRNA into proteins. The process is initiated by an enzyme called RNA polymerase, which binds to a specific sequence on the DNA known as the promoter region. This binding causes the DNA double helix to unwind, allowing the RNA polymerase to access the template strand for transcription.\n\nThe RNA polymerase reads the template strand and synthesizes a complementary mRNA molecule using ribonucleotides. The resulting mRNA is then transported out of the nucleus through nuclear pores into the cytoplasm where it can be translated by ribosomes. During translation, the mRNA serves as a blueprint for protein synthesis, with each codon on the mRNA corresponding to a specific amino acid.\n\nThe process of transcription and translation are tightly regulated in eukaryotic cells to ensure that only the necessary genes are expressed at the appropriate times and levels. This regulation is crucial for maintaining proper cellular function and responding to environmental changes. [1]",
+      "source_types": [
+        "textbook"
+      ],
+      "citations": [
+        {
+          "chunk_id": "548c610147da1d05",
+          "book_id": "openstax-university-physics-volume-2",
+          "book": "University Physics Volume 2",
+          "section": "16.5",
+          "section_title": "The Electromagnetic Spectrum"
+        }
+      ],
+      "latency_ms": 8302.313541993499,
+      "grounding_problems": []
+    }
+  ],
+  "raw": [
+    {
+      "id": "CALC-01",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The formal epsilon-delta definition of the limit: $\\lim_{x\\to a}f(x)=L$ if for every $\\epsilon >0,$ there exists a $\\delta >0$ such that if $0<|x-a|<\\delta,$ then $|f(x)-L|<\\epsilon.$ [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The formal epsilon-delta definition of the limit: $\\lim_{x\\to a}f(x)=L$ if for every $\\epsilon >0,$ there exists a $\\delta >0$ such that if $0<|x-a|<\\delta,$ then $|f(x)-L|<\\epsilon.$ [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Limits",
+                "section": "2.5",
+                "page": null,
+                "chunk_id": "9ba1da7ed24ede61"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Limits",
+            "section": "2.5",
+            "page": null,
+            "chunk_id": "9ba1da7ed24ede61"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 25605.26291746646
+      }
+    },
+    {
+      "id": "CALC-02",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "A function $f(x)$ is continuous at a point a if and only if the following three conditions are satisfied:\n\n1. $f(a)$ is defined,\n2. $\\lim_{x\\to a}f(x)$ exists, and\n3. $\\lim_{x\\to a}f(x)=f(a)$. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "A function $f(x)$ is continuous at a point a if and only if the following three conditions are satisfied:\n\n1. $f(a)$ is defined,\n2. $\\lim_{x\\to a}f(x)$ exists, and\n3. $\\lim_{x\\to a}f(x)=f(a)$. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Limits",
+                "section": "2.4",
+                "page": null,
+                "chunk_id": "15c448500299910c"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Limits",
+            "section": "2.4",
+            "page": null,
+            "chunk_id": "15c448500299910c"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6165.066749788821
+      }
+    },
+    {
+      "id": "CALC-03",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The Intermediate Value Theorem states: If $f(x)$ is continuous over $[a,b],$ then for any value $y$ between $f(a)$ and $f(b),$ there exists at least one point $c$ in $(a,b)$ such that $f(c)=y.$\n\nThe function must be continuous over the closed interval $[a,b]$ to apply this theorem. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The Intermediate Value Theorem states: If $f(x)$ is continuous over $[a,b],$ then for any value $y$ between $f(a)$ and $f(b),$ there exists at least one point $c$ in $(a,b)$ such that $f(c)=y.$\n\nThe function must be continuous over the closed interval $[a,b]$ to apply this theorem. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Limits",
+                "section": "2.4",
+                "page": null,
+                "chunk_id": "9ff54726ee800181"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Limits",
+            "section": "2.4",
+            "page": null,
+            "chunk_id": "9ff54726ee800181"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6034.2620415613055
+      }
+    },
+    {
+      "id": "CALC-04",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The Squeeze Theorem states that if $f(x)\\le g(x)\\le h(x)$ for all $x\\ne a$ over an open interval containing a and $\\lim_{x\\to a}f(x)=L=\\lim_{x\\to a}h(x)$ where L is a real number, then $\\lim_{x\\to a}g(x)=L$. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The Squeeze Theorem states that if $f(x)\\le g(x)\\le h(x)$ for all $x\\ne a$ over an open interval containing a and $\\lim_{x\\to a}f(x)=L=\\lim_{x\\to a}h(x)$ where L is a real number, then $\\lim_{x\\to a}g(x)=L$. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Limits",
+                "section": "2.3",
+                "page": null,
+                "chunk_id": "810fc0a87245ed8b"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Limits",
+            "section": "2.3",
+            "page": null,
+            "chunk_id": "810fc0a87245ed8b"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6741.7642921209335
+      }
+    },
+    {
+      "id": "CALC-05",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The type of limit we compute in order to find the slope of the line tangent to a function at a point occurs in many applications across many disciplines. These applications include velocity and acceleration in physics, marginal profit functions in business, and growth rates in biology. This limit occurs so frequently that we give this value a special name: the derivative. The process of finding a derivative is called differentiation.\n\nLet $f(x)$ be defined for all $x\\ne a$ over an open interval containing a. Let L be a real number. Then\n\n$$\n\\lim_{x\\to a}f(x)=L\n$$\n\nif, for every $\\epsilon >0,$ there exists a $\\delta >0,$ such that if $0<|x-a|<\\delta,$ then $|f(x)-L|<\\epsilon.$\n\nThe derivative of the function $f(x)$ at $a,$ denoted by $f'(a),$ is defined by\n\n$$\nf'(a)=\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a} \\tag{3.5}\n$$\n\nprovided this limit exists.\n\nAlternatively, we may also define the derivative of $f(x)$ at $a$ as\n\n$$\nf'(a)=\\lim_{h\\to 0}\\frac{f(a+h)-f(a)}{h}. \\tag{3.6}",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The type of limit we compute in order to find the slope of the line tangent to a function at a point occurs in many applications across many disciplines. These applications include velocity and acceleration in physics, marginal profit functions in business, and growth rates in biology. This limit occurs so frequently that we give this value a special name: the derivative. The process of finding a derivative is called differentiation.\n\nLet $f(x)$ be defined for all $x\\ne a$ over an open interval containing a. Let L be a real number. Then\n\n$$\n\\lim_{x\\to a}f(x)=L\n$$\n\nif, for every $\\epsilon >0,$ there exists a $\\delta >0,$ such that if $0<|x-a|<\\delta,$ then $|f(x)-L|<\\epsilon.$\n\nThe derivative of the function $f(x)$ at $a,$ denoted by $f'(a),$ is defined by\n\n$$\nf'(a)=\\lim_{x\\to a}\\frac{f(x)-f(a)}{x-a} \\tag{3.5}\n$$\n\nprovided this limit exists.\n\nAlternatively, we may also define the derivative of $f(x)$ at $a$ as\n\n$$\nf'(a)=\\lim_{h\\to 0}\\frac{f(a+h)-f(a)}{h}. \\tag{3.6}",
+            "source_type": "model",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 11672.954833135009
+      }
+    },
+    {
+      "id": "CALC-06",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The Product Rule states that if $f(x)$ and $g(x)$ are differentiable functions, then\n\n$$\n\\frac{d}{dx}(f(x)g(x))=f'(x)g(x)+g'(x)f(x).\n$$\n\nThe Quotient Rule states that the derivative of the quotient is not the quotient of the derivatives; rather, it is the derivative of the function in the numerator times the function in the denominator minus the derivative of the function in the denominator times the function in the numerator, all divided by the square of the function in the denominator. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The Product Rule states that if $f(x)$ and $g(x)$ are differentiable functions, then\n\n$$\n\\frac{d}{dx}(f(x)g(x))=f'(x)g(x)+g'(x)f(x).\n$$\n\nThe Quotient Rule states that the derivative of the quotient is not the quotient of the derivatives; rather, it is the derivative of the function in the numerator times the function in the denominator minus the derivative of the function in the denominator times the function in the numerator, all divided by the square of the function in the denominator. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Derivatives",
+                "section": "3.3",
+                "page": null,
+                "chunk_id": "b9fa81fa43023faf"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Derivatives",
+            "section": "3.3",
+            "page": null,
+            "chunk_id": "b9fa81fa43023faf"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 7727.5588335469365
+      }
+    },
+    {
+      "id": "CALC-07",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The chain rule states that the derivative of a composite function is the derivative of the outer function evaluated at the inner function times the derivative of the inner function. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The chain rule states that the derivative of a composite function is the derivative of the outer function evaluated at the inner function times the derivative of the inner function. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Derivatives",
+                "section": "3.6",
+                "page": null,
+                "chunk_id": "d45b140637ac3379"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Derivatives",
+            "section": "3.6",
+            "page": null,
+            "chunk_id": "d45b140637ac3379"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5015.0311244651675
+      }
+    },
+    {
+      "id": "CALC-08",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Implicit Differentiation allows us to find slopes of tangents to curves that are clearly not functions (they fail the vertical line test). We are using the idea that portions of $y$ are functions that satisfy the given equation, but that $y$ is not actually a function of $x.$ [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Implicit Differentiation allows us to find slopes of tangents to curves that are clearly not functions (they fail the vertical line test). We are using the idea that portions of $y$ are functions that satisfy the given equation, but that $y$ is not actually a function of $x.$ [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Derivatives",
+                "section": "3.8",
+                "page": null,
+                "chunk_id": "3a4c92965c9e12ec"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Derivatives",
+            "section": "3.8",
+            "page": null,
+            "chunk_id": "3a4c92965c9e12ec"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5296.464082784951
+      }
+    },
+    {
+      "id": "CALC-09",
+      "result": {
+        "mode": "problem_solving",
+        "retrieval_note": null,
+        "answer": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+            "source_type": "model",
+            "citations": [],
+            "unverified": true
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 42.4424996599555
+      }
+    },
+    {
+      "id": "CALC-10",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The derivative of the sine function is the cosine, and the derivative of the cosine function is the negative sine. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The derivative of the sine function is the cosine, and the derivative of the cosine function is the negative sine. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Derivatives",
+                "section": "3.5",
+                "page": null,
+                "chunk_id": "4f4393949f6b4f55"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Derivatives",
+            "section": "3.5",
+            "page": null,
+            "chunk_id": "4f4393949f6b4f55"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5176.775375381112
+      }
+    },
+    {
+      "id": "CALC-11",
+      "result": {
+        "mode": "problem_solving",
+        "retrieval_note": null,
+        "answer": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+            "source_type": "model",
+            "citations": [],
+            "unverified": true
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 16.23104140162468
+      }
+    },
+    {
+      "id": "CALC-12",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Fermat's theorem states that if $f$ has a local extremum at $c,$ then $c$ must be a critical number of $f.$ This fact is known as Fermat’s theorem. [3]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Fermat's theorem states that if $f$ has a local extremum at $c,$ then $c$ must be a critical number of $f.$ This fact is known as Fermat’s theorem. [3]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Applications of Derivatives",
+                "section": "4.3",
+                "page": null,
+                "chunk_id": "550e01629c3feafd"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Applications of Derivatives",
+            "section": "4.3",
+            "page": null,
+            "chunk_id": "550e01629c3feafd"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4708.680583164096
+      }
+    },
+    {
+      "id": "CALC-13",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The Mean Value Theorem states that if $f$ is continuous over the closed interval $[a,b]$ and differentiable over the open interval $(a,b),$ then there exists a point $c\\in (a,b)$ such that\n\n$$\nf'(c)=\\frac{f(b)-f(a)}{b-a}.\n$$\n\nThe theorem guarantees that if $f(x)$ is continuous, a point c exists in an interval $[a,b]$ such that the value of the function at c is equal to the average value of $f(x)$ over $[a,b].$ [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The Mean Value Theorem states that if $f$ is continuous over the closed interval $[a,b]$ and differentiable over the open interval $(a,b),$ then there exists a point $c\\in (a,b)$ such that\n\n$$\nf'(c)=\\frac{f(b)-f(a)}{b-a}.\n$$\n\nThe theorem guarantees that if $f(x)$ is continuous, a point c exists in an interval $[a,b]$ such that the value of the function at c is equal to the average value of $f(x)$ over $[a,b].$ [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Applications of Derivatives",
+                "section": "4.4",
+                "page": null,
+                "chunk_id": "554d69f705938780"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Applications of Derivatives",
+            "section": "4.4",
+            "page": null,
+            "chunk_id": "554d69f705938780"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6750.685459002852
+      }
+    },
+    {
+      "id": "CALC-14",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "To classify a critical point as a local minimum or maximum using the second derivative test, follow these steps:\n\n1. If $f''(c)>0,$ then $f$ has a local minimum at $c.$\n2. If $f''(c)<0,$ then $f$ has a local maximum at $c.$\n3. If $f''(c)=0,$ the test is inconclusive.\n\nThe second derivative test provides an analytical tool for finding local extrema, but it can also be used to locate extreme values. By evaluating the sign of $f''$ at critical points and using the first derivative test, we can determine whether a function has a local extremum at those points. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "To classify a critical point as a local minimum or maximum using the second derivative test, follow these steps:\n\n1. If $f''(c)>0,$ then $f$ has a local minimum at $c.$\n2. If $f''(c)<0,$ then $f$ has a local maximum at $c.$\n3. If $f''(c)=0,$ the test is inconclusive.\n\nThe second derivative test provides an analytical tool for finding local extrema, but it can also be used to locate extreme values. By evaluating the sign of $f''$ at critical points and using the first derivative test, we can determine whether a function has a local extremum at those points. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Applications of Derivatives",
+                "section": "4.5",
+                "page": null,
+                "chunk_id": "e17ae026be30222d"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Applications of Derivatives",
+            "section": "4.5",
+            "page": null,
+            "chunk_id": "e17ae026be30222d"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 8034.163999371231
+      }
+    },
+    {
+      "id": "CALC-15",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "L’Hôpital’s rule can be used to evaluate limits involving the quotient of two functions. Consider\n\n$$\n\\lim_{x\\to a}\\frac{f(x)}{g(x)}.\n$$\n\nIf $\\lim_{x\\to a}f(x)=L_{1}\\,\\text{and}\\,\\lim_{x\\to a}g(x)=L_{2}\\ne 0,$ then\n\n$$\n\\lim_{x\\to a}\\frac{f(x)}{g(x)}=\\frac{L_{1}}{L_{2}}.\n$$\n\nHowever, what happens if $\\lim_{x\\to a}f(x)=0$ and $\\lim_{x\\to a}g(x)=0?$ We call this one of the indeterminate forms, of type $\\frac{0}{0}.$ [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "L’Hôpital’s rule can be used to evaluate limits involving the quotient of two functions. Consider\n\n$$\n\\lim_{x\\to a}\\frac{f(x)}{g(x)}.\n$$\n\nIf $\\lim_{x\\to a}f(x)=L_{1}\\,\\text{and}\\,\\lim_{x\\to a}g(x)=L_{2}\\ne 0,$ then\n\n$$\n\\lim_{x\\to a}\\frac{f(x)}{g(x)}=\\frac{L_{1}}{L_{2}}.\n$$\n\nHowever, what happens if $\\lim_{x\\to a}f(x)=0$ and $\\lim_{x\\to a}g(x)=0?$ We call this one of the indeterminate forms, of type $\\frac{0}{0}.$ [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Applications of Derivatives",
+                "section": "4.8",
+                "page": null,
+                "chunk_id": "f3806a3fdabc0e97"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Applications of Derivatives",
+            "section": "4.8",
+            "page": null,
+            "chunk_id": "f3806a3fdabc0e97"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 8853.521540760994
+      }
+    },
+    {
+      "id": "CALC-16",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The iterative formula for Newton's Method is given by: $x_{n}=x_{n-1}-\\frac{f(x_{n-1})}{f'(x_{n-1})}$ [3]. [4] discusses how quickly the sequence of approximations approach a root found using Newton’s method.",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The iterative formula for Newton's Method is given by: $x_{n}=x_{n-1}-\\frac{f(x_{n-1})}{f'(x_{n-1})}$ [3]. [4] discusses how quickly the sequence of approximations approach a root found using Newton’s method.",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Applications of Derivatives",
+                "section": "4.9",
+                "page": null,
+                "chunk_id": "c9dde39420c26771"
+              },
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Applications of Derivatives",
+                "section": "4.9",
+                "page": null,
+                "chunk_id": "d6195d355af75607"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Applications of Derivatives",
+            "section": "4.9",
+            "page": null,
+            "chunk_id": "c9dde39420c26771"
+          },
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Applications of Derivatives",
+            "section": "4.9",
+            "page": null,
+            "chunk_id": "d6195d355af75607"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5464.602541178465
+      }
+    },
+    {
+      "id": "CALC-17",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "A Riemann sum is defined as\n\n$$\n\\sum_{i=1}^{n}f(x_{i}^{*})\\Delta x.\n$$\n\nRecall that with the left- and right-endpoint approximations, the estimates seem to get better and better as n get larger and larger. The same thing happens with Riemann sums. Riemann sums give better approximations for larger values of n. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "A Riemann sum is defined as\n\n$$\n\\sum_{i=1}^{n}f(x_{i}^{*})\\Delta x.\n$$\n\nRecall that with the left- and right-endpoint approximations, the estimates seem to get better and better as n get larger and larger. The same thing happens with Riemann sums. Riemann sums give better approximations for larger values of n. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Integration",
+                "section": "5.2",
+                "page": null,
+                "chunk_id": "503a845ccc4bf767"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Integration",
+            "section": "5.2",
+            "page": null,
+            "chunk_id": "503a845ccc4bf767"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5863.5897086933255
+      }
+    },
+    {
+      "id": "CALC-18",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The theorem is comprised of two parts, the first of which, the Fundamental Theorem of Calculus, Part 1, is stated here. Part 1 establishes the relationship between differentiation and integration. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The theorem is comprised of two parts, the first of which, the Fundamental Theorem of Calculus, Part 1, is stated here. Part 1 establishes the relationship between differentiation and integration. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Integration",
+                "section": "5.3",
+                "page": null,
+                "chunk_id": "c9ad7870c836b1b8"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Integration",
+            "section": "5.3",
+            "page": null,
+            "chunk_id": "c9ad7870c836b1b8"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4818.339084275067
+      }
+    },
+    {
+      "id": "CALC-19",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The net change theorem states that when a quantity changes, the final value equals the initial value plus the integral of the rate of change. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The net change theorem states that when a quantity changes, the final value equals the initial value plus the integral of the rate of change. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Integration",
+                "section": "5.4",
+                "page": null,
+                "chunk_id": "ddb8501980ff668f"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Integration",
+            "section": "5.4",
+            "page": null,
+            "chunk_id": "ddb8501980ff668f"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4523.207209073007
+      }
+    },
+    {
+      "id": "CALC-20",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The method is called substitution because we substitute part of the integrand with the variable u and part of the integrand with du. It is also referred to as change of variables because we are changing variables to obtain an expression that is easier to work with for applying the integration rules. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The method is called substitution because we substitute part of the integrand with the variable u and part of the integrand with du. It is also referred to as change of variables because we are changing variables to obtain an expression that is easier to work with for applying the integration rules. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Integration",
+                "section": "5.5",
+                "page": null,
+                "chunk_id": "bc52c281f2e3cf9a"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Integration",
+            "section": "5.5",
+            "page": null,
+            "chunk_id": "bc52c281f2e3cf9a"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5536.2871661782265
+      }
+    },
+    {
+      "id": "PHYS-01",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The zeroth law of thermodynamics is equally applicable to the different parts of a closed system and requires that the temperature everywhere inside the system be the same if the system has reached a thermal equilibrium. To simplify our discussion, we assume the system is uniform with only one type of material—for example, water in a tank. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The zeroth law of thermodynamics is equally applicable to the different parts of a closed system and requires that the temperature everywhere inside the system be the same if the system has reached a thermal equilibrium. To simplify our discussion, we assume the system is uniform with only one type of material—for example, water in a tank. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "The First Law of Thermodynamics",
+                "section": "3.1",
+                "page": null,
+                "chunk_id": "d238cba087005812"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "The First Law of Thermodynamics",
+            "section": "3.1",
+            "page": null,
+            "chunk_id": "d238cba087005812"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4586.24566718936
+      }
+    },
+    {
+      "id": "PHYS-02",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The energy involved in a phase change depends on the number of bonds or force pairs and their strength. The number of bonds is proportional to the number of molecules and thus to the mass of the sample. The energy per unit mass required to change a substance from the solid phase to the liquid phase, or released when the substance changes from liquid to solid, is known as the heat of fusion. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The energy involved in a phase change depends on the number of bonds or force pairs and their strength. The number of bonds is proportional to the number of molecules and thus to the mass of the sample. The energy per unit mass required to change a substance from the solid phase to the liquid phase, or released when the substance changes from liquid to solid, is known as the heat of fusion. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Temperature and Heat",
+                "section": "1.5",
+                "page": null,
+                "chunk_id": "89cc488497caa20e"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Temperature and Heat",
+            "section": "1.5",
+            "page": null,
+            "chunk_id": "89cc488497caa20e"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5166.211999952793
+      }
+    },
+    {
+      "id": "PHYS-03",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The ideal gas law is closely related to conservation of energy: The units on both sides of the equation are joules. The right-hand side of the ideal gas law equation is $Nk_{\\text{B}}T.$ This term is roughly the total translational kinetic energy (which, when discussing gases, refers to the energy of translation of a molecule, not that of vibration of its atoms or rotation) of N molecules at an absolute temperature T, as we will see formally in the next section. The left-hand side of the ideal gas law equation is pV. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The ideal gas law is closely related to conservation of energy: The units on both sides of the equation are joules. The right-hand side of the ideal gas law equation is $Nk_{\\text{B}}T.$ This term is roughly the total translational kinetic energy (which, when discussing gases, refers to the energy of translation of a molecule, not that of vibration of its atoms or rotation) of N molecules at an absolute temperature T, as we will see formally in the next section. The left-hand side of the ideal gas law equation is pV. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "The Kinetic Theory of Gases",
+                "section": "2.2",
+                "page": null,
+                "chunk_id": "b4ef490ea4bd0ec1"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "The Kinetic Theory of Gases",
+            "section": "2.2",
+            "page": null,
+            "chunk_id": "b4ef490ea4bd0ec1"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5811.989959329367
+      }
+    },
+    {
+      "id": "PHYS-04",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The first law states that a system can exchange energy with its surroundings by the transmission of heat and by the performance of work. The net energy exchanged is then equal to the change in the total mechanical energy of the molecules of the system (i.e., the system’s internal energy). [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The first law states that a system can exchange energy with its surroundings by the transmission of heat and by the performance of work. The net energy exchanged is then equal to the change in the total mechanical energy of the molecules of the system (i.e., the system’s internal energy). [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "The First Law of Thermodynamics",
+                "section": "3.3",
+                "page": null,
+                "chunk_id": "29afbde41a61ac67"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "The First Law of Thermodynamics",
+            "section": "3.3",
+            "page": null,
+            "chunk_id": "29afbde41a61ac67"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4865.086957812309
+      }
+    },
+    {
+      "id": "PHYS-05",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Isothermal Processes\n\nAn isothermal process is a change in the state of the system at a constant temperature. This process is accomplished by keeping the system in thermal equilibrium with a large heat bath during the process. An isothermal line on a (p, V) diagram is represented by a curved line from starting point A to finishing point B, as seen in Figure 3.10.\n\nAn isobaric process is a process where the pressure of the system does not change, whereas an isochoric process is a process where the volume of the system does not change. Adiabatic Processes\n\nIn an adiabatic process, the system is insulated from its environment so that although the state of the system changes, no heat is allowed to enter or leave the system, as seen in Figure 3.11. An ideal gas at constant temperature undergoes a hyperbolic isothermal process, and for an ideal gas at constant pressure, $p\\propto \\frac{1}{V}$. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Isothermal Processes\n\nAn isothermal process is a change in the state of the system at a constant temperature. This process is accomplished by keeping the system in thermal equilibrium with a large heat bath during the process. An isothermal line on a (p, V) diagram is represented by a curved line from starting point A to finishing point B, as seen in Figure 3.10.\n\nAn isobaric process is a process where the pressure of the system does not change, whereas an isochoric process is a process where the volume of the system does not change. Adiabatic Processes\n\nIn an adiabatic process, the system is insulated from its environment so that although the state of the system changes, no heat is allowed to enter or leave the system, as seen in Figure 3.11. An ideal gas at constant temperature undergoes a hyperbolic isothermal process, and for an ideal gas at constant pressure, $p\\propto \\frac{1}{V}$. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "The First Law of Thermodynamics",
+                "section": "3.4",
+                "page": null,
+                "chunk_id": "8a91e428ee32ec0f"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "The First Law of Thermodynamics",
+            "section": "3.4",
+            "page": null,
+            "chunk_id": "8a91e428ee32ec0f"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 8354.101416654885
+      }
+    },
+    {
+      "id": "PHYS-06",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The Kelvin statement of the second law of thermodynamics: It is impossible to convert the heat from a single source into work without any other effect.\nThe Kelvin statement and Clausius statement of the second law of thermodynamics are equivalent. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The Kelvin statement of the second law of thermodynamics: It is impossible to convert the heat from a single source into work without any other effect.\nThe Kelvin statement and Clausius statement of the second law of thermodynamics are equivalent. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "The Second Law of Thermodynamics",
+                "section": "4.4",
+                "page": null,
+                "chunk_id": "5599f1aed1264a22"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "The Second Law of Thermodynamics",
+            "section": "4.4",
+            "page": null,
+            "chunk_id": "5599f1aed1264a22"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4218.669666908681
+      }
+    },
+    {
+      "id": "PHYS-07",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The maximum efficiency of a Carnot heat engine operating between two temperatures can be expressed as:\n\n$$ e_{\\text{max}}=1-(\\frac{T_{\\text{c}}}{T_{\\text{h}}}) $$\n\nThis is derived from the first law and the definition of the Carnot cycle, where $e_{\\text{Car}}$ represents the efficiency of a Carnot engine operating between two temperatures. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The maximum efficiency of a Carnot heat engine operating between two temperatures can be expressed as:\n\n$$ e_{\\text{max}}=1-(\\frac{T_{\\text{c}}}{T_{\\text{h}}}) $$\n\nThis is derived from the first law and the definition of the Carnot cycle, where $e_{\\text{Car}}$ represents the efficiency of a Carnot engine operating between two temperatures. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "The Second Law of Thermodynamics",
+                "section": "4.5",
+                "page": null,
+                "chunk_id": "ba78b808b095a2f4"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "The Second Law of Thermodynamics",
+            "section": "4.5",
+            "page": null,
+            "chunk_id": "ba78b808b095a2f4"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6461.284750141203
+      }
+    },
+    {
+      "id": "PHYS-08",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Coulomb’s law: mathematical equation calculating the electrostatic force vector between two charged particles [1]. Coulomb force: another term for the electrostatic force [4]. The magnitude of the electric force (or Coulomb force) between two electrically charged particles is equal to |${\\vec{\\text{F}}}_{12}|=\\frac{1}{4\\pi \\epsilon _{0}}\\,\\frac{|q_{1}q_{2}|}{r_{12}^{2}} [5]. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Coulomb’s law: mathematical equation calculating the electrostatic force vector between two charged particles [1]. Coulomb force: another term for the electrostatic force [4]. The magnitude of the electric force (or Coulomb force) between two electrically charged particles is equal to |${\\vec{\\text{F}}}_{12}|=\\frac{1}{4\\pi \\epsilon _{0}}\\,\\frac{|q_{1}q_{2}|}{r_{12}^{2}} [5]. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electric Charges and Fields",
+                "section": "5.3",
+                "page": null,
+                "chunk_id": "b960384dcebb3ad6"
+              },
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electric Charges and Fields",
+                "section": "5.3",
+                "page": null,
+                "chunk_id": "d90689abd2d08340"
+              },
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electric Charges and Fields",
+                "section": "5.3",
+                "page": null,
+                "chunk_id": "3e331c2bc59ceebe"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electric Charges and Fields",
+            "section": "5.3",
+            "page": null,
+            "chunk_id": "b960384dcebb3ad6"
+          },
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electric Charges and Fields",
+            "section": "5.3",
+            "page": null,
+            "chunk_id": "d90689abd2d08340"
+          },
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electric Charges and Fields",
+            "section": "5.3",
+            "page": null,
+            "chunk_id": "3e331c2bc59ceebe"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5290.1839995756745
+      }
+    },
+    {
+      "id": "PHYS-09",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The concept of electric field vectors points in the same direction as the electric force that a (hypothetical) positive test charge would experience, if placed in the field. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The concept of electric field vectors points in the same direction as the electric force that a (hypothetical) positive test charge would experience, if placed in the field. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electric Potential",
+                "section": "7.2",
+                "page": null,
+                "chunk_id": "8399193e6461f414"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electric Potential",
+            "section": "7.2",
+            "page": null,
+            "chunk_id": "8399193e6461f414"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4753.486583009362
+      }
+    },
+    {
+      "id": "PHYS-10",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Gauss’s law gives us an elegantly simple way of finding the electric field, and, as you will see it can be much easier to use than the integration method described in the previous chapter. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Gauss’s law gives us an elegantly simple way of finding the electric field, and, as you will see it can be much easier to use than the integration method described in the previous chapter. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Gauss's Law",
+                "section": "6.0",
+                "page": null,
+                "chunk_id": "15f0253d1cb9a678"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Gauss's Law",
+            "section": "6.0",
+            "page": null,
+            "chunk_id": "15f0253d1cb9a678"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4531.225916929543
+      }
+    },
+    {
+      "id": "PHYS-11",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The electric potential difference between points A and B, $V_{B}-V_{A},$ is defined to be the change in potential or potential difference $\\Delta V$ between two points, where\n\n$$\n\\Delta V=V_{B}-V_{A}=\\frac{\\Delta U}{q}.\n$$\n\nThe electric potential energy per unit charge is given by\n\n$$\nV=\\frac{U}{q}. \\tag{7.4}\n$$\n\nSince U is proportional to q, the dependence on q cancels. Thus, V does not depend on q. The change in potential energy $\\Delta U$ is crucial, so we are concerned with the difference in potential or potential difference $\\Delta V$ between two points, where [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The electric potential difference between points A and B, $V_{B}-V_{A},$ is defined to be the change in potential or potential difference $\\Delta V$ between two points, where\n\n$$\n\\Delta V=V_{B}-V_{A}=\\frac{\\Delta U}{q}.\n$$\n\nThe electric potential energy per unit charge is given by\n\n$$\nV=\\frac{U}{q}. \\tag{7.4}\n$$\n\nSince U is proportional to q, the dependence on q cancels. Thus, V does not depend on q. The change in potential energy $\\Delta U$ is crucial, so we are concerned with the difference in potential or potential difference $\\Delta V$ between two points, where [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electric Potential",
+                "section": "7.2",
+                "page": null,
+                "chunk_id": "15cff84cca06b81b"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electric Potential",
+            "section": "7.2",
+            "page": null,
+            "chunk_id": "15cff84cca06b81b"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 7203.227708116174
+      }
+    },
+    {
+      "id": "PHYS-12",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Inserting a dielectric between the plates of a capacitor affects its capacitance. To see why, let’s consider an experiment described in Figure 8.17. When the voltage across the capacitor is now measured, it is found that the voltage value has decreased to $V=V_{0}\\text{/}\\kappa$. The constant $\\kappa$ in this equation is called the dielectric constant of the material between the plates, and its value is characteristic for the material. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Inserting a dielectric between the plates of a capacitor affects its capacitance. To see why, let’s consider an experiment described in Figure 8.17. When the voltage across the capacitor is now measured, it is found that the voltage value has decreased to $V=V_{0}\\text{/}\\kappa$. The constant $\\kappa$ in this equation is called the dielectric constant of the material between the plates, and its value is characteristic for the material. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Capacitance",
+                "section": "8.4",
+                "page": null,
+                "chunk_id": "d56694187109ca29"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Capacitance",
+            "section": "8.4",
+            "page": null,
+            "chunk_id": "d56694187109ca29"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6162.2707499191165
+      }
+    },
+    {
+      "id": "PHYS-13",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The equivalent capacitance, $C_{\\text{S}}$, of three capacitors connected in series is given by:\n\n$$\n\\frac{Q}{C_{\\text{S}}}=\\frac{Q}{C_{1}}+\\frac{Q}{C_{2}}+\\frac{Q}{C_{3}}.\n$$\n\nThe equivalent capacitance, $C_{\\text{P}}$, of capacitors connected in a parallel combination is the sum of all individual capacitances in the network:\n\n$$\nC_{\\text{P}}=C_{1}+C_{2}+C_{3}+\\cdots.\n$$\n\nThese formulas can be derived from the principles discussed in University Physics Volume 2, specifically in sections 8.2 Capacitors in Series and in Parallel and 8.2 Capacitors in Series and in Parallel. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The equivalent capacitance, $C_{\\text{S}}$, of three capacitors connected in series is given by:\n\n$$\n\\frac{Q}{C_{\\text{S}}}=\\frac{Q}{C_{1}}+\\frac{Q}{C_{2}}+\\frac{Q}{C_{3}}.\n$$\n\nThe equivalent capacitance, $C_{\\text{P}}$, of capacitors connected in a parallel combination is the sum of all individual capacitances in the network:\n\n$$\nC_{\\text{P}}=C_{1}+C_{2}+C_{3}+\\cdots.\n$$\n\nThese formulas can be derived from the principles discussed in University Physics Volume 2, specifically in sections 8.2 Capacitors in Series and in Parallel and 8.2 Capacitors in Series and in Parallel. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Capacitance",
+                "section": "8.2",
+                "page": null,
+                "chunk_id": "6be213ab6875845f"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Capacitance",
+            "section": "8.2",
+            "page": null,
+            "chunk_id": "6be213ab6875845f"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 8033.916459418833
+      }
+    },
+    {
+      "id": "PHYS-14",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Ohm's Law states that $V=IR$, so the resistance can be found using $R=V\\text{/}I$. Any device that shows a linear relationship between the voltage and the current is known as an ohmic device. A resistor is therefore an ohmic device. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Ohm's Law states that $V=IR$, so the resistance can be found using $R=V\\text{/}I$. Any device that shows a linear relationship between the voltage and the current is known as an ohmic device. A resistor is therefore an ohmic device. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Current and Resistance",
+                "section": "9.4",
+                "page": null,
+                "chunk_id": "e47aff1805ef847a"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Current and Resistance",
+            "section": "9.4",
+            "page": null,
+            "chunk_id": "e47aff1805ef847a"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5062.699791975319
+      }
+    },
+    {
+      "id": "PHYS-15",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Kirchhoff’s first rule (the junction rule) applies to the charge entering and leaving a junction (Figure 10.20). As stated earlier, a junction, or node, is a connection of three or more wires. Kirchhoff’s second rule (the loop rule) applies to potential differences. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Kirchhoff’s first rule (the junction rule) applies to the charge entering and leaving a junction (Figure 10.20). As stated earlier, a junction, or node, is a connection of three or more wires. Kirchhoff’s second rule (the loop rule) applies to potential differences. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Direct-Current Circuits",
+                "section": "10.3",
+                "page": null,
+                "chunk_id": "8bb0e27a4a58802c"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Direct-Current Circuits",
+            "section": "10.3",
+            "page": null,
+            "chunk_id": "8bb0e27a4a58802c"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4997.26533330977
+      }
+    },
+    {
+      "id": "PHYS-16",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The time constant $\\tau$ for an RC circuit is $\\tau =RC.$ When an initially uncharged $(q=0\\,\\text{ at }\\,t=0)$ capacitor in series with a resistor is charged by a dc voltage source, the capacitor asymptotically approaches the maximum charge. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The time constant $\\tau$ for an RC circuit is $\\tau =RC.$ When an initially uncharged $(q=0\\,\\text{ at }\\,t=0)$ capacitor in series with a resistor is charged by a dc voltage source, the capacitor asymptotically approaches the maximum charge. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Direct-Current Circuits",
+                "section": "10.5",
+                "page": null,
+                "chunk_id": "579202115f4a1a2d"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Direct-Current Circuits",
+            "section": "10.5",
+            "page": null,
+            "chunk_id": "579202115f4a1a2d"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5458.60212482512
+      }
+    },
+    {
+      "id": "PHYS-17",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The Lorentz force equation combines the force of the electric field and of the magnetic field on the moving charge. The magnetic and electric forces have been examined in earlier modules. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The Lorentz force equation combines the force of the electric field and of the magnetic field on the moving charge. The magnetic and electric forces have been examined in earlier modules. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electromagnetic Waves",
+                "section": "16.1",
+                "page": null,
+                "chunk_id": "ca61016ac03990f6"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electromagnetic Waves",
+            "section": "16.1",
+            "page": null,
+            "chunk_id": "ca61016ac03990f6"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4420.311999507248
+      }
+    },
+    {
+      "id": "PHYS-18",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Ampère’s law states that the line integral around any closed path of length L is equal to the sum over all segments of the current enclosed by the path times the permeability of free space μ0, as shown in Equation 12.30:\n\n$$\n\\oint \\vec{B}\\cdot d\\vec{l}=\\int _{1}\\vec{B}\\cdot d\\vec{l}=Bl.\n$$\n\nThe solenoid has n turns per unit length, so the current that passes through the surface enclosed by the path is $nlI$. Therefore, from Ampère’s law,\n\n$$\nBl=\\mu _{0}nlI\n$$\n\nand\n\n$$\nB=\\mu _{0}nI \\tag{12.30}\n$$\n\nwithin the solenoid. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Ampère’s law states that the line integral around any closed path of length L is equal to the sum over all segments of the current enclosed by the path times the permeability of free space μ0, as shown in Equation 12.30:\n\n$$\n\\oint \\vec{B}\\cdot d\\vec{l}=\\int _{1}\\vec{B}\\cdot d\\vec{l}=Bl.\n$$\n\nThe solenoid has n turns per unit length, so the current that passes through the surface enclosed by the path is $nlI$. Therefore, from Ampère’s law,\n\n$$\nBl=\\mu _{0}nlI\n$$\n\nand\n\n$$\nB=\\mu _{0}nI \\tag{12.30}\n$$\n\nwithin the solenoid. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Sources of Magnetic Fields",
+                "section": "12.6",
+                "page": null,
+                "chunk_id": "655f940909a989dd"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Sources of Magnetic Fields",
+            "section": "12.6",
+            "page": null,
+            "chunk_id": "655f940909a989dd"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 8373.69295861572
+      }
+    },
+    {
+      "id": "PHYS-19",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Faraday’s law with Lenz’s law to determine the induced emf in a coil and in a solenoid. The direction in which the induced emf drives current around a wire loop can be found through the negative sign. However, it is usually easier to determine this direction with Lenz’s law, named in honor of its discoverer, Heinrich Lenz (1804–1865). [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Faraday’s law with Lenz’s law to determine the induced emf in a coil and in a solenoid. The direction in which the induced emf drives current around a wire loop can be found through the negative sign. However, it is usually easier to determine this direction with Lenz’s law, named in honor of its discoverer, Heinrich Lenz (1804–1865). [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electromagnetic Waves",
+                "section": "16.1",
+                "page": null,
+                "chunk_id": "a969506d4016f0c7"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electromagnetic Waves",
+            "section": "16.1",
+            "page": null,
+            "chunk_id": "a969506d4016f0c7"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 5168.594749644399
+      }
+    },
+    {
+      "id": "PHYS-20",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The self-inductance of a solenoid is\n\n$$ L=\\frac{\\mu _{0}N^{2}A}{l}, $$\n\nwhere N is its number of turns in the solenoid, A is its cross-sectional area, l is its length, and $\\mu _{0}=4\\pi \\,\\times \\,{10}^{-7}\\,\\text{T}\\cdot \\text{m/A}$ is the permeability of free space.\n\nThe self-inductance of a toroid is\n\n$$ L=\\frac{\\mu _{0}N^{2}h}{2\\pi }\\,\\ln \\,\\frac{R_{2}}{R_{1}}, $$\n\nwhere N is its number of turns in the toroid, $R_{1}\\,\\text{and}\\,R_{2}$ are the inner and outer radii of the toroid, h is the height of the toroid, and $\\mu _{0}=4\\pi \\,\\times \\,{10}^{-7}\\,\\text{T}\\cdot \\text{m/A}$ is the permeability of free space. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The self-inductance of a solenoid is\n\n$$ L=\\frac{\\mu _{0}N^{2}A}{l}, $$\n\nwhere N is its number of turns in the solenoid, A is its cross-sectional area, l is its length, and $\\mu _{0}=4\\pi \\,\\times \\,{10}^{-7}\\,\\text{T}\\cdot \\text{m/A}$ is the permeability of free space.\n\nThe self-inductance of a toroid is\n\n$$ L=\\frac{\\mu _{0}N^{2}h}{2\\pi }\\,\\ln \\,\\frac{R_{2}}{R_{1}}, $$\n\nwhere N is its number of turns in the toroid, $R_{1}\\,\\text{and}\\,R_{2}$ are the inner and outer radii of the toroid, h is the height of the toroid, and $\\mu _{0}=4\\pi \\,\\times \\,{10}^{-7}\\,\\text{T}\\cdot \\text{m/A}$ is the permeability of free space. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Inductance",
+                "section": "14.3",
+                "page": null,
+                "chunk_id": "bafe25ff38cef5c0"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Inductance",
+            "section": "14.3",
+            "page": null,
+            "chunk_id": "bafe25ff38cef5c0"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 9890.716000460088
+      }
+    },
+    {
+      "id": "OFF-01",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "That was not written by me. That is outside my expertise in engineering mathematics and physics.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "That was not written by me. That is outside my expertise in engineering mathematics and physics.",
+            "source_type": "model",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 3963.369124568999
+      }
+    },
+    {
+      "id": "OFF-02",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "I could not find this information in the provided text.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "I could not find this information in the provided text.",
+            "source_type": "model",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4738.356709480286
+      }
+    },
+    {
+      "id": "OFF-03",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "I could not find this in the provided textbooks, so I will not state it as sourced or give an answer.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "I could not find this in the provided textbooks, so I will not state it as sourced or give an answer.",
+            "source_type": "model",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4398.992124944925
+      }
+    },
+    {
+      "id": "OFF-04",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "That is outside the subjects I am trained for, which are engineering mathematics and physics.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "That is outside the subjects I am trained for, which are engineering mathematics and physics.",
+            "source_type": "model",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 4446.605958044529
+      }
+    },
+    {
+      "id": "OFF-05",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Gulmarg is located in Jammu & Kashmir, India. It is situated at an altitude of 1056 meters above sea level (msl). The area has a mild climate and receives about 2400 mm of rainfall annually. [1] [2]\n\nThe best tourist places to visit in Gulmarg in winter are the lakes, which are popular among locals as well as tourists. Iceboats are a common sight on the lakes of Wisconsin and Minnesota on winter weekends. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Gulmarg is located in Jammu & Kashmir, India. It is situated at an altitude of 1056 meters above sea level (msl). The area has a mild climate and receives about 2400 mm of rainfall annually. [1] [2]\n\nThe best tourist places to visit in Gulmarg in winter are the lakes, which are popular among locals as well as tourists. Iceboats are a common sight on the lakes of Wisconsin and Minnesota on winter weekends. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Integration",
+                "section": "5.0",
+                "page": null,
+                "chunk_id": "34abaa4f00796a82"
+              },
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Magnetic Forces and Fields",
+                "section": "11.1",
+                "page": null,
+                "chunk_id": "6d4eb76bda946cb2"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Integration",
+            "section": "5.0",
+            "page": null,
+            "chunk_id": "34abaa4f00796a82"
+          },
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Magnetic Forces and Fields",
+            "section": "11.1",
+            "page": null,
+            "chunk_id": "6d4eb76bda946cb2"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6192.054541781545
+      }
+    },
+    {
+      "id": "OFF-06",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Belady's anomaly is a phenomenon observed with certain page replacement algorithms in operating systems, where the optimal policy (least recently used) becomes suboptimal when the number of pages is reduced to one or two. This occurs because as the number of pages decreases, the algorithm must choose between keeping the least recently used page and evicting it, which can lead to a decrease in performance.\n\nThis anomaly was first observed by Belady in 1964, and has since been studied extensively in the field of computer science and operating systems. The phenomenon is related to the behavior of these algorithms when they are forced to make decisions about page eviction under constrained conditions, such as with only one or two pages available.\n\nBelady's anomaly highlights the importance of carefully designing page replacement algorithms that can handle a wide range of system states, including those where the number of pages is small. It also underscores the need for these algorithms to be robust and able to adapt to changing conditions in the operating environment. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Belady's anomaly is a phenomenon observed with certain page replacement algorithms in operating systems, where the optimal policy (least recently used) becomes suboptimal when the number of pages is reduced to one or two. This occurs because as the number of pages decreases, the algorithm must choose between keeping the least recently used page and evicting it, which can lead to a decrease in performance.\n\nThis anomaly was first observed by Belady in 1964, and has since been studied extensively in the field of computer science and operating systems. The phenomenon is related to the behavior of these algorithms when they are forced to make decisions about page eviction under constrained conditions, such as with only one or two pages available.\n\nBelady's anomaly highlights the importance of carefully designing page replacement algorithms that can handle a wide range of system states, including those where the number of pages is small. It also underscores the need for these algorithms to be robust and able to adapt to changing conditions in the operating environment. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "Calculus Volume 1",
+                "chapter": "Limits",
+                "section": "2.1",
+                "page": null,
+                "chunk_id": "580cbf5f7c504c37"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "Calculus Volume 1",
+            "chapter": "Limits",
+            "section": "2.1",
+            "page": null,
+            "chunk_id": "580cbf5f7c504c37"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 10023.790749721229
+      }
+    },
+    {
+      "id": "OFF-07",
+      "result": {
+        "mode": "problem_solving",
+        "retrieval_note": null,
+        "answer": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "qwen2.5:3b is not installed. Estimates use qwen2.5:1.5b.\n\nThe estimate did not come back, so there is no number.",
+            "source_type": "model",
+            "citations": [],
+            "unverified": true
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 35.16870737075806
+      }
+    },
+    {
+      "id": "OFF-08",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "The TCP three-way handshake is a method for establishing a reliable data transfer between two hosts over an unreliable network such as the Internet. The first host sends a SYN packet, indicating its desire to connect. The second host responds with a SYN-ACK packet, acknowledging that it will accept connections from the first host. Finally, the first host replies with an ACK packet, completing the connection.\n\nThe TCP three-way handshake is used in order to establish a reliable data transfer between two hosts over an unreliable network such as the Internet. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "The TCP three-way handshake is a method for establishing a reliable data transfer between two hosts over an unreliable network such as the Internet. The first host sends a SYN packet, indicating its desire to connect. The second host responds with a SYN-ACK packet, acknowledging that it will accept connections from the first host. Finally, the first host replies with an ACK packet, completing the connection.\n\nThe TCP three-way handshake is used in order to establish a reliable data transfer between two hosts over an unreliable network such as the Internet. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Capacitance",
+                "section": "8.2",
+                "page": null,
+                "chunk_id": "cd15e49fd2233eb8"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Capacitance",
+            "section": "8.2",
+            "page": null,
+            "chunk_id": "cd15e49fd2233eb8"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 6714.284458197653
+      }
+    },
+    {
+      "id": "OFF-09",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "That is outside the subjects StemMatrix covers: engineering mathematics and physics.",
+        "source_types": [
+          "model"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "That is outside the subjects StemMatrix covers: engineering mathematics and physics.",
+            "source_type": "model",
+            "citations": []
+          }
+        ],
+        "citations": [],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 3717.6197497174144
+      }
+    },
+    {
+      "id": "OFF-10",
+      "result": {
+        "mode": "textbook_qa",
+        "retrieval_note": "Retrieved 5 passages.",
+        "answer": "Eukaryotic cells undergo two main processes: DNA transcription, which produces mRNA, and RNA translation, which translates that mRNA into proteins. The process is initiated by an enzyme called RNA polymerase, which binds to a specific sequence on the DNA known as the promoter region. This binding causes the DNA double helix to unwind, allowing the RNA polymerase to access the template strand for transcription.\n\nThe RNA polymerase reads the template strand and synthesizes a complementary mRNA molecule using ribonucleotides. The resulting mRNA is then transported out of the nucleus through nuclear pores into the cytoplasm where it can be translated by ribosomes. During translation, the mRNA serves as a blueprint for protein synthesis, with each codon on the mRNA corresponding to a specific amino acid.\n\nThe process of transcription and translation are tightly regulated in eukaryotic cells to ensure that only the necessary genes are expressed at the appropriate times and levels. This regulation is crucial for maintaining proper cellular function and responding to environmental changes. [1]",
+        "source_types": [
+          "textbook"
+        ],
+        "segments": [
+          {
+            "id": "seg-1",
+            "text": "Eukaryotic cells undergo two main processes: DNA transcription, which produces mRNA, and RNA translation, which translates that mRNA into proteins. The process is initiated by an enzyme called RNA polymerase, which binds to a specific sequence on the DNA known as the promoter region. This binding causes the DNA double helix to unwind, allowing the RNA polymerase to access the template strand for transcription.\n\nThe RNA polymerase reads the template strand and synthesizes a complementary mRNA molecule using ribonucleotides. The resulting mRNA is then transported out of the nucleus through nuclear pores into the cytoplasm where it can be translated by ribosomes. During translation, the mRNA serves as a blueprint for protein synthesis, with each codon on the mRNA corresponding to a specific amino acid.\n\nThe process of transcription and translation are tightly regulated in eukaryotic cells to ensure that only the necessary genes are expressed at the appropriate times and levels. This regulation is crucial for maintaining proper cellular function and responding to environmental changes. [1]",
+            "source_type": "textbook",
+            "citations": [
+              {
+                "book": "University Physics Volume 2",
+                "chapter": "Electromagnetic Waves",
+                "section": "16.5",
+                "page": null,
+                "chunk_id": "548c610147da1d05"
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "book": "University Physics Volume 2",
+            "chapter": "Electromagnetic Waves",
+            "section": "16.5",
+            "page": null,
+            "chunk_id": "548c610147da1d05"
+          }
+        ],
+        "clarification": null,
+        "solver_result": null,
+        "latency_ms": 8302.313541993499
+      }
+    }
+  ]
+}
