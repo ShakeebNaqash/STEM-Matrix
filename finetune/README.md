@@ -84,7 +84,9 @@ contained or near-duplicate wording before writing a row.
 
 ## 4. Train (QLoRA, CUDA)
 
-`STEM-Matrix-Kaggle.ipynb` is not in this repo. Training on Kaggle is the command below after the training stack is installed.
+The Kaggle notebook is `STEM-Matrix-Kaggle.ipynb` in the repo root. Attach the
+packaged training files as a Kaggle dataset and run the notebook cells in order.
+Training can also be run from the command below after the training stack is installed.
 
 Package only the training files. Do **not** zip the whole repo: Next.js dynamic
 route folders such as `frontend/app/api/sources/[chunkId]` contain `[`, which

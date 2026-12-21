@@ -309,8 +309,9 @@ python finetune/train_qlora.py --config finetune/config.kaggle.yaml
 Solver rows carry exact answers from the real solver registry; textbook rows are
 short grounded answers with a `[1]` citation and are split by chunk so validation
 passages never appear in training. Training uses ChatML, completion-only loss and
-FP16. See `finetune/README.md` for details and `finetune/export_gguf.sh` for
-merging and quantization.
+FP16. On Kaggle, attach `stemmatrix-train.zip` and run `STEM-Matrix-Kaggle.ipynb`
+from the repo root. See `finetune/README.md` for details and `finetune/export_gguf.sh`
+for merging and quantization.
 
 ### Run tests
 
