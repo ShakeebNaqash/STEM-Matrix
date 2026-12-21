@@ -34,10 +34,10 @@ _ROUND = re.compile(
 )
 _ALL = re.compile(r"\ball\b")
 _EIGEN_ONE = re.compile(
-    r"\b(?:larger|largest|biggest|greatest|greater|bigger|higher|maximum|max|dominant|top)\b",
+    r"\b(?:larger|largest|biggest|greatest|greater|bigger|higher|highest|maximum|max|dominant|top)\b",
     re.I,
 )
-_EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least)\b", re.I)
+_EIGEN_OTHER = re.compile(r"\b(?:smaller|smallest|minimum|least|lowest)\b", re.I)
 _OF_TWO = re.compile(r"\bof\s+the\s+two\b", re.I)
 _DET = re.compile(r"\bdet\b", re.I)
 _OTHER_QUANTITY = re.compile(

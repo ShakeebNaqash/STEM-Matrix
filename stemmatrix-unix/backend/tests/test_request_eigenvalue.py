@@ -61,6 +61,25 @@ def test_copied_largest_select_still_picks_the_largest() -> None:
     assert shown == 8.0
 
 
+def test_highest_and_lowest_select_one_eigenvalue() -> None:
+    matrix = "[[9, 0], [0, 3]]"
+    highest = "What is the highest eigenvalue of [[9, 0], [0, 3]]?"
+    lowest = "What is the lowest eigenvalue of [[9, 0], [0, 3]]?"
+    high_request = request_from_pieces(highest, _payload(matrix))
+    low_request = request_from_pieces(lowest, _payload(matrix))
+    assert high_request is not None
+    assert low_request is not None
+    assert high_request.extra_params.get("select") == "largest"
+    assert low_request.extra_params.get("select") == "smallest"
+    high_shown = displayed_number(highest, SolverDispatcher().dispatch(high_request))
+    low_shown = displayed_number(lowest, SolverDispatcher().dispatch(low_request))
+    assert high_shown == 9.0
+    assert low_shown == 3.0
+    mapped = map_question(highest)
+    assert mapped is not None
+    assert mapped.get("extra_params") == {"select": "largest"}
+
+
 def test_regex_mapper_still_asks_which_eigenvalue_on_a_bare_singular() -> None:
     bare = interpret_question("What is the eigenvalue of [[4, 0], [0, 1]]?")
     assert bare["status"] == "needs_clarification"

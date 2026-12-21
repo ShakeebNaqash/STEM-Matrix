@@ -24,14 +24,14 @@ Builder = Callable[[str, dict[str, Any]], dict[str, object] | None]
 
 _SELECT = frozenset({
     "larger", "largest", "biggest", "greatest", "greater", "bigger", "higher",
-    "top", "maximum", "max", "dominant", "of the two",
+    "highest", "top", "maximum", "max", "dominant", "of the two",
 })
 _SMALLEST = frozenset({
     "smaller", "smallest", "minimum", "min", "least", "lower", "lowest",
 })
 _ALL_SELECT = frozenset({"all", "spectrum", "all eigenvalues"})
 _LARGEST_WORD = re.compile(
-    r"\b(?:larger|largest|biggest|greatest|greater|bigger|higher|maximum|max|dominant|top)\b",
+    r"\b(?:larger|largest|biggest|greatest|greater|bigger|higher|highest|maximum|max|dominant|top)\b",
     re.I,
 )
 _SMALLEST_WORD = re.compile(
