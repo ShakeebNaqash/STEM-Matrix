@@ -6,7 +6,9 @@ textbook, solver, or model.
 """
 from __future__ import annotations
 
+import atexit
 import json
+import os
 import re
 import sys
 import uuid
@@ -40,6 +42,24 @@ EMPTY_ANSWER = "The answer did not come back, so there is no text."
 _CITE = re.compile(r"\[(\d+)\]")
 SearchFn = Callable[..., list[dict[str, object]]]
 ChatEvent = tuple[str, dict[str, Any]]
+REQUEST_MODEL_STATS = {"asked": 0, "accepted": 0, "rejected": 0}
+
+
+def _print_request_model_stats() -> None:
+    if os.environ.get("STEMMATRIX_REQUEST_STATS", "").strip() != "1":
+        return
+    asked = REQUEST_MODEL_STATS["asked"]
+    if asked:
+        print(
+            "request_model "
+            f"asked={asked} accepted={REQUEST_MODEL_STATS['accepted']} "
+            f"rejected={REQUEST_MODEL_STATS['rejected']}",
+            file=sys.stderr,
+            flush=True,
+        )
+
+
+atexit.register(_print_request_model_stats)
 
 
 class ChatPipeline:
@@ -96,9 +116,16 @@ class ChatPipeline:
         if self.request_model is None or not question_can_fallback(question):
             return None
         payload = self.request_model.ask(question)
+        REQUEST_MODEL_STATS["asked"] += 1
         if payload is None:
+            REQUEST_MODEL_STATS["rejected"] += 1
             return None
-        return prepare_model(question, payload)
+        prepared = prepare_model(question, payload)
+        if prepared is None:
+            REQUEST_MODEL_STATS["rejected"] += 1
+            return None
+        REQUEST_MODEL_STATS["accepted"] += 1
+        return prepared
 
     def _textbook(
         self,
