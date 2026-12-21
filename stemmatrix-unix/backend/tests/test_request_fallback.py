@@ -12,6 +12,9 @@ from app.solvers.request_fallback import (
     prepare_model,
     question_can_fallback,
     request_from_pieces,
+    request_examples,
+    request_messages,
+    request_style,
 )
 
 
@@ -175,6 +178,23 @@ def test_a_derivative_reading_without_a_point_does_not_crash() -> None:
     prepared = prepare_model(question, _payload(expression="c**2", variable="c", point=""))
     assert prepared is not None
     assert prepared.reading == "derivative of c**2"
+
+
+def test_tuned_style_sends_the_question_without_fewshot_examples(monkeypatch) -> None:
+    question = "Differentiate 7*z with respect to z."
+    monkeypatch.delenv("STEMMATRIX_REQUEST_STYLE", raising=False)
+    assert request_style() == "fewshot"
+    fewshot = request_messages(question)
+    assert fewshot[0] == {"role": "system", "content": SYSTEM}
+    assert len(fewshot) == 2 + 2 * len(EXAMPLES)
+    monkeypatch.setenv("STEMMATRIX_REQUEST_STYLE", "tuned")
+    assert request_style() == "tuned"
+    assert request_examples() == ()
+    tuned = request_messages(question, SYSTEM, request_examples())
+    assert tuned == [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": question},
+    ]
 
 
 def test_copied_implicit_products_stay_verbatim() -> None:

@@ -42,6 +42,7 @@ from request_prompt import REQUEST_SYSTEM_PROMPT
 
 HOST = "http://127.0.0.1:11434"
 DEFAULT_REQUEST_MODEL = "qwen2.5:1.5b"
+DEFAULT_REQUEST_STYLE = "fewshot"
 _OPERATIONS = frozenset({
     "derivative",
     "integral",
@@ -408,6 +409,20 @@ def model_answer(question: str, client: httpx.Client, model: OllamaRequestModel 
     return displayed_number(question, response)
 
 
+def request_style() -> str:
+    """fewshot keeps the current examples. tuned sends the question alone."""
+    value = os.environ.get("STEMMATRIX_REQUEST_STYLE", DEFAULT_REQUEST_STYLE).strip().lower()
+    if value == "tuned":
+        return "tuned"
+    return DEFAULT_REQUEST_STYLE
+
+
+def request_examples() -> tuple[tuple[str, str], ...]:
+    if request_style() == "tuned":
+        return ()
+    return EXAMPLES
+
+
 def request_messages(
     question: str,
     system: str = SYSTEM,
@@ -450,7 +465,9 @@ def needs_family_retry(question: str, payload: dict[str, Any] | None) -> bool:
 
 
 def _ask(question: str, client: httpx.Client, model: str, host: str) -> dict[str, Any] | None:
-    payload = _ask_once(question, client, model, host, SYSTEM, EXAMPLES)
+    if request_style() == "tuned":
+        return _ask_once(question, client, model, host, SYSTEM, request_examples())
+    payload = _ask_once(question, client, model, host, SYSTEM, request_examples())
     if needs_family_retry(question, payload):
         retry = _ask_once(question, client, model, host, FAMILY_SYSTEM, FAMILY_EXAMPLES)
         if retry is not None:
