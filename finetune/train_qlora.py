@@ -34,6 +34,8 @@ from transformers import (
 
 from prompts import DEFAULT_SYSTEM_PROMPT
 from prompts import render_chatml
+from prompts import system_prompt_for
+from prompts import training_fields
 from prompts import user_content
 
 
@@ -41,17 +43,22 @@ def load_jsonl(path: str | Path) -> list[dict[str, Any]]:
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Dataset not found: {path}")
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [
+        training_fields(json.loads(line))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     if not rows:
         raise ValueError(f"Dataset is empty: {path}")
     return rows
 
 
 def build_messages(row: dict[str, Any], system_prompt: str) -> list[dict[str, str]]:
+    fields = training_fields(row)
     return [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": user_content(row)},
-        {"role": "assistant", "content": str(row.get("output", "")).strip()},
+        {"role": "system", "content": system_prompt_for(fields, system_prompt)},
+        {"role": "user", "content": user_content(fields)},
+        {"role": "assistant", "content": str(fields.get("output", "")).strip()},
     ]
 
 
