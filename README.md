@@ -25,6 +25,7 @@ B.Tech Major Project, Department of Computer Science & Engineering, Islamic Univ
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
 - [Run the demo](#run-the-demo)
+- [Using the fine-tuned model](#using-the-fine-tuned-model)
 - [API Overview](#api-overview)
 - [Evaluation Plan](#evaluation-plan)
 - [Roadmap](#roadmap)
@@ -376,6 +377,35 @@ BACKEND_URL=http://127.0.0.1:8000 BACKEND_LIVE_ROUTES=health,chat,books,sources,
 The API listens on http://127.0.0.1:8000 and the app on http://127.0.0.1:3000. The health JSON prints before the frontend starts. Ctrl+C stops the frontend. The API process keeps running in the background until you stop it.
 
 `ollama create` reads the repo-root `Modelfile` and registers the name `stemmatrix`. The first `app.retrieval.setup` downloads the embedding model into `stemmatrix-unix/backend/models/`. Later starts can skip the virtualenv, the pip install, the download, the index build, and `ollama create` when those already exist.
+
+## Using the fine-tuned model
+
+The tuned request model is optional, so the app works without it.
+
+1. Download the GGUF from GGUF_DOWNLOAD_URL and save it next to the Modelfile.
+
+```bash
+curl -L GGUF_DOWNLOAD_URL -o stemmatrix-tuned.gguf
+```
+
+2. Register it. The repo-root `Modelfile` starts with `FROM ./stemmatrix-unix/backend/model/model-q4_k_m.gguf`.
+
+```bash
+ollama create stemmatrix-request -f Modelfile
+```
+
+3. Turn it on.
+
+```bash
+export STEMMATRIX_REQUEST_MODEL=stemmatrix-request
+export STEMMATRIX_REQUEST_STYLE=tuned
+```
+
+4. If `stemmatrix-request` is not installed, the app still works with the default base model `qwen2.5:1.5b` and few-shot requests.
+
+```bash
+ollama pull qwen2.5:1.5b
+```
 
 ## API Overview
 
