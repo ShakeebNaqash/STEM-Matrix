@@ -382,10 +382,10 @@ The API listens on http://127.0.0.1:8000 and the app on http://127.0.0.1:3000. T
 
 The tuned request model is optional, so the app works without it.
 
-1. Download the GGUF from GGUF_DOWNLOAD_URL and save it as `stemmatrix-tuned.gguf` in the same folder as `Modelfile.tuned`.
+1. Download the GGUF from https://github.com/ShakeebNaqash/STEM-Matrix/releases/download/tuned-model-v1/stemmatrix-tuned.gguf and save it as `stemmatrix-tuned.gguf` in the same folder as `Modelfile.tuned`. Check the download with sha256 `089c802ea9a7b17f98c4ca49e4506493d075f0a5c5b4b3ae4d85b498cfc44ba2`.
 
 ```bash
-curl -L GGUF_DOWNLOAD_URL -o stemmatrix-tuned.gguf
+curl -L https://github.com/ShakeebNaqash/STEM-Matrix/releases/download/tuned-model-v1/stemmatrix-tuned.gguf -o stemmatrix-tuned.gguf
 ```
 
 2. Register it. The repo-root `Modelfile.tuned` starts with `FROM ./stemmatrix-tuned.gguf`.
