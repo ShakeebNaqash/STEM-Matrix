@@ -382,16 +382,16 @@ The API listens on http://127.0.0.1:8000 and the app on http://127.0.0.1:3000. T
 
 The tuned request model is optional, so the app works without it.
 
-1. Download the GGUF from GGUF_DOWNLOAD_URL and save it next to the Modelfile.
+1. Download the GGUF from GGUF_DOWNLOAD_URL and save it as `stemmatrix-tuned.gguf` in the same folder as `Modelfile.tuned`.
 
 ```bash
 curl -L GGUF_DOWNLOAD_URL -o stemmatrix-tuned.gguf
 ```
 
-2. Register it. The repo-root `Modelfile` starts with `FROM ./stemmatrix-unix/backend/model/model-q4_k_m.gguf`.
+2. Register it. The repo-root `Modelfile.tuned` starts with `FROM ./stemmatrix-tuned.gguf`.
 
 ```bash
-ollama create stemmatrix-request -f Modelfile
+ollama create stemmatrix-request -f Modelfile.tuned
 ```
 
 3. Turn it on.
